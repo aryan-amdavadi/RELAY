@@ -10,3 +10,32 @@ it("isolates fields, versions and vector contracts", () => {
   expect(response("COMPILE_CAPABILITY").safeParse(output).success).toBe(false);
   expect(vector.safeParse({ version: 1, values: [1, Infinity] }).success).toBe(false);
 });
+import { gateway, type IntelligenceProvider } from "../../server/intelligence/gateway";
+const fake: IntelligenceProvider = {
+  kind: "fixture",
+  name: "Synthetic",
+  model: "v1",
+  generate: async () => ({ data: output }),
+};
+it("bounds the gateway and never returns provider exceptions", async () => {
+  expect(await gateway(input, fake)).toMatchObject({ ok: true, data: output });
+  expect(await gateway(input, { ...fake, kind: "external" })).toMatchObject({ error: "DENIED" });
+  expect(await gateway({}, fake)).toMatchObject({ error: "INVALID_INPUT" });
+  expect(
+    await gateway(input, { ...fake, generate: async () => ({ data: { ...output, confirm: true } }) }),
+  ).toMatchObject({ error: "INVALID_OUTPUT" });
+  expect(
+    await gateway(input, {
+      ...fake,
+      generate: async () => {
+        throw Error("sensitive");
+      },
+    }),
+  ).toMatchObject({ error: "UNAVAILABLE" });
+  expect(
+    await gateway(input, { ...fake, generate: () => new Promise(() => {}) }, { timeout: 5 }),
+  ).toMatchObject({ error: "TIMEOUT" });
+  expect(await gateway(input, fake, { signal: AbortSignal.abort() })).toMatchObject({
+    error: "CANCELLED",
+  });
+});
