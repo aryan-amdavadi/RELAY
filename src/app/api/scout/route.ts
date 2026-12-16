@@ -11,7 +11,10 @@ import { inbox } from "../../../server/scout/inbox";
 import { clarify, timeline } from "../../../server/scout/events";
 import { view, compare } from "../../../server/scout/desk";
 import { mark } from "../../../server/scout/notices";
+import { settings, block } from "../../../server/scout/preferences";
 const commands = {
+  settings,
+  block,
   mark,
   create,
   change,

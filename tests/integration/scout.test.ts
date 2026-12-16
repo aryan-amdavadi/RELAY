@@ -267,3 +267,20 @@ it("deduplicates receipts and scopes notification reads and updates", async () =
     await cleanup();
   }
 });
+import { settings, block } from "../../src/server/scout/preferences";
+it("rechecks consent and rejects a stale preference change before sending", async () => {
+  const { s, send, d, cleanup } = await prepared();
+  try {
+    const save = (version: number, enabled: boolean) =>
+      run(s, (c) => settings(c, { version, settings: { enabled } }));
+    await save(1, false);
+    await expect(save(1, true)).rejects.toThrow();
+    await expect(send()).rejects.toThrow();
+    await save(2, true);
+    await send();
+    await run(s, (c) => block(c, { id: d.id, version: 3 }));
+    await expect(send()).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

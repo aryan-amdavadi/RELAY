@@ -9,7 +9,9 @@ import { Review, Result } from "./Review";
 import { Studio } from "./Studio";
 import { call, url, type View, type Act } from "./client";
 import "./scout.css";
+import { Preferences, type Config } from "./Preferences";
 type Props = {
+  config: Config;
   noticePage: number;
   notices: Awaited<ReturnType<typeof import("../../server/scout/notices").notices>>;
   scope: Scope;
@@ -23,6 +25,7 @@ type Props = {
 };
 export function Desk({
   notices,
+  config,
   noticePage,
   scope,
   supplier,
@@ -97,6 +100,22 @@ export function Desk({
       <p role="status">{busy ? "Updating…" : ""}</p>
       {error && <p role="alert">{error}</p>}
       <fieldset className="scout-body" disabled={busy}>
+        {!d && <Preferences config={config} act={act} supplier={supplier} />}
+        {d && !buyer && (
+          <button
+            className="outline"
+            onClick={() => {
+              if (confirm("Block future inquiries from this buyer workspace?")) void act("block");
+            }}
+          >
+            Block buyer workspace
+          </button>
+        )}
+        {d && buyer && d.active && (
+          <small>
+            Suggested follow-up interval · {config?.settings.interval ?? 3} days. No automatic messages.
+          </small>
+        )}
         {d ? (
           <>
             <a href={root}>← Back to inbox</a>

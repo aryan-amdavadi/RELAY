@@ -4,6 +4,7 @@ import { view } from "@/server/scout/desk";
 import { inbox } from "@/server/scout/inbox";
 import { manager } from "@/domain/workspaces/policy";
 import { notices } from "@/server/scout/notices";
+import { getSettings } from "@/server/scout/preferences";
 export default async function Page({
   searchParams,
 }: {
@@ -26,6 +27,7 @@ export default async function Page({
     return (
       <Desk
         scope={scope}
+        config={await getSettings(c)}
         noticePage={Number(p.notice ?? 0)}
         notices={await notices(c, Number(p.notice ?? 0))}
         supplier={supplier}
