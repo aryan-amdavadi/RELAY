@@ -80,4 +80,17 @@ async function evaluate() {
   assert.equal(expanded.precision, 1);
   console.log({ syntheticCases: cases.length, lexical, expanded });
 }
-void evaluate();
+// AbortSignal.timeout alone does not keep Node alive. Fail closed until every fixture finishes.
+process.exitCode = 1;
+const watchdog = setTimeout(() => {
+  console.error("Evaluation exceeded its deadline");
+  process.exit(1);
+}, 30000);
+evaluate()
+  .then(() => {
+    process.exitCode = 0;
+  })
+  .catch((e: unknown) => {
+    console.error(e instanceof Error ? e.message : "Evaluation failed");
+  })
+  .finally(() => clearTimeout(watchdog));
