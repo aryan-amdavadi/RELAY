@@ -30,7 +30,7 @@ function calendar(raw: string) {
 }
 
 const datePattern =
-  /(?<![\d-])(?:(on or before|before|by|within|in|after|between|from|to|and|on)\s+)?(tomorrow|कल|કાલે|(\d{1,5})\s+(business |working )?(days?|weeks?|din|दिन|દિવસ)(?: ke andar| mein)?|\d{4}-\d\d-\d\d|\d\d?[/. -]\d\d?[/. -]\d{2,4}|\d\d? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,? \d{4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d\d?,? \d{4})(?![a-z\d])/gi;
+  /(?<![\d-])(?:(on or before|before|by|within|in|after|between|from|to|and|on)\s+)?(tomorrow|कल|કાલે|(\d{1,5})\s+(business |working )?(days?|weeks?|din|दिन|દિવસ)(?: ke andar| mein| me| में| માં)?|\d{4}-\d\d-\d\d|\d\d?[/. -]\d\d?[/. -]\d{2,4}|\d\d? (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*,? \d{4}|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d\d?,? \d{4})(?![a-z\d])/gi;
 
 export function dates(text: string, instant: string) {
   const s = surface(text);

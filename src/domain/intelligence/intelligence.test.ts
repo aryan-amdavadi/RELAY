@@ -207,3 +207,24 @@ it("preserves competing readings and prioritizes original facts", () => {
   expect(reconcile(src, [], [alt])[0].outcome).toBe("NEEDS_REVIEW");
   expect(reconcile(src, [], [{ ...alt, start: 1 }])[0].outcome).toBe("UNSUPPORTED");
 });
+it.each([
+  ["Budget 45 hazaar se upar nahi", 4500000],
+  ["बजट २ करोड़", 2000000000],
+  ["બજેટ ૧ લાખ", 10000000],
+  ["Budget 2.5 lakh", 25000000],
+  ["Budget ૩ હજાર", 300000],
+])("keeps original currency evidence for %s", (text, paise) => {
+  const budget = buyerDraft({ ...brief, text }).intent.fields.budget.facts[0];
+  expect(budget.money?.paise).toBe(paise);
+  expect(budget.evidence[0].text).toEqual(text);
+  if (text.includes("upar")) expect(budget.operator).toBe("<=");
+});
+it("recognizes mixed requests with Gujarati personalization", () => {
+  const { fields } = buyerDraft({
+    ...brief,
+    text: "150 boxes chahiye. 12 din mein delivery. દરેક બોક્સ પર અલગ નામ જોઈએ.",
+  }).intent;
+  expect(fields.quantity.value).toContain("150");
+  expect(fields.deadline.value).toBeTruthy();
+  expect(fields.personalization.value).toBe("Yes");
+});

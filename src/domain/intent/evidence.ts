@@ -34,7 +34,9 @@ export function fact(
 export function languages(s: string) {
   return [
     ...(/[a-z]/i.test(s) ? ["English"] : []),
-    ...(/\b(mujhe|chahiye|karne|andar|din|alag|karwana|mein)\b/i.test(s) ? ["Hinglish"] : []),
+    ...(/\b(mujhe|chahiye|karne|andar|din|alag|karwana|mein|hazaar|hazar|chahiye|upar)\b/i.test(s)
+      ? ["Hinglish"]
+      : []),
     ...(/[\u0900-\u097f]/.test(s) ? ["Hindi"] : []),
     ...(/[\u0a80-\u0aff]/.test(s) ? ["Gujarati"] : []),
   ];

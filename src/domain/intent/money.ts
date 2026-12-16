@@ -14,7 +14,7 @@ function foreign(before: string, after: string) {
   );
 }
 const moneyPattern =
-  /(?<![\w.,-])(?=\S)(?:(minimum|maximum|at least|at most|between|under|less than|below|exactly|around|about|approximately|up to|within|budget|बजट|બજેટ)\s*)?(?:(?:total spend|budget|total)\s*(?:of\s*)?)?(₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)(?:\s*(k|thousand|lakhs?|crores?|हजार|लाख|લાખ)(?![a-z]))?(?:\s*(रुपये|રૂપિયા|rupees))?(?:\s*(maximum|minimum|ke andar))?(?:\s*(each|per (?:box|unit|piece|pack|kg|shirt)))?(?:\s*(maximum|minimum))?/gi;
+  /(?<![\w.,-])(?=\S)(?:(minimum|maximum|at least|at most|between|under|less than|below|exactly|around|about|approximately|up to|within|budget|बजट|બજેટ)\s*)?(?:(?:total spend|budget|total)\s*(?:of\s*)?)?(₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)(?:\s*(k|thousand|haza{1,2}r|la(?:kh|c)s?|crores?|हज़?ार|लाख|करोड़?|હજાર|લાખ|કરોડ)(?![a-z]))?(?:\s*(रुपये|રૂપિયા|rupees))?(?:\s*(maximum|minimum|ke andar|se upar nah[iy]n?|से अधिक नहीं|થી વધુ નહીં))?(?:\s*(each|per (?:box|unit|piece|pack|kg|shirt)))?(?:\s*(maximum|minimum))?/gi;
 
 export function budgets(text: string, manual = false, extracted = quantities(text)) {
   const s = surface(text);
@@ -60,9 +60,9 @@ export function budgets(text: string, manual = false, extracted = quantities(tex
     if (!parsed.success) continue;
     const scale = !m[4]
       ? 1
-      : /crore/i.test(m[4])
+      : /crore|करोड|करोड़|કરોડ/i.test(m[4])
         ? 10000000
-        : /lakh|लाख|લાખ/i.test(m[4])
+        : /lakh|lac|लाख|લાખ/i.test(m[4])
           ? 100000
           : 1000;
     const paise = parsed.data * scale;
@@ -76,7 +76,7 @@ export function budgets(text: string, manual = false, extracted = quantities(tex
           ? ">="
           : /exactly/i.test(modifier)
             ? "="
-            : /up to|within|maximum|at most|andar/i.test(modifier) || range
+            : /up to|within|maximum|at most|andar|upar|अधिक|વધુ/i.test(modifier) || range
               ? "<="
               : "stated";
     const per = m[7]?.toLowerCase() ?? "";
