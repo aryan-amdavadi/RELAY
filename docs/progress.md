@@ -93,3 +93,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 7. implement AI-assisted intent compilation. Validated with the intelligence regression suite.
 - 8. implement semantic capability compilation. Validated with the intelligence regression suite.
 - 9. implement evidence-grounded claim extraction. Validated with the intelligence regression suite.
+- 10. introduce deterministic constraint guardian. Validated with the intelligence regression suite.

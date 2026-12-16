@@ -148,3 +148,45 @@ it("checks original UTF-16 evidence and keeps interpretations unverified", () =>
   expect(ground(source, { ...q, quote: "400" }).evidence).toBeNull();
   expect(ground(source, { ...q, start: 0, end: 1, quote: source.source[0] }).evidence).toBeNull();
 });
+import { guard, locks } from "./guardian";
+it.each([
+  "budget",
+  "deadline",
+  "quantity",
+  "material",
+  "exclusions",
+  "personalization",
+  "preferences",
+  "capacity",
+  "outsourced",
+  "conditions",
+  "min",
+  "max",
+  "customization",
+] as const)("cannot replace protected %s", (field) => {
+  for (const value of [
+    "< ₹45,000",
+    "<= ₹45,000",
+    "150 boxes",
+    "USD",
+    "required",
+    "excluded",
+    "verified",
+    "unavailable",
+  ]) {
+    const original = [{ field, value, reason: "protected" }];
+    expect(guard(original, { ...quantity, field, value: "optional" })).toMatchObject({
+      mayWrite: false,
+      conflict: true,
+    });
+    expect(original[0].value).toBe(value);
+  }
+});
+it("preserves corrected and confirmed snapshots", () => {
+  const { intent } = buyerDraft({ ...brief, text: "150 boxes under ₹45000" });
+  expect(locks({ ...intent, confirmed: true }).map((f) => f.reason)).toContain("Confirmed revision");
+  expect(locks({ ...intent, corrections: { budget: "under ₹45000" } }).map((f) => f.reason)).toContain(
+    "User correction",
+  );
+  expect(guard([], quantity).mayWrite).toBe(false);
+});
