@@ -1,8 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useSyncExternalStore, useCallback, useEffect, useRef, useState } from "react";
 import { perform, Failure, message, type Scope, type Saved } from "./client";
 
+// Prevent typing into static markup before React can capture changes for autosave.
+const subscribe = () => () => {};
 export function Draft({
   scope,
   initial,
@@ -15,6 +17,7 @@ export function Draft({
   personal?: boolean;
 }) {
   const router = useRouter();
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [text, setText] = useState(initial?.text ?? "");
   const [saved, setSaved] = useState(initial);
   const [privacy, setPrivacy] = useState(privateDefault);
@@ -113,7 +116,7 @@ export function Draft({
       <textarea
         id="draft"
         maxLength={4000}
-        disabled={submitting}
+        disabled={!ready || submitting}
         value={text}
         spellCheck={false}
         onChange={(e) => setText(e.target.value)}
