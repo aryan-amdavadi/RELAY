@@ -39,3 +39,49 @@ it("bounds the gateway and never returns provider exceptions", async () => {
     error: "CANCELLED",
   });
 });
+import { openai, fixtureProvider, localProvider } from "../../server/intelligence/providers";
+const allow = { authorized: async () => true };
+it("validates all adapters through the same gateway with injected transport only", async () => {
+  for (const provider of [
+    fixtureProvider(new Map([[input.task + ":" + input.source, output]])),
+    localProvider(() => [quantity]),
+  ])
+    expect((await gateway(input, provider)).ok).toBe(true);
+  const adapter = (body: unknown, status = 200) =>
+    openai(
+      "fixture-model",
+      "",
+      800,
+      async (url, init) => {
+        expect(String(url)).toBe("https://api.openai.com/v1/responses");
+        expect(JSON.parse(String(init?.body))).toMatchObject({
+          model: "fixture-model",
+          store: false,
+          text: { format: { strict: true, type: "json_schema" } },
+          input: JSON.stringify({ source: input.source }),
+        });
+        return Response.json(body, { status });
+      },
+      () => "synthetic",
+    );
+  const raw = {
+    id: "example",
+    model: "fixture-model",
+    status: "completed",
+    usage: { input_tokens: 100, output_tokens: 42 },
+    output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(output) }] }],
+  };
+  expect(await gateway(input, adapter(raw), allow)).toMatchObject({
+    ok: true,
+    data: output,
+    input: 100,
+    output: 42,
+  });
+  for (const [p, error] of [
+    [adapter({ ...raw, status: "incomplete" }), "REFUSED"],
+    [adapter({}, 429), "BUSY"],
+    [adapter("x".repeat(64001)), "INVALID_OUTPUT"],
+    [adapter({}), "INVALID_OUTPUT"],
+  ] as const)
+    expect(await gateway(input, p, allow)).toMatchObject({ error });
+});
