@@ -91,3 +91,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+@media print {
+  .office > aside,
+  .workspace-top,
+  .supply-tabs,
+  .office button,
+  .office form,
+  .supply > section:not(.printable),
+  .office main > p {
+    display: none !important;
+  }
+  .office,
+  .office main,
+  .supply {
+    display: block;
+    width: 100%;
+  }
+  .printable {
+    box-shadow: none;
+  }
+}

@@ -24,3 +24,9 @@ it("preserves uncertainty and incompatible units", () => {
   expect(compatibility(s, { customization: "Names" })).toBe("UNSUPPORTED");
   expect(compatibility(s, { material: "Wood" })).toBe("UNKNOWN");
 });
+import { summary } from "../suppliers/passport";
+it("projects only approved fields", () => {
+  expect(
+    JSON.stringify(summary({ ...s, source: "private", certification: "private", setup: "private" })),
+  ).not.toContain("private");
+});

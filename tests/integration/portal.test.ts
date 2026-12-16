@@ -128,3 +128,16 @@ it("keeps local operating hours and rejects stale calendars", async () => {
     "Asia/Kolkata",
   );
 });
+import { generate, savePassport, versions } from "../../src/server/services/passport";
+it("freezes a private passport and restricts buyer projection", async () => {
+  const a = await studio();
+  await run(a, (c) => saveClaim(c, 9, { data }));
+  const p = (await run(a, profile))!;
+  const draft = await run(a, (c) => generate(c, p, []));
+  expect(JSON.stringify(draft.publicView)).not.toContain("Private fixture");
+  expect(draft.publicView.regions).toEqual([]);
+  await run(a, (c) => savePassport(c, 10, ["regions"]));
+  const next = (await run(a, profile))!;
+  expect(next.published).toBeNull();
+  expect((await run(a, (c) => versions(c, next)))[0].view.regions).toEqual(["Surat"]);
+});

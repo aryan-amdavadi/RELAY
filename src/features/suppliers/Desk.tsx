@@ -9,6 +9,7 @@ import { planning } from "@/server/services/planning";
 import { Calendar } from "./Calendar";
 import { Vault } from "./Vault";
 import { proofs } from "@/server/services/vault";
+import { passportPanel } from "./Passport";
 import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
@@ -23,6 +24,7 @@ const tabs = [
   ["capacity", "Capacity"],
   ["calendar", "Availability calendar"],
   ["vault", "Evidence vault"],
+  ["passport", "Capability Passport"],
   ["activity", "Activity"],
   ["settings", "Settings"],
 ];
@@ -44,6 +46,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
     if (tab === "calendar") return <Calendar ctx={ctx} plan={await planning(c, p)} start={q.start} />;
     if (tab === "vault")
       return <Vault ctx={ctx} stock={await inventory(c, p)} rows={await proofs(c, p)} />;
+    if (tab === "passport") return passportPanel(c, p, ctx, q);
     if (tab === "settings")
       return (
         <section className="panel block-pad">

@@ -1,4 +1,5 @@
 import "server-only";
+import { savePassport } from "./passport";
 import { review } from "./review";
 import { addWindow } from "./planning";
 import { addPlan } from "./planning";
@@ -104,5 +105,6 @@ export async function supplierCommand(c: Context, raw: unknown) {
   if (payload.action === "plan") return addPlan(c, version, payload.data);
   if (payload.action === "schedule") return addWindow(c, version, payload.data);
   if (payload.action === "review") return review(c, version, payload);
+  if (payload.action === "passport") return savePassport(c, version, payload.options);
   return onboarding(c, version, payload);
 }
