@@ -1,3 +1,4 @@
+import { configure } from "@/server/intelligence/policy";
 import { candidates } from "@/server/intelligence/search";
 import { supplierCommand } from "../../../server/services/portal";
 import { settings, erase } from "../../../server/services/settings";
@@ -13,6 +14,10 @@ const payload = z.strictObject({
   action: z.looseObject({ type: z.string() }),
 });
 async function dispatch(c: Context, a: z.infer<typeof payload>["action"]) {
+  if (a.type === "intelligenceSettings") {
+    await configure(c, a.change);
+    return { ok: true };
+  }
   if (a.type === "semantic") return candidates(c, a.query);
   if (a.type === "supplier") return supplierCommand(c, a);
   if (a.type === "settings") return settings(c, a);

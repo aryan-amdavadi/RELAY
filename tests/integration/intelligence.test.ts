@@ -198,3 +198,15 @@ it("rolls back failed reservations and reconciles reported token counts once", a
     (await run(a, (c) => c.db.query("select estimate from ai_usage where org=$1", [c.org]))).rows,
   ).toEqual([{ estimate: "220" }]);
 });
+import { dashboard } from "../../src/server/intelligence/dashboard";
+it("reports private scoped counters with no credentials or prompts", async () => {
+  const a = await fixture(),
+    b = await fixture();
+  await enable(a);
+  await run(a, (c) => reserve(c, prices, "COMPILE_INTENT", "Synthetic"));
+  const summary = await run(a, dashboard);
+  expect(summary.model).toBeUndefined();
+  expect(summary.rows[0]).toMatchObject({ requests: 1, held: "6000", pending: 1 });
+  expect(summary.day).toBe("0");
+  expect((await run(b, dashboard)).rows).toHaveLength(0);
+});

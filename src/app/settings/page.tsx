@@ -20,6 +20,7 @@ export default function Page() {
       <>
         <section className="panel block-pad">
           <h2>Profile & preferences</h2>
+          <a href="/intelligence">Intelligence, privacy & usage →</a>
           <p>{c.email}</p>
           <Command scope={scope} action={{ type: "settings" }} submit="Save preferences">
             <label>
@@ -69,8 +70,8 @@ export default function Page() {
             </label>
           </Command>
           <p className="muted">
-            Preferences are recorded for future localization. The interface remains English, deadlines
-            use Kolkata time and money stays in INR. Default workspace applies at sign-in.
+            Preferences are recorded for future localization. The interface remains English, deadlines use
+            Kolkata time and money stays in INR. Default workspace applies at sign-in.
           </p>
         </section>
         {!c.personal && manager(c.role) && (
