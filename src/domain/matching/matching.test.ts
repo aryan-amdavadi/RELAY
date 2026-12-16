@@ -121,3 +121,21 @@ it("handles closures, instant precision and interval boundaries", () => {
   expect(delivery(b, { ...o, earliestArrival: "2026-12-28T18:30:00Z" }, time).verdict).toBe("FAIL");
   expect(delivery({ ...b, arriveBy: "2026-12-28T12:00:00Z" }, interval, time).verdict).toBe("UNKNOWN");
 });
+import { budget, verification } from "./commercial";
+it("respects strict paise ceilings, charges, currencies and mandatory floors", () => {
+  const priced = { ...o, priceCurrency: "INR", priceBasisComplete: true, finalOrderTotalMinor: 4500000 };
+  expect(budget(b, priced).verdict).toBe("PASS");
+  expect(budget({ ...b, ceilingOperator: "LT" }, priced).verdict).toBe("FAIL");
+  expect(budget(b, { ...priced, finalOrderTotalMinor: 4500001 }).verdict).toBe("FAIL");
+  expect(budget(b, { ...priced, priceBasisComplete: false }).verdict).toBe("UNKNOWN");
+  expect(budget(b, { ...priced, priceCurrency: "USD" }).verdict).toBe("UNKNOWN");
+  expect(budget(b, { ...priced, priceBasisComplete: false, floor: 4500001 }).verdict).toBe("FAIL");
+  expect(budget({ ...b, perUnit: true }, { ...priced, unitPrice: 5000 }).verdict).toBe("PASS");
+});
+it("expires proof independently at midnight and checks required period", () => {
+  const proof = { ...o, verification: "CURRENT_IN_SCOPE", validUntil: "2026-12-17T00:00:00+05:30" };
+  expect(verification(b, proof, time).verdict).toBe("PASS");
+  expect(verification(b, proof, { ...time, asOf: proof.validUntil }).verdict).toBe("UNKNOWN");
+  expect(verification({ ...b, through: proof.validUntil }, proof, time).verdict).toBe("UNKNOWN");
+  expect(verification(b, { ...proof, verification: "REVOKED" }, time).verdict).toBe("UNKNOWN");
+});
