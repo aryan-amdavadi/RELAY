@@ -67,12 +67,13 @@ export function questions(b: Buyer, checks: Check[]) {
       ? "Can you clarify " + c.dimension + " for this revision?"
       : (prompts[c.dimension] ??
         "Can you confirm the " + c.dimension + " requirement (" + c.expected + ") for this option?");
-    const prior = grouped.get(question);
+    const key = JSON.stringify([buyer, c.line, c.dimension, c.expected, c.operator, question]);
+    const prior = grouped.get(key);
     if (prior) {
       prior.ids.push(c.id);
       continue;
     }
-    grouped.set(question, {
+    grouped.set(key, {
       recipient: buyer ? "Buyer" : "Supplier",
       ids: [c.id],
       question,
@@ -80,5 +81,5 @@ export function questions(b: Buyer, checks: Check[]) {
       why: explain(c),
     });
   }
-  return [...grouped.values()].slice(0, 4);
+  return [...grouped.values()];
 }

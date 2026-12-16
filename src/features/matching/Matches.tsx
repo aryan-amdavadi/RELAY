@@ -72,7 +72,7 @@ function Details({ r }: { r: Row }) {
         <>
           <h4>Questions to resolve</h4>
           {r.questions.map((q) => (
-            <p key={q.question}>
+            <p key={q.ids.join(",")}>
               <b>{q.recipient}</b> · {q.question}
               <small>
                 {q.why} Requested · {q.answer}

@@ -159,3 +159,10 @@ it("groups gaps without asking to undo known exclusions", () => {
   expect(qs[0].question).toContain("tax and delivery");
   expect(questions(b, [{ ...missing, reason: "BUYER_BASIS" }])[0].recipient).toBe("Buyer");
 });
+it("retains later region and product checks, including separate lines", () => {
+  const gaps = ["budget", "delivery", "quantity", "capacity", "region", "product"].map((d) =>
+    check(d, d, "Unknown", "UNKNOWN", "OPEN"),
+  );
+  const rows = questions(b, [...gaps, { ...gaps[5], line: 2, id: "second" }]);
+  expect(rows.flatMap((q) => q.ids).sort()).toEqual([...gaps.map((k) => k.id), "second"].sort());
+});

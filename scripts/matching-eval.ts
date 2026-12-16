@@ -107,6 +107,7 @@ async function evaluate() {
       exhaustive: exhaustive.length,
     });
   });
+  assert.equal(asked, required);
   assert.equal(calls, 0);
   console.log(
     JSON.stringify({ outcomes, development, holdout, nonPass, reasons, access, asked, required, calls }),
