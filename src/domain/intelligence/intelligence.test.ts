@@ -112,3 +112,17 @@ it("routes only useful and permitted work", () => {
   ])
     expect(route(complex, { ...conditions, ...override }).external).toBe(false);
 });
+import { buyerDraft } from "./buyer";
+const brief = {
+  id: "test",
+  now: "2026-12-01T00:00:00.000Z",
+  text: "150 boxes and 20 shirts for split delivery",
+};
+it("keeps buyer deliverables separate from review proposals", () => {
+  const draft = buyerDraft(brief, output);
+  expect(draft.claims).toEqual(output.claims);
+  expect(draft.intent.confirmed).toBe(false);
+  expect(draft.source).toEqual(brief.text);
+  expect(draft.ambiguous).toBe(true);
+  expect(buyerDraft(draft.intent, { ...output, confirmed: true }).claims).toEqual([]);
+});

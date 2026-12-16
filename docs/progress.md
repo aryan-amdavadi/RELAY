@@ -90,3 +90,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 4. introduce configurable AI provider adapters. Local, synthetic and OpenAI Responses adapters passed injected transport tests. Live compatibility unverified.
 - 5. implement intelligence consent and workspace policy. Private by default. Test fresh install twice, upgrades from 3 and 5 migrations and scoped revocation. No RLS or extension required.
 - 6. implement hybrid intelligence routing. Validated with the intelligence regression suite.
+- 7. implement AI-assisted intent compilation. Validated with the intelligence regression suite.
