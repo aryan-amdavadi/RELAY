@@ -1,4 +1,7 @@
 import { expect, it, afterAll } from "vitest";
+import { mkdtemp, mkdir, writeFile, readFile, copyFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { Pool } from "pg";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
@@ -20,9 +23,48 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(17);
+    ).toBe(27);
+    expect(
+      (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
+    ).toBe(4);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
+  }
+});
+it("upgrades the three original migrations without publishing or losing an existing supplier", async () => {
+  const config = connection();
+  if (config.database !== "relay_test" || config.port !== 55433) throw Error("Test only");
+  const name = "relay_upgrade_" + crypto.randomUUID().replaceAll("-", "");
+  const folder = await mkdtemp(join(tmpdir(), "relay-upgrade-"));
+  const src = "src/server/db/migrations";
+  await pool().query("create database " + name);
+  const check = new Pool({ ...config, database: name });
+  try {
+    const journal = JSON.parse(await readFile(src + "/meta/_journal.json", "utf8"));
+    journal.entries = journal.entries.slice(0, 3);
+    await mkdir(folder + "/meta");
+    await writeFile(folder + "/meta/_journal.json", JSON.stringify(journal));
+    for (const { tag } of journal.entries)
+      await copyFile(src + "/" + tag + ".sql", folder + "/" + tag + ".sql");
+    await migrate(drizzle(check), { migrationsFolder: folder });
+    expect(
+      (
+        await check.query(
+          "select count(*)::int n from information_schema.tables where table_schema='public'",
+        )
+      ).rows[0].n,
+    ).toBe(17);
+    await check.query(
+      "insert into organization(id,name) values ('test','Test'); insert into supplier(org,name,category,areas) values ('test','Old fixture','Paper','{}')",
+    );
+    await migrate(drizzle(check), { migrationsFolder: src });
+    expect((await check.query("select name,managed,published from supplier")).rows).toEqual([
+      { name: "Old fixture", managed: false, published: null },
+    ]);
+  } finally {
+    await check.end();
+    if (/^relay_upgrade_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
+    await rm(folder, { recursive: true });
   }
 });

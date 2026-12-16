@@ -220,11 +220,25 @@ export const profiles = table(
     category: str(),
     areas: str().array().notNull(),
     private: boolean().notNull().default(true),
+    managed: boolean().notNull().default(false),
+    lifecycle: str().default("DRAFT"),
+    version: integer().notNull().default(0),
+    details: jsonb(),
+    published: integer(),
     optIn: boolean().notNull().default(false),
     state: evidenceState().notNull().default("UNKNOWN"),
     ...times(),
   },
-  (t) => [unique().on(t.org, t.id)],
+  (t) => [
+    unique().on(t.org, t.id),
+    uniqueIndex("one_portal")
+      .on(t.org)
+      .where(sql`${t.managed}`),
+    check(
+      "supplier_life",
+      sql`${t.lifecycle} in ('DRAFT','ACTIVE_PRIVATE','PUBLISHED','SUSPENDED','ARCHIVED')`,
+    ),
+  ],
 );
 export const capabilities = table(
   "capability",
@@ -232,6 +246,8 @@ export const capabilities = table(
     id: id(),
     org: tenant(),
     profile: str(),
+    version: integer().notNull().default(0),
+    spec: jsonb(),
     process: str(),
     materials: str().array().notNull(),
     min: integer(),
@@ -259,6 +275,11 @@ export const evidence = table(
     id: id(),
     org: tenant(),
     capability: str(),
+    fileKey: text().unique(),
+    digest: text(),
+    scope: text(),
+    revision: integer(),
+    review: str().default("PENDING"),
     kind: evidenceState().notNull(),
     source: str(),
     observed: stamp(),
@@ -271,6 +292,129 @@ export const evidence = table(
       columns: [t.org, t.capability],
       foreignColumns: [capabilities.org, capabilities.id],
     }).onDelete("cascade"),
+    unique().on(t.org, t.id),
     index().on(t.org, t.capability),
   ],
 );
+const owned = () => ({ id: id(), org: tenant(), profile: str(), created: stamp() });
+const history = () => ({
+  ...owned(),
+  actor: actor(),
+  version: integer().notNull(),
+  snapshot: jsonb().notNull(),
+  schema: integer().notNull().default(1),
+});
+import type { AnyPgColumn } from "drizzle-orm/pg-core";
+type Owned = { org: AnyPgColumn; profile: AnyPgColumn };
+const ownerLink = (t: Owned) =>
+  foreignKey({ columns: [t.org, t.profile], foreignColumns: [profiles.org, profiles.id] }).onDelete(
+    "cascade",
+  );
+const capLink = (t: { org: AnyPgColumn; capability: AnyPgColumn }) =>
+  foreignKey({
+    columns: [t.org, t.capability],
+    foreignColumns: [capabilities.org, capabilities.id],
+  }).onDelete("cascade");
+export const profileHistory = table("supplier_revision", history(), (t) => [
+  ownerLink(t),
+  unique().on(t.org, t.profile, t.version),
+]);
+export const claimHistory = table("capability_revision", { ...history(), capability: str() }, (t) => [
+  ownerLink(t),
+  capLink(t),
+  unique().on(t.org, t.capability, t.version),
+]);
+export const facilities = table(
+  "facility",
+  { ...owned(), name: str(), details: jsonb().notNull() },
+  (t) => [ownerLink(t), unique().on(t.org, t.id)],
+);
+export const machines = table(
+  "production_resource",
+  { ...owned(), facility: str(), capability: str(), name: str(), details: jsonb().notNull() },
+  (t) => [
+    ownerLink(t),
+    capLink(t),
+    unique().on(t.org, t.id),
+    foreignKey({
+      columns: [t.org, t.facility],
+      foreignColumns: [facilities.org, facilities.id],
+    }).onDelete("cascade"),
+  ],
+);
+export const relations = table(
+  "process_edge",
+  {
+    ...owned(),
+    capability: str(),
+    target: str(),
+    relation: str(),
+    version: integer().notNull(),
+    details: jsonb().notNull(),
+  },
+  (t) => [
+    ownerLink(t),
+    capLink(t),
+    foreignKey({
+      columns: [t.org, t.target],
+      foreignColumns: [capabilities.org, capabilities.id],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.capability, t.target, t.relation),
+    check("distinct_process", sql`${t.capability} <> ${t.target}`),
+  ],
+);
+export const plans = table(
+  "capacity_entry",
+  {
+    ...owned(),
+    capability: str(),
+    resource: text(),
+    version: integer().notNull(),
+    details: jsonb().notNull(),
+  },
+  (t) => [
+    ownerLink(t),
+    capLink(t),
+    index().on(t.org, t.capability, t.version),
+    foreignKey({ columns: [t.org, t.resource], foreignColumns: [machines.org, machines.id] }).onDelete(
+      "cascade",
+    ),
+  ],
+);
+export const windows = table(
+  "availability_window",
+  { ...owned(), capability: str(), version: integer().notNull(), details: jsonb().notNull() },
+  (t) => [ownerLink(t), capLink(t), index().on(t.org, t.capability, t.version)],
+);
+export const reviewers = table("review_grant", { ...owned(), uid: uid(), scope: str() }, (t) => [
+  ownerLink(t),
+  unique().on(t.uid, t.profile, t.scope),
+]);
+export const decisions = table(
+  "supplier_review",
+  {
+    ...owned(),
+    actor: actor(),
+    proof: text(),
+    capability: text(),
+    decision: str(),
+    reason: str(),
+    scope: str(),
+    expires: time(),
+  },
+  (t) => [
+    ownerLink(t),
+    index().on(t.org, t.profile, t.created),
+    foreignKey({ columns: [t.org, t.proof], foreignColumns: [evidence.org, evidence.id] }).onDelete(
+      "cascade",
+    ),
+    foreignKey({
+      columns: [t.org, t.capability],
+      foreignColumns: [capabilities.org, capabilities.id],
+    }).onDelete("cascade"),
+  ],
+);
+export const passports = table("passport", { ...history(), publicView: jsonb().notNull() }, (t) => [
+  ownerLink(t),
+  unique().on(t.org, t.profile, t.version),
+]);
