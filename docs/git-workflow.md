@@ -1,0 +1,7 @@
+# Permanent checkpoint protocol
+
+1. Split work into logically independent, recoverable checkpoints. Inspect branch, status and relevant changes. Preserve existing work, particularly the untracked RELAY-Codex-Prompts.md. Never edit, delete or stage that document without explicit authorization.
+2. Run relevant validation at every checkpoint. Fix defects before declaring success. Resolve missing infrastructure locally where possible and report any remaining limitation. Never disable tests or validation.
+3. Stage only intended paths explicitly. Avoid blanket adds. Inspect the staged diff and run `git diff --cached --check`. Exclude secrets, populated environment files, credentials, keys, customer data, dumps, data volumes, sensitive traces, generated builds, dependencies, personal documents and unrelated work. Placeholder-only environment templates are permitted.
+4. Create a local Conventional Commit after each successful checkpoint. Never make empty commits, bypass hooks, invent Git identity or alter unrelated global configuration. Preserve work and report missing identity. No history rewriting, hard resets, forced cleanup, rebase, amend, pushing or publishing without separate explicit authorization.
+5. Verify `git log -1 --oneline` and `git status --short`. Report checkpoint name, hash, validation and remaining work. Continue autonomously. Summarize each commit, completed functionality and checks at handoff. These rules apply permanently unless the owner explicitly changes them.

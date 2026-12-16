@@ -33,3 +33,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Treat provider responses as untrusted suggestions. Never let model output confirm a draft, change a quotation, bypass a blocker or initiate an external action.
 - Preserve revision lineage and the separate Phase 01 demo boundary. Keep real input out of test fixtures, analytics, logs, browser traces and persistent storage.
 - Add synthetic regression cases for new patterns. Run the original buyer journeys alongside intent tests and record coverage and limitations.
+
+## Permanent Git checkpoint protocol
+
+Follow [the checkpoint protocol](docs/git-workflow.md) in every phase unless the project owner explicitly changes it. Make one meaningful, validated local Conventional Commit per completed checkpoint, in sequence. Continue autonomously after reporting its name, hash, validation and remaining work. Keep a final checkpoint summary.
+
+Inspect status and changes, validate, fix defects, stage only explicit intended paths, inspect the staged diff for unrelated or sensitive content and run `git diff --cached --check`. After committing verify `git log -1 --oneline` and `git status --short`. Never stage RELAY-Codex-Prompts.md, secrets, private documents or generated data. Never bypass hooks, invent identity, disable tests, rewrite history, push or publish automatically.
+
+Guest text must stay in memory. Authenticated storage is allowed only inside the authorized tenant. Never automatically import guest input, log private data or use real accounts in tests.

@@ -29,3 +29,7 @@ Implemented deterministic intent compilation, six categories, editable evidence-
 Verified the Phase 01 baseline before implementation. Final local checks passed with pnpm 11.18.0 and Node 22.18.0. Frozen install, lint, strict TypeScript, 100 Vitest cases, production build and 20 browser cases succeeded. The original buyer journeys still show B leading at 14 days and no recommendation at 12 days under ₹35,000. See [evaluation](intent-evaluation.md) for browser coverage and measured timings.
 
 The parser supports bounded vocabulary and single-order briefs. Rich terms remain in the intent when basic comparison cannot represent them. Revisions are local to the active brief. Privacy flags can miss sensitive data. The next proposed milestone is private workspaces and evidence-backed supplier capabilities, subject to ownership and privacy design. See [roadmap](roadmap.md).
+
+## Phase 03 baseline
+
+Verified main at `5aac0be` with the expected nine commits. Frozen install, lint, typecheck, 100 Vitest cases, build and 20 Chromium and WebKit browser cases passed locally. The sole untracked build guide is preserved. Docker Compose is installed but the daemon was unavailable. PostgreSQL 14.23 tools are installed.
