@@ -53,7 +53,13 @@ async function main(){
   try{
     const result=await pool.query("select current_database() as db,current_user as role");
     if(result.rows[0].db!==config.database||result.rows[0].role!==config.user)throw Error();
-    if(command==="migrate")await migrate(drizzle(pool),{migrationsFolder:"src/server/db/migrations"});
+    if(command==="verify"){
+      const email=process.argv[3]?.toLowerCase();
+      if(!email||!/^[-a-z0-9.+_]+@example\.test$/.test(email))throw Error();
+      const r=await pool.query('update "user" set "emailVerified"=true where email=$1',[email]);
+      if(!r.rowCount)throw Error();
+    }
+    else if(command==="migrate")await migrate(drizzle(pool),{migrationsFolder:"src/server/db/migrations"});
     else if(command!=="check")throw Error();
     console.info(config.database,command,"OK");
   }finally{await pool.end();}

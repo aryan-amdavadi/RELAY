@@ -29,3 +29,21 @@ it("denies unauthorized switches, escalations and removed members",async()=>{
  expect(await run(b,async c=>c.personal)).toBe(true);
  await expect(run({...b,sid:a.sid},async c=>c.org)).rejects.toThrow();
 });
+it("requires the verified recipient, enforces expiry and revocation and accepts only once",async()=>{
+ const a=await fixture(),b=await fixture(),other=await fixture();
+ await run(a,c=>team(c,{type:"createOrg",name:"Review"}));
+ const invite=()=>run(a,c=>team(c,{type:"invite",email:b.email,role:"VIEWER"}));
+ const accept=(id?:string)=>run(b,c=>team(c,{type:"accept",id}));
+ const dead=await invite();
+ await run(a,c=>team(c,{type:"revoke",id:dead}));
+ await expect(accept(dead)).rejects.toThrow();
+ const expired=await invite();
+ await run(a,c=>c.db.query("update invitation set expires=now() where id=$1 and org=$2",[expired,c.org]));
+ await expect(accept(expired)).rejects.toThrow();
+ const id=await invite();
+ await expect(run(other,c=>team(c,{type:"accept",id}))).rejects.toThrow();
+ await run(a,c=>c.db.query('update "user" set "emailVerified"=false where id=$1',[b.uid]));
+ await expect(accept(id)).rejects.toThrow();
+ await run(a,c=>c.db.query('update "user" set "emailVerified"=true where id=$1',[b.uid]));
+ expect((await Promise.allSettled([accept(id),accept(id)])).filter(r=>r.status==="fulfilled")).toHaveLength(1);
+});

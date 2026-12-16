@@ -20,7 +20,8 @@
     "db:migrate": "tsx scripts/database.ts migrate",
     "db:keys": "tsx scripts/database.ts keys",
     "db:generate": "drizzle-kit generate",
-    "test:integration": "RELAY_TARGET=test vitest run --config vitest.integration.mts"
+    "test:integration": "RELAY_TARGET=test vitest run --config vitest.integration.mts",
+    "db:verify": "tsx scripts/database.ts verify"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5",
