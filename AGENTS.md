@@ -1,0 +1,27 @@
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
+
+## RELAY project rules
+
+- Read `docs/architecture.md` and `docs/progress.md` before modifying code. Inspect Git state first, preserve existing instructions, user work and working functionality, and implement only the assigned phase.
+- Keep strict TypeScript and pnpm with a single lockfile. Keep domain logic independent of React, network, storage and AI. Separate any future AI interpretation from deterministic constraint evaluation.
+- Keep amounts in integer paise. Rank only confirmed matches. A mandatory failure overrides unknowns, and unknowns block feasibility. Never present a winner without a feasible offer.
+- Never fabricate supplier facts. Use labelled synthetic data in demos and tests. Avoid reading secrets and never expose credentials or private data in code, logs, fixtures or screenshots.
+- Require explicit approval before any external outreach, sending, publishing, purchasing, pushing or deploying.
+- Run relevant tests before declaring completion. For buyer changes run lint, type checking, unit tests, the production build and browser tests. Report actual results and any gaps.
+- Update documentation after every milestone, including progress, assumptions, evidence, limitations and next steps. Reflect architectural changes in the architecture record.

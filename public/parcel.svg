@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 150" fill="none">
+ <defs>
+  <linearGradient id="front" x2=".9" y2=".7">
+   <stop stop-color="#ff9860"/><stop offset="1" stop-color="#f5662d"/>
+  </linearGradient>
+  <linearGradient id="side" x2=".7" y2="1">
+   <stop stop-color="#bd3814"/><stop offset="1" stop-color="#ee551f"/>
+  </linearGradient>
+  <linearGradient id="top" x2=".7" y2="1">
+   <stop stop-color="#ffc38b"/><stop offset="1" stop-color="#ff8446"/>
+  </linearGradient>
+  <linearGradient id="satin">
+   <stop stop-color="#e6b983"/><stop offset=".4" stop-color="#ffecd1"/><stop offset=".6" stop-color="#fff8ee"/><stop offset="1" stop-color="#d8a168"/>
+  </linearGradient>
+  <filter id="soft" x="-50%" width="200%" y="-100%" height="300%"><feGaussianBlur stdDeviation="5"/></filter>
+  <path id="spark" d="M0-9Q1.5-1 7 0 1.5 1 0 9-1.5 1-7 0-1.5-1 0-9" fill="#ff8746"/>
+ </defs>
+ <path stroke="#ed8757" stroke-dasharray="4 5" stroke-linecap="round" d="M5 98c39 3 101-60 67-60-32 0-7 75 72 48m87-17q34 13 68-20"/>
+ <g transform="translate(303 36)">
+  <path fill="#ef571f" d="M0 16S-11 4-11-3a11 11 0 0 1 22 0C11 4 0 16 0 16"/>
+  <circle cy="-3" r="4" fill="white"/>
+ </g>
+ <use href="#spark" x="102" y="33"/><use href="#spark" x="266" y="105"/>
+ <use href="#spark" transform="translate(248 23)scale(.65)"/>
+ <use href="#spark" transform="translate(84 116)scale(.6)"/>
+ <ellipse cx="183" cy="119" rx="85" ry="13" fill="#af6733" opacity=".22" filter="url(#soft)"/>
+ <path fill="url(#front)" d="m114 59 66 25v54l-66-27z"/>
+ <path fill="url(#side)" d="m180 84 63-27v54l-63 27z"/>
+ <path fill="#fff0d8" d="m139 69 14 5v53l-14-6z"/>
+ <path fill="#e7bc8b" d="m205 72 14-5v54l-14 6z"/>
+ <path fill="#8d2c08" opacity=".28" d="m114 74 66 26 63-26V60l-129 1z"/>
+ <path fill="url(#front)" d="m110 54 70 26v16l-70-27z"/>
+ <path fill="url(#side)" d="m180 80 67-27v16l-67 27z"/>
+ <path fill="url(#top)" d="m110 54 67-25 70 24-67 27z"/>
+ <path fill="#fff4dc" d="m137 43 15-5 69 25-15 6z"/>
+ <path fill="#ffe5c2" d="m137 64 15 6v15l-15-6z"/>
+ <path fill="#e4b580" d="m206 69 15-6v16l-15 6z"/>
+ <path fill="#fff5e5" d="m137 64 68-25 15 5-68 26z"/>
+ <path fill="#a85124" opacity=".25" d="M152 44q-17 11 31 15 48-5 33-14z" filter="url(#soft)"/>
+ <path fill="#ffefd9" d="M177 51q-30 5-48-8l10 1 1-7q8 10 37 10m2 5q14-7 47 0l-9 3 2 7q-18-9-40-10"/>
+ <path fill="#cf945d" d="M179 51q-43 1-30-21 18 2 30 21m0 0q48-1 32-23-20 7-32 23"/>
+ <path fill="url(#satin)" fill-rule="evenodd" d="M180 53C159 55 132 41 150 26q14-9 30 22 17-38 34-23 14 21-34 28m-5-4q-23-27-26-13-2 10 26 13m9-1q35-6 27-16-6-6-27 16"/>
+ <rect x="172" y="42" width="14" height="13" rx="5" fill="url(#satin)"/>
+</svg>
