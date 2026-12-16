@@ -50,3 +50,8 @@ Guest text must stay in memory. Authenticated storage is allowed only inside the
 - Distinguish support, evidence, freshness, lifecycle and declared availability. Missing limits and availability are unknown. Never infer reliability, availability or verification from unrelated claims.
 - Verify both legacy upgrades and empty installation. Run supplier and buyer journeys together. Benchmark only on synthetic test data.
 Use the [fail-closed validation gate](docs/git-workflow.md) before checkpoint staging. Run mandatory checks as separate argv jobs. Stop on any failure and inspect suite counts before reporting results.
+## Intelligence safeguards
+
+- Read docs/intelligence-gateway.md and docs/ai-provider-setup.md first. Keep all external processing off by default and disabled in CI, tests and guest workflows. Never use live credentials, send data or spend money without explicit owner approval.
+- Preserve narrow tasks, explicit preview, current resource and membership checks, versioned consent and atomic reservations before every attempt. Never log source, suggestions, credentials or provider errors. Check authority before cache access.
+- Keep untrusted proposals advisory. Test against original UTF-16 evidence, corrections and strict constraints. Preserve the separate synthetic holdout. Run pnpm intelligence:eval and pnpm test:security alongside existing suites. A mocked adapter proves no live model quality.

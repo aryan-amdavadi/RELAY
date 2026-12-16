@@ -1,7 +1,5 @@
-# Provider boundary
+# Provider architecture
 
-The browser uses the pure local compiler directly. The server-side `ProviderRegistry` and asynchronous `IntentProvider` interface are integration preparation. The only registered provider is deterministic. No endpoint, model SDK, credential or hosted request exists.
+The existing deterministic IntentProvider registry still requires a complete round-trip match. The Phase 04 capability validator likewise rejects altered drafts. Phase 05 uses a separate bounded proposal envelope for different readings. The pure compilers remain the default route.
 
-Providers return unknown data. The registry parses strict input and intent schemas, checks identity, source spans and unconfirmed state, and requires a deterministic round-trip match. Malformed, altered or self-confirmed output fails closed. A future model cannot currently introduce different suggestions. Introduce a separate, validated suggestion channel with source verification and buyer review before enabling such additions. Keep credentials server-side and require an explicit privacy decision before transmitting anything.
-
-No provider may confirm, alter verified quotes, change mandatory decisions, contact suppliers, approve outreach, order, pay or trigger external effects. The evaluator consumes buyer-reviewed constraints independently.
+See [gateway, security, modes, review and semantic architecture](intelligence-gateway.md), [optional setup](ai-provider-setup.md) and [synthetic evaluation](intelligence-evaluation.md). The standalone OpenAI adapter has mock transport coverage only. Its sole production entry point is the authorized server analysis service. No tool execution, confirmation, supplier verification or quotation mutation is exposed to a provider.

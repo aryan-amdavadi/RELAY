@@ -28,3 +28,6 @@ Row-level security is not enabled. The application role owns the local tables. E
 | Suspend, dispute or reinstate | Separate synthetic moderation grant scoped to that supplier, with the same exclusions |
 
 An ordinary membership never grants platform review rights. Internal summaries exclude administrative contacts, source text and attachments. A suspended supplier cannot republish through ordinary routes. An authorized operator must reinstate privately. Review and catalog operations use separate authorization paths. PostgreSQL RLS remains disabled.
+## Intelligence
+
+The authenticated intelligence endpoint accepts a saved editable brief or a manager-owned capability with the current version. It compares the approved preview to the stored description, refuses stale or archived resources and rechecks the locked workspace before each transmission. Provider and credentials come from server configuration. Managers control allowed tasks and inspect workspace totals. Members control their own consent and see only their own totals. Exports use the same scopes. All members can query current publications and run fixed lab examples. There is no lab upload or administration endpoint.

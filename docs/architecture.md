@@ -73,3 +73,6 @@ One Next.js application, PostgreSQL and the existing session and workspace trans
 | src/demo/supplier-fixtures.ts and scripts/benchmark.ts | Separate fictional lab and rolled-back test measurements |
 
 Supplier records remain authoritative. Graph projections are derived per request. Buyer discovery reads the approved snapshot only. Claim support, publication, verification scope and current availability remain independent. No matching, coalition planning, external AI calls or commerce infrastructure is enabled.
+## Phase 05
+
+The [intelligence gateway](intelligence-gateway.md) adds a separate, review-only interpretation path and PostgreSQL lexical retrieval to the same application. The authority boundaries remain the private workspace transaction, immutable revisions and explicitly approved publication pointer. See [implementation and validation](phase-05.md).

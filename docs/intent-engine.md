@@ -16,3 +16,6 @@ English patterns cover the six categories in the registry, a limited city list, 
 ## Privacy
 
 Guest descriptions and revisions stay in page memory unless the buyer explicitly imports the text. Authenticated workspaces follow the [persistence rules](requirement-persistence.md). Guest analysis uses no persistent storage, analytics, supplier contact or model requests. In the guest editor, **Clear** discards the current draft and review history. Refreshing or analyzing a different brief also loses that history. The warning looks for email, Indian phone patterns, address cues, recipient list headings and payment-like tokens. False positives can be dismissed or corrected. False negatives are possible, especially for free-form names and multilingual addresses. No automatic redaction occurs. Avoid real sensitive data. Playwright uses synthetic fixtures with traces disabled.
+## Phase 05
+
+Saved editable briefs expose the procurement copilot. The original compiler anchors relative dates to creation, keeps Indian rupee amounts in integer paise and preserves corrections. Added plain shirt quantities, hazar and hazaar, lac, Hindi and Gujarati scales and selected inclusive ceiling phrases. The parser recognizes examples in mixed scripts. It does not translate specifications. See [review and reconciliation](intelligence-gateway.md).

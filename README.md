@@ -20,6 +20,12 @@ Use Docker Compose or native PostgreSQL. See [setup](docs/local-development.md),
 
 In the dashboard, choose visibility before typing. Drafts autosave. Analyze and answer questions, then explicitly confirm. Use Team to create a shared workspace. Invitations are local and require a verified synthetic recipient. Use Import draft from the guest page to explicitly copy just the description into your active private workspace.
 
+## Review a saved brief or capability
+
+Open the procurement copilot on an analyzed requirement to inspect Intent DNA, answer questions or preview one change. The supplier copilot lives under Capabilities. On Discover suppliers, choose **Search by concept**. Results indicate related descriptions only.
+
+[Settings → Intelligence](http://127.0.0.1:3000/intelligence) shows workspace policy, consent and usage. External AI is off by default. The authenticated [synthetic lab](http://127.0.0.1:3000/intelligence-lab) works without a key. See [Phase 05 results](docs/phase-05.md), [architecture](docs/intelligence-gateway.md) and [optional provider setup](docs/ai-provider-setup.md).
+
 ## Explore the supplier workspace
 
 Create a synthetic account, go to Team, create an organization and choose [Supplier workspace](http://127.0.0.1:3000/supplier). Complete the nine steps. Use **Capabilities** to create a declaration manually or review a text extraction. Inspect the graph, record dated production rates and add private evidence. Under **Capability Passport**, review the saved buyer view before explicitly publishing to the local catalog.
@@ -53,6 +59,8 @@ pnpm lint
 pnpm typecheck
 pnpm test
 pnpm test:integration
+pnpm intelligence:eval
+pnpm test:security
 pnpm build
 pnpm test:e2e
 ```
