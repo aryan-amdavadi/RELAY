@@ -4,7 +4,8 @@ process.env.RELAY_E2E_VAULT ??= crypto.randomUUID();
 const baseURL = "http://127.0.0.1:3191";
 
 export default defineConfig({
-  workers: 3,
+  // Supplier lifecycle tests mutate the same public catalog read by buyer runs.
+  workers: 1,
   globalTeardown: "./tests/cleanup.ts",
   testDir: "./tests/e2e",
   use: { baseURL, trace: "off" },

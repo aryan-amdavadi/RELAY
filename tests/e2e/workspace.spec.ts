@@ -32,7 +32,11 @@ test("private buyer lifecycle and workspace switching", async ({ page }) => {
   await page.getByRole("button", { name: "Review complete brief" }).click();
   await page.getByRole("button", { name: "Confirm requirement" }).click();
   await expect(page.getByText("Buyer confirmed", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Find suppliers" }).press("Enter");
+  const find = page.getByRole("button", { name: "Find suppliers" });
+  await expect(find).toBeEnabled();
+  await find.focus();
+  await expect(find).toBeFocused();
+  await find.press("Enter");
   await expect(page.getByRole("heading", { name: "Supplier results" })).toBeFocused();
   await page.getByLabel("Outcome filter").selectOption("COMPATIBLE");
   await expect(page.getByText("No results for these filters.")).toBeVisible();
