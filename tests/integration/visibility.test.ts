@@ -33,3 +33,24 @@ it("exports authored data only and refuses orphaned ownership",async()=>{
  await run(b,erase);
  await expect(run(b,exportData)).rejects.toThrow();
 });
+it("denies viewers all brief mutations while allowing shared reads",async()=>{
+ const {library}=await import("../../src/server/services/library");
+ const {history}=await import("../../src/server/services/requirements");
+ const {workspace}=await import("../../src/server/services/access");
+ const owner=await fixture(),viewer=await fixture();
+ const org=await run(owner,c=>team(c,{type:"createOrg",name:"Sharing"}));
+ const id=await run(owner,c=>team(c,{type:"invite",email:viewer.email,role:"VIEWER"}));
+ await run(viewer,c=>team(c,{type:"accept",id}));
+ const create={type:"create",text:"150 boxes in Ahmedabad under ₹45000 within 12 days",private:false,request:crypto.randomUUID()};
+ const shared=await run(owner,c=>write(c,create));
+ const hidden=await run(owner,c=>write(c,{...create,private:true,request:crypto.randomUUID()}));
+ await run(owner,c=>write(c,{type:"save",version:1,id:hidden,text:create.text}));
+ expect((await run(viewer,c=>detail(c,shared))).text).toBe(create.text);
+ await expect(run(viewer,c=>write(c,create))).rejects.toThrow();
+ await expect(run(viewer,c=>write(c,{type:"archive",id:shared,version:1}))).rejects.toThrow();
+ await expect(run(viewer,c=>history(c,hidden,1,1))).rejects.toThrow();
+ const rows=await run(viewer,c=>library(c,{type:"list",query:"",sort:"updated",status:"",category:"",page:1}));
+ expect(rows.items.map(r=>r.id)).toEqual([shared]);
+ await run(owner,c=>team(c,{type:"remove",id:viewer.uid}));
+ await expect(workspace(viewer,org!,c=>detail(c,shared))).rejects.toThrow();
+});

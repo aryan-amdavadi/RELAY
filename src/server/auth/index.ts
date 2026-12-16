@@ -18,7 +18,7 @@ function create(){
     database:drizzleAdapter(database(),{provider:"pg",schema:{user,session,account,verification},transaction:true}),
     emailAndPassword:{enabled:true,minPasswordLength:10,maxPasswordLength:128},
     session:{expiresIn:604800,cookieCache:{enabled:false}},
-    advanced:{useSecureCookies:origin.startsWith("https:"),defaultCookieAttributes:{httpOnly:true,sameSite:"lax"}},
+    advanced:{cookiePrefix:"relay-"+(process.env.RELAY_TARGET??"dev"),useSecureCookies:origin.startsWith("https:"),defaultCookieAttributes:{httpOnly:true,sameSite:"lax"}},
     logger:{disabled:true},
     rateLimit:{enabled:true,window:60,max:100,customRules:{"/sign-up/email":{window:60,max:20},"/sign-in/email":{window:60,max:20}}},
   });

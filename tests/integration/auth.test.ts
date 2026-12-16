@@ -26,3 +26,12 @@ it("registers, authenticates, expires and revokes opaque sessions",async()=>{
   await pool().query('update session set "expiresAt"=now() where id=$1',[(await get(third))!.sid]);
   expect(await get(third)).toBeNull();
 });
+it("rejects anonymous workspace requests and stops excessive signup attempts",async()=>{
+ const {POST:workspace}=await import("../../src/app/api/workspace/route");
+ const response=await workspace(new Request(origin+"/api/workspace",{method:"POST",headers:{origin,host:new URL(origin).host,"content-type":"application/json"},body:"{}"}));
+ expect(response.status).toBe(401);
+ const body={name:"Fixture",email:crypto.randomUUID()+"@example.test",password:crypto.randomUUID()};
+ let limited=false;
+ for(let i=0;i<23;i++)if((await call("sign-up/email",body)).status===429){limited=true;break;}
+ expect(limited).toBe(true);
+});

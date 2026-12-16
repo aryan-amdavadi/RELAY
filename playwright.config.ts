@@ -14,6 +14,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm start --hostname 127.0.0.1 --port 3191",
+    env:{RELAY_TARGET:"test",RELAY_ORIGIN:baseURL},
     url: baseURL,
     timeout: 90_000,
   },
