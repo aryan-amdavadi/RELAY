@@ -1,0 +1,604 @@
+{
+  "schema": "relay.phase06.acceptance.v1",
+  "purpose": "Synthetic policy examples for an adapter in the RELAY test suite. No live supplier facts. No model or network needed.",
+  "semantics": [
+    "Each case starts from base. Apply only the listed top-level changes to the matching section. Null means unknown. Arrays in a change replace the whole array. Never merge across different cases.",
+    "Catalog pairs are preselected candidates. Check access and visibility first. Evaluate dimensions in fixed order. Emit only non-PASS rows in the expected object. All other applicable rows must PASS. Within a row FAIL outranks UNKNOWN. These expected values are assertions, never inputs to decision logic.",
+    "BLOCKED means the requirement is unconfirmed. DENIED means the buyer lacks access. OMIT means the supplier must disappear from visible output, counts and explanations. These are test-harness outcomes only.",
+    "Use the test clock. Date-only arrival bounds are inclusive local civil dates at the destination. Capacity bounds are already normalized for the exact production window and product, independent of transit. All prices are synthetic, explicitly scoped final totals in minor units. A null value or absence of a complete basis cannot pass a mandatory price check.",
+    "Process capability must apply to the same product and permitted workflow. Conditional support needs confirmation. An exact single-unit order does not permit pack rounding. Verification is optional unless required by buyer. Review state alone does not change a support claim. A withdrawn verification cannot satisfy a verification requirement."
+  ],
+  "dimensions": [
+    "product",
+    "quantity",
+    "material",
+    "personalization",
+    "region",
+    "capacity",
+    "delivery",
+    "budget",
+    "verification"
+  ],
+  "base": {
+    "context": {
+      "asOf": "2026-12-16T10:00:00+05:30",
+      "timeZone": "Asia/Kolkata",
+      "buyerCanRead": true,
+      "confirmed": true,
+      "marketplaceVisible": true,
+      "suspended": false,
+      "publicationCurrent": true
+    },
+    "buyer": {
+      "product": "rigid_gift_box",
+      "quantity": 150,
+      "unit": "piece",
+      "material": "rigid_board",
+      "personalization": "unique_name_each",
+      "inHouseRequired": false,
+      "destination": "Ahmedabad",
+      "arriveBy": "2026-12-28",
+      "currency": "INR",
+      "totalCeilingMinor": 4500000,
+      "ceilingOperator": "LTE",
+      "requiresVerifiedPersonalization": false,
+      "preferredFinish": "matte"
+    },
+    "supplier": {
+      "product": "rigid_gift_box",
+      "minimum": 100,
+      "maximum": 250,
+      "minOperator": "GTE",
+      "unit": "piece",
+      "packMultiple": 1,
+      "materialSupport": "YES",
+      "personalizationSupport": "YES",
+      "personalizationScope": "rigid_gift_box",
+      "execution": "IN_HOUSE",
+      "destinationServed": "YES",
+      "remainingForWindow": 150,
+      "capacityCurrent": true,
+      "earliestArrival": "2026-12-26",
+      "latestArrival": "2026-12-28",
+      "priceCurrency": "INR",
+      "finalOrderTotalMinor": 4500000,
+      "priceBasisComplete": true,
+      "verification": "SELF_DECLARED",
+      "finish": "matte"
+    }
+  },
+  "cases": [
+    {
+      "id": "M01",
+      "description": "Inclusive quantity, capacity, deadline and budget boundaries",
+      "changes": {},
+      "expect": {
+        "outcome": "COMPATIBLE"
+      }
+    },
+    {
+      "id": "M02",
+      "description": "A missing preference never blocks a hard pass",
+      "changes": {
+        "supplier": {
+          "finish": null
+        }
+      },
+      "expect": {
+        "outcome": "COMPATIBLE"
+      }
+    },
+    {
+      "id": "M03",
+      "description": "One paise above the total ceiling",
+      "changes": {
+        "supplier": {
+          "finalOrderTotalMinor": 4500001
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "budget": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M04",
+      "description": "Strict budget comparison excludes equality",
+      "changes": {
+        "buyer": {
+          "ceilingOperator": "LT"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "budget": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M05",
+      "description": "Catalog contains no comparable price",
+      "changes": {
+        "supplier": {
+          "finalOrderTotalMinor": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "budget": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M06",
+      "description": "Shipping and tax inclusion unresolved",
+      "changes": {
+        "supplier": {
+          "priceBasisComplete": false
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "budget": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M07",
+      "description": "Different currency without an authorized conversion",
+      "changes": {
+        "supplier": {
+          "priceCurrency": "USD"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "budget": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M08",
+      "description": "Exclusive minimum of more than 150",
+      "changes": {
+        "supplier": {
+          "minimum": 150,
+          "minOperator": "GT"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "quantity": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M09",
+      "description": "Maximum unreported despite sufficient declared capacity",
+      "changes": {
+        "supplier": {
+          "maximum": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "quantity": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M10",
+      "description": "Pack multiple of 40 cannot supply exactly 150 pieces",
+      "changes": {
+        "supplier": {
+          "packMultiple": 40
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "quantity": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M11",
+      "description": "Cartons lack a conversion to pieces",
+      "changes": {
+        "supplier": {
+          "unit": "carton"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "quantity": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M12",
+      "description": "Alternate material is explicitly incompatible",
+      "changes": {
+        "supplier": {
+          "materialSupport": "NO"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "material": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M13",
+      "description": "Only folding cartons are offered and their process scope cannot transfer",
+      "changes": {
+        "supplier": {
+          "product": "folding_carton",
+          "personalizationScope": "folding_carton"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "product": "FAIL",
+          "personalization": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M14",
+      "description": "An explicit exclusion defeats perfect keyword overlap",
+      "changes": {
+        "supplier": {
+          "personalizationSupport": "NO"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "personalization": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M15",
+      "description": "Standard logo printing leaves unique names unknown",
+      "changes": {
+        "supplier": {
+          "personalizationSupport": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "personalization": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M16",
+      "description": "Personalization evidence covers textiles only",
+      "changes": {
+        "supplier": {
+          "personalizationScope": "textile"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "personalization": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M17",
+      "description": "Supplier depends on an unconfirmed subcontractor",
+      "changes": {
+        "supplier": {
+          "execution": "OUTSOURCED",
+          "personalizationSupport": "CONDITIONAL"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "personalization": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M18",
+      "description": "Buyer explicitly requires in-house work",
+      "changes": {
+        "buyer": {
+          "inHouseRequired": true
+        },
+        "supplier": {
+          "execution": "OUTSOURCED"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "personalization": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M19",
+      "description": "Factory location alone cannot establish delivery coverage",
+      "changes": {
+        "supplier": {
+          "destinationServed": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "region": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M20",
+      "description": "Destination explicitly outside service area",
+      "changes": {
+        "supplier": {
+          "destinationServed": "NO"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "region": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M21",
+      "description": "Current firm remaining upper bound falls one unit short",
+      "changes": {
+        "supplier": {
+          "remainingForWindow": 149
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "capacity": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M22",
+      "description": "Stale capacity cannot establish a current shortfall",
+      "changes": {
+        "supplier": {
+          "remainingForWindow": 149,
+          "capacityCurrent": false
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "capacity": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M23",
+      "description": "Arrival window straddles the deadline",
+      "changes": {
+        "supplier": {
+          "latestArrival": "2026-12-29"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "delivery": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M24",
+      "description": "Earliest possible arrival is a day late",
+      "changes": {
+        "supplier": {
+          "earliestArrival": "2026-12-29",
+          "latestArrival": "2026-12-30"
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "delivery": "FAIL"
+        }
+      }
+    },
+    {
+      "id": "M25",
+      "description": "Only dispatch is known",
+      "changes": {
+        "supplier": {
+          "earliestArrival": null,
+          "latestArrival": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "delivery": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M26",
+      "description": "Self-declaration does not establish required verification",
+      "changes": {
+        "buyer": {
+          "requiresVerifiedPersonalization": true
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "verification": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M27",
+      "description": "A withdrawn review cannot meet the evidence condition",
+      "changes": {
+        "buyer": {
+          "requiresVerifiedPersonalization": true
+        },
+        "supplier": {
+          "verification": "REVOKED"
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "verification": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M28",
+      "description": "Explicit exclusion and unresolved commercial terms remain visible together",
+      "changes": {
+        "supplier": {
+          "personalizationSupport": "NO",
+          "earliestArrival": null,
+          "latestArrival": null,
+          "finalOrderTotalMinor": null
+        }
+      },
+      "expect": {
+        "outcome": "CONFLICT",
+        "nonPass": {
+          "personalization": "FAIL",
+          "delivery": "UNKNOWN",
+          "budget": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M29",
+      "description": "Neither capacity nor delivered price has been published",
+      "changes": {
+        "supplier": {
+          "remainingForWindow": null,
+          "finalOrderTotalMinor": null
+        }
+      },
+      "expect": {
+        "outcome": "NEEDS_CONFIRMATION",
+        "nonPass": {
+          "capacity": "UNKNOWN",
+          "budget": "UNKNOWN"
+        }
+      }
+    },
+    {
+      "id": "M30",
+      "description": "Unpublication removes prior matches",
+      "changes": {
+        "context": {
+          "marketplaceVisible": false
+        }
+      },
+      "expect": {
+        "outcome": "OMIT"
+      }
+    },
+    {
+      "id": "M31",
+      "description": "Platform suspension overrides a published snapshot",
+      "changes": {
+        "context": {
+          "suspended": true
+        }
+      },
+      "expect": {
+        "outcome": "OMIT"
+      }
+    },
+    {
+      "id": "M32",
+      "description": "Stale publication cannot be served from cache",
+      "changes": {
+        "context": {
+          "publicationCurrent": false
+        }
+      },
+      "expect": {
+        "outcome": "OMIT"
+      }
+    },
+    {
+      "id": "M33",
+      "description": "Revoked membership blocks reading the run",
+      "changes": {
+        "context": {
+          "buyerCanRead": false
+        }
+      },
+      "expect": {
+        "outcome": "DENIED"
+      }
+    },
+    {
+      "id": "M34",
+      "description": "Draft inputs cannot produce an official run",
+      "changes": {
+        "context": {
+          "confirmed": false
+        }
+      },
+      "expect": {
+        "outcome": "BLOCKED"
+      }
+    },
+    {
+      "id": "M35",
+      "description": "A review scoped to the required claim meets the evidence rule",
+      "changes": {
+        "buyer": {
+          "requiresVerifiedPersonalization": true
+        },
+        "supplier": {
+          "verification": "CURRENT_IN_SCOPE"
+        }
+      },
+      "expect": {
+        "outcome": "COMPATIBLE"
+      }
+    },
+    {
+      "id": "M36",
+      "description": "Evidence withdrawal alone does not imply the supplier cannot print",
+      "changes": {
+        "supplier": {
+          "verification": "REVOKED"
+        }
+      },
+      "expect": {
+        "outcome": "COMPATIBLE"
+      }
+    }
+  ]
+}
