@@ -126,3 +126,15 @@ it("keeps buyer deliverables separate from review proposals", () => {
   expect(draft.ambiguous).toBe(true);
   expect(buyerDraft(draft.intent, { ...output, confirmed: true }).claims).toEqual([]);
 });
+import { supplierDraft } from "./supplier";
+const studioText =
+  "Rigid boxes. Foil stamping is in-house, but individual name printing is outsourced. Orders above 100 units. Around 500 boxes per working day when materials are available.";
+it("preserves outsourcing, conditions and strict limits as declarations", () => {
+  const draft = supplierDraft(studioText, { ...output, verified: true });
+  expect(draft.facts.map((f) => f.field)).toEqual(
+    expect.arrayContaining(["outsourced", "process", "conditions", "min", "capacity"]),
+  );
+  expect(draft.ambiguous).toBe(true);
+  expect(draft.claims).toEqual([]);
+  expect(draft.facts.every((f) => studioText.slice(f.start, f.end) === f.text)).toBe(true);
+});
