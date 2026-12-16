@@ -134,3 +134,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. show supplier matches and constraint details. Added confirmed-only results, filters, coverage and accessible explanations. Validated the keyboard and empty filter journey in both Chromium layouts.
 - 14. compare and shortlist supplier options. Validated with the matching regression suite.
 - 15. explain changes across matching runs. Validated with the matching regression suite.
+- 16. add synthetic cases and held-out evaluation. Offline evaluation compares Phase 05 retrieval plus sparse fallback against an exhaustive visible scan. The fixture adapter validates synthetic inputs and passes no labels into RELAY.
