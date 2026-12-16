@@ -43,6 +43,13 @@
       "when": 1797419069462,
       "tag": "0005_intelligence",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797421193604,
+      "tag": "0006_retain_usage",
+      "breakpoints": true
     }
   ]
 }

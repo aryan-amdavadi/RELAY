@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "test:security":"node scripts/checkpoint.mjs node_modules/.bin/vitest run intelligence :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts intelligence visibility supplier-security",
     "intelligence:eval":"tsx scripts/intelligence-eval.ts",
     "checkpoint": "node scripts/checkpoint.mjs",
     "lint": "eslint . --max-warnings=0",

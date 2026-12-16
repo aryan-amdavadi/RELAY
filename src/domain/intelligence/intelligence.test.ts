@@ -384,3 +384,28 @@ it("scores visible synthetic descriptions independently of feasibility", () => {
   expect(m.expanded).toEqual({ precision: 1, recall: 1 });
   expect(m.rows.some((x) => !x.visible)).toBe(false);
 });
+it("rejects invalid transport JSON and fabricated supplier actions", async () => {
+  const provider = openai(
+    "fixture",
+    "",
+    500,
+    async () => new Response("invalid"),
+    () => "test",
+  );
+  expect(await gateway(input, provider, allow)).toMatchObject({ error: "INVALID_OUTPUT" });
+  for (const data of [
+    { ...output, verified: true },
+    { ...output, action: "publish" },
+    { version: 1, claims: [{ ...quantity, html: "bad" }] },
+  ]) {
+    expect(
+      await gateway(
+        { ...input, task: "COMPILE_CAPABILITY" },
+        { ...fake, generate: async () => ({ data }) },
+      ),
+    ).toMatchObject({ error: "INVALID_OUTPUT" });
+  }
+  expect(await gateway({ ...input, source: "x".repeat(4001) }, fake)).toMatchObject({
+    error: "INVALID_INPUT",
+  });
+});

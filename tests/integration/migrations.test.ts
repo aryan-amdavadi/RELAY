@@ -26,7 +26,7 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
     ).toBe(30);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(6);
+    ).toBe(7);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);

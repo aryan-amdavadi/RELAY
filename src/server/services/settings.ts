@@ -47,6 +47,12 @@ export async function exportData(c: Context) {
     preferences: await preferences(c),
     org: c.org,
     requirements: result.rows,
+    intelligence: (
+      await c.db.query(
+        "select task,provider,model,created,input,output,status,estimate,pricing from ai_usage where org=$1 and actor=$2 order by created desc",
+        scope(c),
+      )
+    ).rows,
   };
 }
 export async function erase(c: Context) {

@@ -111,3 +111,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 25. build intelligence usage and privacy dashboard. Validated with the intelligence regression suite.
 - 26. implement bounded retries and intelligence caching. Validated with the intelligence regression suite.
 - 27. introduce intelligence evaluation laboratory. Validated with the intelligence regression suite.
+- 28. validate AI privacy and adversarial boundaries. Guarded policy, source, external task and provider, cache after membership revocation and accounting after erasure. Global totals retain usage without deleted references.

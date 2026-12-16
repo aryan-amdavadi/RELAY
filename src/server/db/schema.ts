@@ -451,7 +451,7 @@ export const aiUsage = table(
   "ai_usage",
   {
     id: id(),
-    org: tenant(),
+    org: text().references(() => org.id, { onDelete: "set null" }),
     actor: actor(),
     created: stamp(),
     task: str(),
