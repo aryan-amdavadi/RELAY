@@ -88,3 +88,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 2. The existing intent and capability provider seams accept deterministic drafts and reject altered results. Keep those invariants. Use strict versioned task envelopes for separate suggestions. Build the private gateway and policy first, then review and reconciliation, versioned projections and retrieval, assisted workflows, accounting, evaluation and full regression. External calls stay disabled during implementation.
 - 3. implement centralized intelligence gateway. Validated with the intelligence regression suite.
 - 4. introduce configurable AI provider adapters. Local, synthetic and OpenAI Responses adapters passed injected transport tests. Live compatibility unverified.
+- 5. implement intelligence consent and workspace policy. Private by default. Test fresh install twice, upgrades from 3 and 5 migrations and scoped revocation. No RLS or extension required.

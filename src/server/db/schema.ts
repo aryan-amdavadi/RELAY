@@ -178,6 +178,7 @@ export const revisions = table(
     origin: str(),
     changed: str().array().notNull(),
     restored: integer(),
+    dna: jsonb(),
   },
   (t) => [unique().on(t.org, t.brief, t.number), links(t)],
 );
@@ -319,11 +320,11 @@ export const profileHistory = table("supplier_revision", history(), (t) => [
   ownerLink(t),
   unique().on(t.org, t.profile, t.version),
 ]);
-export const claimHistory = table("capability_revision", { ...history(), capability: str() }, (t) => [
-  ownerLink(t),
-  capLink(t),
-  unique().on(t.org, t.capability, t.version),
-]);
+export const claimHistory = table(
+  "capability_revision",
+  { ...history(), dna: jsonb(), capability: str() },
+  (t) => [ownerLink(t), capLink(t), unique().on(t.org, t.capability, t.version)],
+);
 export const facilities = table(
   "facility",
   { ...owned(), name: str(), details: jsonb().notNull() },
@@ -414,8 +415,63 @@ export const decisions = table(
     }).onDelete("cascade"),
   ],
 );
-export const passports = table("passport", { ...history(), publicView: jsonb().notNull() }, (t) => [
-  index("passport_catalog_order").on(sql`lower(${t.publicView}->>'name')`, t.id),
-  ownerLink(t),
-  unique().on(t.org, t.profile, t.version),
-]);
+export const passports = table(
+  "passport",
+  { ...history(), dna: jsonb(), publicView: jsonb().notNull() },
+  (t) => [
+    index("passport_catalog_order").on(sql`lower(${t.publicView}->>'name')`, t.id),
+    ownerLink(t),
+    unique().on(t.org, t.profile, t.version),
+  ],
+);
+export const aiPolicy = table("ai_policy", {
+  org: tenant().primaryKey(),
+  version: integer().notNull(),
+  settings: jsonb().notNull(),
+  updated: stamp(),
+});
+export const aiConsent = table(
+  "ai_consent",
+  {
+    org: tenant(),
+    uid: uid(),
+    version: integer().notNull(),
+    permitted: boolean().notNull(),
+    updated: stamp(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.org, t.uid] }),
+    foreignKey({ columns: [t.org, t.uid], foreignColumns: [members.org, members.uid] }).onDelete(
+      "cascade",
+    ),
+  ],
+);
+const micro = () => bigint({ mode: "bigint" });
+export const aiUsage = table(
+  "ai_usage",
+  {
+    id: id(),
+    org: tenant(),
+    actor: actor(),
+    created: stamp(),
+    task: str(),
+    provider: str(),
+    model: str(),
+    pricing: str(),
+    policy: integer().notNull(),
+    reason: str(),
+    status: str(),
+    reserved: micro().notNull(),
+    estimate: micro(),
+    input: integer(),
+    output: integer(),
+    latency: integer(),
+    request: text(),
+  },
+  (t) => [
+    index().on(t.org, t.created),
+    index().on(t.created),
+    index().on(t.actor, t.created),
+    check("nonnegative_usage", sql`${t.reserved}>=0 and (${t.estimate} is null or ${t.estimate}>=0)`),
+  ],
+);

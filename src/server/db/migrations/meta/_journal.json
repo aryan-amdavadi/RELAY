@@ -36,6 +36,13 @@
       "when": 1797408224911,
       "tag": "0004_catalog_order",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797419069462,
+      "tag": "0005_intelligence",
+      "breakpoints": true
     }
   ]
 }
