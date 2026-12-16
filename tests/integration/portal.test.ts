@@ -158,3 +158,20 @@ it("stores dependencies, rejects cycles and foreign graph nodes", async () => {
   expect(result.items.find((i) => i.id === one)?.missing).toEqual([]);
   expect(result.edges).toHaveLength(1);
 });
+import { publication } from "../../src/server/services/publication";
+import { onboarding as updateBusiness } from "../../src/server/services/portal";
+it("publishes only a saved approved revision, isolates edits and withdraws", async () => {
+  const a = await studio();
+  await run(a, (c) => saveClaim(c, 9, { data }));
+  await run(a, (c) => savePassport(c, 10, []));
+  await expect(run(a, (c) => publication(c, 11, { action: "publish" }))).rejects.toThrow();
+  await run(a, (c) => publication(c, 11, { action: "publish", approved: true }));
+  await run(a, (c) =>
+    updateBusiness(c, 12, { action: "step", step: 0, data: { ...steps[0], name: "Private revision" } }),
+  );
+  const p = (await run(a, profile))!;
+  expect(p.published).toBe(11);
+  expect((await run(a, (c) => versions(c, p)))[0].view.name).toBe("Fictional Print");
+  await run(a, (c) => publication(c, 13, { action: "unpublish" }));
+  expect((await run(a, profile))!.published).toBeNull();
+});

@@ -1,4 +1,5 @@
 import "server-only";
+import { publication } from "./publication";
 import { connect } from "./workflows";
 import { savePassport } from "./passport";
 import { review } from "./review";
@@ -108,5 +109,6 @@ export async function supplierCommand(c: Context, raw: unknown) {
   if (payload.action === "review") return review(c, version, payload);
   if (payload.action === "passport") return savePassport(c, version, payload.options);
   if (["connect", "unlink"].includes(payload.action)) return connect(c, version, payload);
+  if (["publish", "unpublish"].includes(payload.action)) return publication(c, version, payload);
   return onboarding(c, version, payload);
 }

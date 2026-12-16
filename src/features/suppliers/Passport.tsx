@@ -104,6 +104,36 @@ export async function passportPanel(
       <Form ctx={ctx} action="passport" extra={{ options }} button="Save preview as private revision" />
       <section className="panel block-pad">
         <h2>Saved revisions</h2>
+        {p.published ? (
+          <>
+            <p>Published revision {p.published}. Withdrawal cannot recall downloaded copies.</p>
+            <Form ctx={ctx} action="unpublish" button="Unpublish now" />
+          </>
+        ) : (
+          <p>
+            Private · To publish, set profile and claim audiences to marketplace, activate a claim and
+            save a preview.
+          </p>
+        )}
+        {history[0]?.version === p.version &&
+          p.business.visibility === "MARKETPLACE_VISIBLE" &&
+          history[0].view.claims.length > 0 && (
+            <section className="block-pad">
+              <h3>Final review · revision {p.version}</h3>
+              <Summary view={history[0].view} />
+              <Form
+                ctx={ctx}
+                action="publish"
+                extra={{ approved: true }}
+                button="Publish approved revision"
+              >
+                <label>
+                  <input type="checkbox" required /> I approve this saved revision for authenticated
+                  buyers.
+                </label>
+              </Form>
+            </section>
+          )}
         {history.map((r, i) => (
           <details key={r.version}>
             <summary>

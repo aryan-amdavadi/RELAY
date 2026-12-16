@@ -1,4 +1,5 @@
 import "server-only";
+import { withdrawal } from "./publication";
 import { compile, description } from "../../domain/capabilities/compiler";
 import { z } from "zod";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -81,6 +82,11 @@ export async function saveClaim(c: Context, version: number, a: Record<string, u
     c,
     p,
     a.action === "restore" ? "Capability restored as private draft" : "Capability saved",
+    old?.spec.visibility === "MARKETPLACE_VISIBLE" &&
+      p.published &&
+      (s.visibility !== "MARKETPLACE_VISIBLE" || s.status !== "ACTIVE")
+      ? withdrawal
+      : {},
   );
   return row.id;
 }
