@@ -99,3 +99,25 @@ it("requires bounded explicit workflow paths", () => {
   );
   expect(dependency("print", o).verdict).toBe("UNKNOWN");
 });
+import { region, capacity, delivery, workingEnd, remaining } from "./logistics";
+const time = { asOf: "2026-12-16T10:00:00+05:30", timeZone: "Asia/Kolkata" };
+it("covers every destination and distinguishes floor from firm capacity", () => {
+  expect(region({ ...b, additional: ["Surat"] }, { ...o, destinationServed: "YES" }).verdict).toBe(
+    "UNKNOWN",
+  );
+  expect(region(b, { ...o, destinationServed: "NO" }).verdict).toBe("FAIL");
+  const constrained = { ...o, capacityCurrent: true, remainingForWindow: remaining(500, 350, 1) };
+  expect(capacity(b, constrained).verdict).toBe("FAIL");
+  expect(capacity(b, { ...constrained, capacityCurrent: false }).verdict).toBe("UNKNOWN");
+  expect(capacity(b, { ...constrained, lowerEstimate: true }).verdict).toBe("UNKNOWN");
+});
+it("handles closures, instant precision and interval boundaries", () => {
+  expect(workingEnd("2026-12-18", 2, [1, 2, 3, 4, 5], ["2026-12-21"])).toBe("2026-12-22");
+  expect(workingEnd("2026-12-18", 100, [1], [])).toBeNull();
+  const interval = { ...o, earliestArrival: "2026-12-28", latestArrival: "2026-12-29" };
+  expect(delivery(b, interval, time).verdict).toBe("UNKNOWN");
+  expect(delivery({ ...b, strictDeadline: true }, interval, time).verdict).toBe("FAIL");
+  expect(delivery(b, { ...o, latestArrival: "2026-12-28T18:29:59Z" }, time).verdict).toBe("PASS");
+  expect(delivery(b, { ...o, earliestArrival: "2026-12-28T18:30:00Z" }, time).verdict).toBe("FAIL");
+  expect(delivery({ ...b, arriveBy: "2026-12-28T12:00:00Z" }, interval, time).verdict).toBe("UNKNOWN");
+});

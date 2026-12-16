@@ -124,3 +124,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 3. resolve authorized candidate snapshots. Validated with the matching regression suite.
 - 4. evaluate quantities materials and specifications. Validated with the matching regression suite.
 - 5. evaluate personalization and process dependencies. Validated with the matching regression suite.
+- 6. evaluate service areas capacity and deadlines. Validated with the matching regression suite.
