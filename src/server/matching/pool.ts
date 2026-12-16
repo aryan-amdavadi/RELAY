@@ -1,13 +1,13 @@
 import "server-only";
 import { eligible, hydrate } from "./sources";
 import { ensure, type Context } from "../services/access";
-import { retrievalQuery } from "../intelligence/retrieval";
+import { seedQuery } from "../intelligence/retrieval";
 import { fingerprint } from "../intelligence/dna";
 import { order } from "../../domain/matching/engine";
 import type { Clock, Filters, Buyer } from "../../domain/matching/contracts";
 import { candidate, type Candidate } from "./map";
 export function searchSQL(term: string, limit: number) {
-  const q = retrievalQuery(term.trim().length >= 2 ? term.slice(0, 500) : "unclassified");
+  const q = seedQuery(term.trim().length >= 2 ? term.slice(0, 500) : "unclassified");
   // Phase 05 highlights high-recall seeds. Every live publication is also eligible via fallback.
   return {
     text: `with hits as (${q.text}), seeds as materialized (select distinct id from hits)

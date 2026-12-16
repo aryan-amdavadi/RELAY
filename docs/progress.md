@@ -145,3 +145,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 
 - 1. Verified 67ae169 with frozen install, native database checks and migrations, lint, strict types, 206 unit, 66 integration, 37 browser, 89+31 overlapping security tests, 38 Phase 05 checks and 36 Phase 06 examples. Gate tests include the exit-37 sentinel. See [audit and plan](scout.md).
 - 2. address unresolved question coverage gaps. Tracing the unchanged fixture showed four omitted region checks (a,c,d,e) and two product checks (c,e). The four-item slice discarded them after prioritization. Keep every reference and group only within scope. All 45 unknowns must now be covered.
+- 3. optimize measured large-catalog bottlenecks. Avoided snippet aggregation for seed IDs. Compared against the original Phase 05 results on eight probes, with all 25 seed slots, visibility, sparse fallback and evaluation caps retained. Three hits is the maximum possible at K=3 for four relevant labels.

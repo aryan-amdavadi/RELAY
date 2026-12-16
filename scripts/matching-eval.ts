@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { retrievalQuery, seedQuery } from "../src/server/intelligence/retrieval";
 import { held } from "../tests/fixtures/matching-holdout";
 import { examples, runCase, inputs } from "../tests/fixtures/matching";
 import { outcomes, type Check } from "../src/domain/matching/contracts";
@@ -79,6 +80,20 @@ async function evaluate() {
       exhaustive,
       visible.map((x) => x.id),
     );
+    for (const term of [
+      "VDP",
+      "boxes",
+      "Digital printing",
+      "Variable-data printing",
+      "Forming",
+      "shirts",
+      "none",
+      "કાગળ",
+    ]) {
+      const query = async (q: ReturnType<typeof seedQuery>) =>
+        (await c.db.query(q)).rows.map((r) => r.id);
+      assert.deepEqual(await query(seedQuery(term)), await query(retrievalQuery(term)));
+    }
     const top = (await retrieve(c, "VDP", 3)).ids;
     const { ids } = await retrieve(c, "VDP", 5);
     const relevant = visible.filter((h) => "relevant" in h && h.relevant);

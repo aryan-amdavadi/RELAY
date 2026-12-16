@@ -55,3 +55,29 @@ export function retrievalQuery(raw: unknown) {
  order by direct desc,lexical desc,related desc,a.id,a.pos limit 25`,
   };
 }
+// A matching seed needs only the passport ID. Preserve the Phase 05
+// precedence and the exact six public fields, without constructing snippets.
+export function seedQuery(raw: string) {
+  const e = expansion(raw),
+    words = e.words.join(" | ");
+  const terms = [...new Set([...e.terms, ...e.related])];
+  const lex = "to_tsquery('simple',nullif($1,''))";
+  const prefilter = [lex, ...terms.map((_, i) => "plainto_tsquery('simple',$" + (i + 4) + ")")].join(
+    " || ",
+  );
+  const fields = `jsonb_build_array(k->'name',k->'process',k->'category',k->'products',k->'materials',k->'customization')`;
+  const hit = `jsonb_to_tsvector('simple',${fields},'["string"]') @@ ${lex}`;
+  const aliases = `(select array_agg(lower(v)) from jsonb_array_elements_text(jsonb_build_array(k->'name',k->'process',k->'category') || (k->'products') || (k->'materials') || (k->'customization')) x(v))`;
+  const match = (n: number) => `(coalesce(${aliases} && $${n}::text[],false))`;
+  const base = `from supplier s join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
+ cross join lateral jsonb_array_elements(pp."publicView"->'claims') with ordinality x(k,pos)
+ where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and k->>'support'<>'UNSUPPORTED'
+ ${words ? `and jsonb_to_tsvector('simple'::regconfig,pp."publicView"->'claims','["string"]'::jsonb) @@ (${prefilter})` : ""}`;
+  if (!terms.length)
+    return { values: [words], text: `select pp.id ${base} and ${hit} order by pp.id,pos limit 25` };
+  return {
+    values: [words, e.terms, e.related, ...(words ? terms : [])],
+    text: `select id from (select pp.id,pos,${match(2)} direct,${match(3)} related,${hit} lexical ${base} offset 0) candidates
+ where direct or lexical or related order by direct desc,lexical desc,related desc,id,pos limit 25`,
+  };
+}
