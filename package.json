@@ -21,7 +21,8 @@
     "db:keys": "tsx scripts/database.ts keys",
     "db:generate": "drizzle-kit generate",
     "test:integration": "RELAY_TARGET=test vitest run --config vitest.integration.mts",
-    "db:verify": "tsx scripts/database.ts verify"
+    "db:verify": "tsx scripts/database.ts verify",
+    "db:seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5",
