@@ -1,4 +1,5 @@
 import "server-only";
+import { publishedDNA } from "../intelligence/capability-dna";
 import { coverage } from "../../domain/suppliers/geography";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
@@ -82,7 +83,14 @@ export async function savePassport(c: Context, v: number, raw: unknown) {
   const views = await generate(c, p, preferences.parse(raw));
   await drizzle(c.db)
     .insert(passports)
-    .values({ ...views, version: v + 1, actor: c.uid, org: c.org, profile: p.id });
+    .values({
+      ...views,
+      dna: publishedDNA(p.id, views.publicView),
+      version: v + 1,
+      actor: c.uid,
+      org: c.org,
+      profile: p.id,
+    });
   return advance(c, p, "Passport revision saved");
 }
 export async function versions(c: Context, p: Profile) {

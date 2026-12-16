@@ -98,3 +98,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 12. expand multilingual procurement intelligence. Validated with the intelligence regression suite.
 - 13. introduce versioned semantic concept registry. Validated with the intelligence regression suite.
 - 14. implement versioned intent DNA. Validated with the intelligence regression suite.
+- 15. implement versioned capability DNA. Validated with the intelligence regression suite.

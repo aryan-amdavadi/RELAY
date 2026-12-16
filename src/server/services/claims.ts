@@ -1,4 +1,5 @@
 import "server-only";
+import { privateDNA } from "../intelligence/capability-dna";
 import { withdrawal } from "./publication";
 import { compile, description } from "../../domain/capabilities/compiler";
 import { z } from "zod";
@@ -77,6 +78,7 @@ export async function saveClaim(c: Context, version: number, a: Record<string, u
     version: row.version,
     actor: c.uid,
     snapshot: s,
+    dna: privateDNA(p.id, row.id, row.version, s, values.observed),
   });
   await advance(
     c,

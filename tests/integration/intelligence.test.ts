@@ -43,3 +43,28 @@ it("attaches private DNA to each saved revision", async () => {
     expect(rows[0].dna.fingerprint).not.toBe(rows[1].dna.fingerprint);
   });
 });
+import { studio } from "./portal";
+import { saveClaim } from "../../src/server/services/claims";
+import { savePassport } from "../../src/server/services/passport";
+it("separates semantic views and omits private dependencies", async () => {
+  const a = await studio();
+  await run(a, async (c) => {
+    await saveClaim(c, 9, {
+      action: "claim",
+      data: {
+        name: "Foil stamping",
+        unit: "boxes",
+        upstream: "synthetic restricted",
+        status: "ACTIVE",
+        visibility: "MARKETPLACE_VISIBLE",
+      },
+    });
+    await savePassport(c, 10, []);
+    const priv = (await c.db.query("select dna from capability_revision where org=$1", [c.org])).rows[0]
+      .dna;
+    const pub = (await c.db.query("select dna from passport where org=$1", [c.org])).rows[0].dna;
+    expect(priv.upstream).toBe("synthetic restricted");
+    expect(JSON.stringify(pub)).not.toContain("restricted");
+    expect(pub.claims[0].concepts[0].id).toBe("foil-stamping");
+  });
+});
