@@ -54,9 +54,7 @@ export async function privatePage(
           {title === "Supplier workspace" ? (
             <a href="/dashboard">← Buyer workspace</a>
           ) : (
-            (c.personal || c.role === "ADMIN" || c.role === "OWNER") && (
-              <a href="/supplier">Supplier workspace →</a>
-            )
+            <a href="/supplier">Supplier workspace →</a>
           )}
           {navigation
             .filter(([, href]) => href !== "/requirements/new" || c.role !== "VIEWER")

@@ -15,6 +15,7 @@ it("maps reviewed aliases without promoting custom labels", () => {
 });
 it("validates ranges and restores privately", () => {
   expect(spec.safeParse({ ...s, max: "80" }).success).toBe(false);
+  expect(spec.parse({ ...s, thickness: "0.25" }).thickness).toBe("0.25");
   expect(restore({ ...s, status: "ACTIVE" }).status).toBe("DRAFT");
 });
 it("preserves uncertainty and incompatible units", () => {

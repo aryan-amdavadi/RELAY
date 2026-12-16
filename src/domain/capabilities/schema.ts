@@ -12,7 +12,7 @@ export const amount = z
   .default("");
 export const size = z
   .string()
-  .regex(/^(?:[1-9]\d{0,4}(?:\.\d{1,3})?)?$/)
+  .regex(/^(?:(?:[1-9]\d{0,4}(?:\.\d{1,3})?|0\.(?!0{1,3}$)\d{1,3}))?$/)
   .default("");
 const choice = z.enum(["UNKNOWN", "SUPPORTED", "UNSUPPORTED", "CONDITIONAL"]).default("UNKNOWN");
 export const spec = z

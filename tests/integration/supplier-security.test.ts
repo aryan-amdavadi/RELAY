@@ -107,3 +107,18 @@ it("paginates visible rows only and excludes private snapshot fields", async () 
     }),
   ).rejects.toThrow("discard fixture");
 });
+import { internalCatalog } from "../../src/server/services/publication";
+it("exposes only opted-in internal claims to ordinary members", async () => {
+  const a = await studio(),
+    b = await fixture();
+  await run(a, (c) => saveClaim(c, 9, { data: { ...data, visibility: "WORKSPACE_ONLY" } }));
+  await run(a, (c) =>
+    saveClaim(c, 10, { data: { ...data, name: "Manager only", visibility: "PRIVATE" } }),
+  );
+  const id = await run(a, (c) => team(c, { type: "invite", role: "VIEWER", email: b.email }));
+  await run(b, (c) => team(c, { type: "accept", id }));
+  const rows = await run(b, internalCatalog);
+  expect(rows).toHaveLength(1);
+  expect(JSON.stringify(rows)).not.toMatch(/confidential|Private fixture|Manager only/);
+  await expect(run(b, profile)).rejects.toThrow();
+});

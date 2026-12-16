@@ -11,7 +11,10 @@ export const steps = [
   ["Order sizes and capacity", "Describe a typical order. Declare dated capacity separately."],
   ["Customization and limits", "Mention exclusions explicitly. Leave missing information unknown."],
   ["Supporting evidence", "Optionally note available proof. Attach documents later in the vault."],
-  ["Discoverability", "Choose the intended audience. Publishing always requires separate approval."],
+  [
+    "Discoverability",
+    "A team or marketplace audience lets members see active workspace-only claims once activated. Publishing to buyers always requires separate approval.",
+  ],
   ["Review and activate", "Check your answers. Activation is private and grants no verification."],
 ] as const;
 export const sections = [

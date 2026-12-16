@@ -63,7 +63,8 @@ export function Capability({ ctx, items }: { ctx: PortalContext; items: Claims }
         <h2>Capabilities</h2>
         <p>
           Use comma-separated lists. Leave unknown limits blank. Conditional support requires conditions.
-          Custom mappings stay local.
+          Custom mappings stay local. Once the profile audience includes your team, active workspace-only
+          claims share business name, description, process, materials and order limits with members.
         </p>
         <small>
           Material registry · {materials.join(" · ")}. Additional variants welcome. Certification and
