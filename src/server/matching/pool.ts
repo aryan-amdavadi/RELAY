@@ -10,9 +10,9 @@ export function searchSQL(term: string, limit: number) {
   const q = retrievalQuery(term.trim().length >= 2 ? term.slice(0, 500) : "unclassified");
   // Phase 05 highlights high-recall seeds. Every live publication is also eligible via fallback.
   return {
-    text: `with hits as (${q.text}), seeds as (select distinct id from hits)
+    text: `with hits as (${q.text}), seeds as materialized (select distinct id from hits)
  select pp.id ${eligible} and pp.schema=1 and jsonb_array_length(pp."publicView"->'claims')>0
- order by exists(select 1 from seeds h where h.id=pp.id) desc,pp.id limit $${q.values.length + 1}`,
+ order by (pp.id in (select id from seeds)) desc,pp.id limit $${q.values.length + 1}`,
     values: [...q.values, limit + 1],
   };
 }
