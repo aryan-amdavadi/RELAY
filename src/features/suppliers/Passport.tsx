@@ -18,6 +18,14 @@ export function Summary({ view }: { view: Passport }) {
         Verification labels reflect local simulations only.
       </small>
       {v.contact && <p>{v.contact}</p>}
+      {v.coverage && (
+        <p>
+          {Object.entries(v.coverage)
+            .filter(([, value]) => value && value !== "Unknown")
+            .map(([k, v]) => k + " · " + v)
+            .join(" / ")}
+        </p>
+      )}
       {!!v.regions.length && <p>Service regions · {v.regions.join(", ")}</p>}
       {!!v.machines.length && <p>Equipment types · {v.machines.join(", ")}</p>}
       {!v.claims.length && <p>No active capabilities marked for marketplace visibility.</p>}

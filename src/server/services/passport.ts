@@ -1,4 +1,5 @@
 import "server-only";
+import { coverage } from "../../domain/suppliers/geography";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { type Context } from "./access";
@@ -54,6 +55,9 @@ export async function generate(c: Context, p: Profile, options: Options, now = n
     name: p.name,
     description: business.description,
     contact: options.includes("contact") ? business.contact : "",
+    coverage: options.includes("regions")
+      ? coverage.parse(Object.fromEntries(Object.keys(coverage.shape).map((k) => [k, business[k]])))
+      : undefined,
     regions: options.includes("regions") ? p.areas : [],
     machines: options.includes("machines") ? resources.map((m) => m.details.kind) : [],
     claims,

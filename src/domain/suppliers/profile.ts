@@ -1,3 +1,4 @@
+import { coverage } from "./geography";
 import { z } from "zod";
 export const label = z.string().trim().min(1).max(140);
 export const note = z.string().trim().max(600).default("");
@@ -25,7 +26,7 @@ export const sections = [
     admin: label,
     languages: note,
   }),
-  z.strictObject({ base: label, areas: label, hours: note }),
+  z.strictObject({ ...coverage.shape, base: label, areas: label, hours: note }),
   z.strictObject({ category: label, products: label, preferred: note }),
   z.strictObject({ operations: label }),
   z.strictObject({ orders: label, output: note }),

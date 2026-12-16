@@ -40,6 +40,7 @@ export type Passport = {
   name: string;
   description: string;
   regions: string[];
+  coverage?: Record<string, string>;
   contact: string;
   machines: string[];
   claims: PublicClaim[];
