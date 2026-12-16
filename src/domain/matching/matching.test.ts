@@ -139,3 +139,23 @@ it("expires proof independently at midnight and checks required period", () => {
   expect(verification({ ...b, through: proof.validUntil }, proof, time).verdict).toBe("UNKNOWN");
   expect(verification(b, { ...proof, verification: "REVOKED" }, time).verdict).toBe("UNKNOWN");
 });
+import { questions, explain } from "./explain";
+it("groups gaps without asking to undo known exclusions", () => {
+  const missing = budget(b, o);
+  const excluded = personalization(
+    { ...b, personalization: "individual names" },
+    { ...o, personalizationScope: b.product, personalizationSupport: "NO" },
+  );
+  expect(explain(excluded)).toContain("excludes");
+  const qs = questions(b, [
+    excluded,
+    missing,
+    { ...missing, id: "budget-two" },
+    { ...missing, mandatory: false },
+  ]);
+  expect(qs).toHaveLength(1);
+  expect(qs[0].ids).toEqual(["budget", "budget-two"]);
+  expect(qs[0].question).toContain("150 pieces");
+  expect(qs[0].question).toContain("tax and delivery");
+  expect(questions(b, [{ ...missing, reason: "BUYER_BASIS" }])[0].recipient).toBe("Buyer");
+});
