@@ -7,6 +7,8 @@ import { graph, projection } from "@/server/services/graph";
 import { Production } from "./Planning";
 import { planning } from "@/server/services/planning";
 import { Calendar } from "./Calendar";
+import { Vault } from "./Vault";
+import { proofs } from "@/server/services/vault";
 import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
@@ -20,6 +22,7 @@ const tabs = [
   ["graph", "Capability Graph"],
   ["capacity", "Capacity"],
   ["calendar", "Availability calendar"],
+  ["vault", "Evidence vault"],
   ["activity", "Activity"],
   ["settings", "Settings"],
 ];
@@ -39,6 +42,8 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
     }
     if (tab === "capacity") return <Production ctx={ctx} plan={await planning(c, p)} />;
     if (tab === "calendar") return <Calendar ctx={ctx} plan={await planning(c, p)} start={q.start} />;
+    if (tab === "vault")
+      return <Vault ctx={ctx} stock={await inventory(c, p)} rows={await proofs(c, p)} />;
     if (tab === "settings")
       return (
         <section className="panel block-pad">
