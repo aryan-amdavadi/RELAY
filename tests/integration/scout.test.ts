@@ -70,3 +70,30 @@ it("creates one private campaign draft and supports pre-dispatch cancellation", 
     await cleanup();
   }
 });
+import { internal, token, type Provider } from "../../src/server/scout/provider";
+it("separates simulated delivery from durable marketplace receipts", async () => {
+  const a = await fixture(),
+    messages = new Set<string>();
+  const synthetic: Provider = {
+    channel: "SYNTHETIC",
+    async deliver(_, e) {
+      messages.add(token(e));
+      return "simulation";
+    },
+  };
+  const e = {
+    id: crypto.randomUUID(),
+    revision: 1,
+    recipient: crypto.randomUUID(),
+    approval: crypto.randomUUID(),
+    digest: "d",
+    deadline: null,
+  };
+  await run(a, async (c) => {
+    await synthetic.deliver(c, e);
+    await synthetic.deliver(c, e);
+  });
+  expect(messages.size).toBe(1);
+  expect(token({ ...e, revision: 2 })).not.toBe(token(e));
+  await expect(run(a, (c) => internal.deliver(c, e))).rejects.toThrow();
+});
