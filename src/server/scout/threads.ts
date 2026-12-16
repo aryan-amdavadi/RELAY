@@ -35,6 +35,7 @@ export async function change(c: Context, raw: unknown) {
   const x = action.parse(raw),
     side = ["review", "decline"].includes(x.operation) ? "supplier" : "buyer";
   const r = await lock(c, x.id, side, x.version);
+  ensure(side === "buyer" || !r.deadline || r.deadline >= new Date(), 409);
   const state = transition(r.state, x.operation, r.sent);
   ensure(state, 409);
   await c.db.query("update inquiry set state=$2,version=version+1,updated=now() where id=$1", [

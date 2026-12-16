@@ -42,7 +42,7 @@ export async function supplier(name = "Synthetic boxes") {
 
 import { matching } from "../../src/server/matching/service";
 import { publicRef } from "../../src/server/matching/sources";
-export async function setup(enabled = true) {
+export async function setup(enabled = true, identity?: Awaited<ReturnType<typeof fixture>>) {
   const { s } = await supplier("Fictional " + crypto.randomUUID());
   const ref = await run(s, async (c) => {
     await c.db.query("insert into scout_settings(org,version,settings) values($1,1,$2)", [
@@ -52,7 +52,7 @@ export async function setup(enabled = true) {
     await publication(c, 11, { action: "publish", approved: true });
     return publicRef((await c.db.query("select id from supplier where org=$1", [c.org])).rows[0].id);
   });
-  const { a, id } = await brief();
+  const { a, id } = await brief(identity);
   const x = { id, revision: 2, version: 3, limit: 50 as const };
   const result = await run(a, (c) => matching(c, { ...x, action: "start" }));
   return {

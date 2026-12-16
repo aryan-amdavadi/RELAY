@@ -42,6 +42,10 @@ export async function revise(
     l.row.checks,
     l.row.outcome,
   );
+  ensure(
+    Object.keys(settings.edits).every((k) => plan.asks.some((a) => a.id === k)),
+    422,
+  );
   const visible = preview(plan, l.b, l.row.checks, l.row.name);
   if (follow) {
     ensure(visible.questions.length, 422);
