@@ -35,3 +35,36 @@
 .supply details[open] > summary {
   margin-bottom: 12px;
 }
+.supply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-content: start;
+}
+.supply-tabs {
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.supply-tabs a {
+  padding: 10px 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.supply-tabs [aria-current] {
+  color: white;
+  background: var(--ink);
+  border-radius: 10px;
+}
+.supply .panel {
+  min-width: 0;
+}
+.supply .solid {
+  color: white;
+}
+.supply .notice {
+  overflow-wrap: anywhere;
+}
+.supply .entry {
+  grid-template-columns: minmax(0, 1fr);
+}

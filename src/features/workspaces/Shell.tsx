@@ -50,6 +50,13 @@ export async function privatePage(
             </svg>{" "}
             RELAY
           </a>
+          {title === "Supplier workspace" ? (
+            <a href="/dashboard">← Buyer workspace</a>
+          ) : (
+            (c.personal || c.role === "ADMIN" || c.role === "OWNER") && (
+              <a href="/supplier">Supplier workspace →</a>
+            )
+          )}
           {navigation
             .filter(([, href]) => href !== "/requirements/new" || c.role !== "VIEWER")
             .map(([label, href, Icon]) => (

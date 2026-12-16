@@ -17,3 +17,11 @@ it("resumes one private portal, rejects duplicates and personal activation", asy
   );
   await expect(run(await fixture(), profile)).rejects.toThrow();
 });
+import { metrics } from "../../src/server/services/metrics";
+it("counts only stored portal activity", async () => {
+  const a = await studio();
+  const p = await run(a, profile);
+  const { counts, rows } = await run(a, (c) => metrics(c, p!.id));
+  expect(counts.active).toBe(0);
+  expect(rows).toHaveLength(9);
+});
