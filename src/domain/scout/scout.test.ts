@@ -57,3 +57,13 @@ it("binds canonical content to the actual revision and recipient", () => {
   expect(fingerprint(plan)).not.toBe(fingerprint({ ...plan, recipient: crypto.randomUUID() }));
   expect(options.safeParse({ quantity: 1 }).success).toBe(false);
 });
+import { preview } from "./disclosure";
+it("does not forward hidden values through prompts or metadata", () => {
+  const v = preview(plan, b, [price], "Synthetic");
+  const json = JSON.stringify(v);
+  for (const token of ["4500000", "45,000", b.destination, b.arriveBy!, plan.org, plan.target.state])
+    expect(json).not.toContain(token);
+  expect(
+    preview({ ...plan, settings: { ...plan.settings, budget: true } }, b, [], "A").fields.budgetMinor,
+  ).toBe(4500000);
+});
