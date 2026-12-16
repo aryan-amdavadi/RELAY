@@ -249,3 +249,12 @@ it("fingerprints canonical fields independently of identity and update time", ()
   );
   expect(intentDNA(intent).fingerprint).not.toBe(intentDNA({ ...intent, confirmed: true }).fingerprint);
 });
+import { expansion, retrievalQuery } from "../../server/intelligence/retrieval";
+it("bounds and parameterizes lexical and related lookup", () => {
+  const e = expansion("VDP & foil stamping");
+  expect(e.terms).toContain("variable-data printing");
+  expect(e.related).toContain("digital printing");
+  expect(e.terms).not.toContain("digital printing");
+  expect(retrievalQuery("synthetic :'query'").text).not.toContain("synthetic");
+  expect(() => retrievalQuery("x".repeat(501))).toThrow();
+});

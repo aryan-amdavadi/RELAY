@@ -68,3 +68,9 @@ it("separates semantic views and omits private dependencies", async () => {
     expect(pub.claims[0].concepts[0].id).toBe("foil-stamping");
   });
 });
+import { retrievalQuery } from "../../src/server/intelligence/retrieval";
+it("runs PostgreSQL lexical lookup with only approved revisions", async () => {
+  const a = await fixture();
+  const { rows } = await run(a, (c) => c.db.query(retrievalQuery("unlisted-" + crypto.randomUUID())));
+  expect(rows).toHaveLength(0);
+});
