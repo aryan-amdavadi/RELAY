@@ -1,3 +1,4 @@
+import { logEvent } from "./events";
 import { z } from "zod";
 import { ensure, type Context } from "../services/access";
 import { key, lock, snapshot } from "./core";
@@ -53,5 +54,6 @@ export async function respond(c: Context, raw: unknown, now = new Date()) {
     "update inquiry set draft=null,version=version+1,response=$2,state=$3,active=true,updated=now() where id=$1",
     [r.id, number, full ? "RESPONSE_RECEIVED" : "PARTIALLY_ANSWERED"],
   );
+  await logEvent(c, r, "supplier", "RESPONSE_RECEIVED", "both", { number });
   return { number };
 }

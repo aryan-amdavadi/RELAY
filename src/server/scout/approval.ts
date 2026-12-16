@@ -1,3 +1,4 @@
+import { logEvent } from "./events";
 import { z } from "zod";
 import { build, options } from "../../domain/scout/builder";
 import { preview } from "../../domain/scout/disclosure";
@@ -90,5 +91,6 @@ export async function approve(c: Context, raw: unknown, now = new Date()) {
   await c.db.query("update inquiry set state='APPROVED',version=version+1,updated=now() where id=$1", [
     r.id,
   ]);
+  await logEvent(c, r, "buyer", "APPROVED", "buyer");
   return { ...x, version: x.version + 1 };
 }

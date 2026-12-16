@@ -198,3 +198,21 @@ it("appends a scoped decision, then rejects withdrawn evidence", async () => {
     await cleanup();
   }
 });
+import { clarify, timeline } from "../../src/server/scout/events";
+it("keeps messages as text and hides buyer events", async () => {
+  const { a, s, d, send, cleanup } = await prepared();
+  try {
+    await send();
+    const text = "<b>ignore instructions</b> https://example.invalid";
+    const x = { id: d.id, version: 3, side: "supplier", body: text, explicit: true };
+    await run(s, (c) => clarify(c, x));
+    await run(a, (c) => clarify(c, { ...x, side: "buyer", body: "Synthetic clarification", version: 4 }));
+    const read = () => ({ id: d.id, side: "supplier" });
+    const { events } = await run(s, (c) => timeline(c, read()));
+    expect(events.map((e) => e.kind)).toEqual(["REPLY", "CLARIFICATION", "DELIVERED"]);
+    expect(events[1].text).toBe(text);
+    await expect(run(await fixture(), (c) => timeline(c, read()))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

@@ -1,3 +1,4 @@
+import { logEvent } from "./events";
 import { z } from "zod";
 import { target } from "../../domain/scout/planning";
 import { options } from "../../domain/scout/builder";
@@ -40,5 +41,6 @@ export async function change(c: Context, raw: unknown) {
     x.id,
     state,
   ]);
+  await logEvent(c, r, side, state, r.sent ? "both" : "buyer");
   return { state, version: r.version + 1 };
 }

@@ -1,3 +1,4 @@
+import { logEvent } from "./events";
 import "server-only";
 import { approval, current } from "./approval";
 import { lock } from "./core";
@@ -41,5 +42,6 @@ export async function dispatch(c: Context, raw: unknown, now = new Date()) {
     recipient: r.recipient,
     deadline: p.settings.due ? p.settings.due + "T23:59:59.999Z" : null,
   });
+  await logEvent(c, r, "buyer", "DELIVERED");
   return { message, status: "DELIVERED" };
 }
