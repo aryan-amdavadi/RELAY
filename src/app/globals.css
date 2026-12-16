@@ -208,3 +208,56 @@ dialog::backdrop { background: #19160e66; }
   .sort select { padding-left: 0; }
   .badge { font-size: 11px; }
 }
+
+/* Intent composer and review */
+.support { margin: -10px 0 19px; color: var(--muted); }
+.composer-actions { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; padding-top: 16px; }
+.composer-actions select, .intent select { width: auto; appearance: auto; padding: 9px; font-size: 14px; }
+.composer-actions select { border: 1px solid var(--line); max-width: 180px; }
+.composer-actions .solid { margin-left: auto; }
+.intent { overflow-wrap: anywhere; }
+.intent h1 { margin-top: 10px; }
+.intent h2 { font-size: 22px; margin-bottom: 8px; }
+.intent h3 { margin-top: 21px; font-size: 15px; }
+.intent .notice, .intent .history { margin: 20px 0; }
+.review-layout { display: grid; gap: 22px; align-items: start; margin-top: 26px; }
+.review-sheet, .history { padding: clamp(16px, 2vw, 28px); min-width: 0; }
+.intent aside { min-width: 0; display: grid; grid-template-columns: minmax(0,1fr); gap: 20px; }
+.source, .intent-editor { padding: 16px; border-radius: 12px; margin-top: 15px; background: #f8f7f3; }
+.source { white-space: pre-wrap; line-height: 1.6; }
+.intent small { display: block; font-weight: 450; color: var(--muted); font-size: 13px; margin: 4px 0; }
+.intent mark { background: #ffd3ae; border-radius: 3px; }
+.field { display: flex; align-items: center; border-bottom: 1px solid var(--line); }
+.review-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; flex: 1; padding: 12px 0; text-align: left; font-size: 15px; }
+.review-row > span:first-child { font-weight: 480; color: var(--muted); }
+.review-row[aria-pressed=true] { color: #ad380b; }
+.pencil { width: 38px; color: var(--muted); flex-shrink: 0; }
+.intent button:disabled { cursor: default; opacity: .55; }
+.intent progress { width: 100%; height: 10px; accent-color: var(--green); margin-block: 12px; }
+.intent .chip { font-size: 13px; min-height: 34px; padding: 6px 10px; border: 1px solid #dddcd6; margin: 8px 6px 0 0; }
+.intent .chip[aria-pressed=true] { background: #ffe4cd; }
+.intent .hint { color: #953d16; text-align: left; display: flex; justify-content: space-between; width: 100%; }
+.issue { margin-block: 12px; font-size: 14px; padding: 12px; border-left: 3px solid var(--accent); background: #fff6eb; }
+.issue button { margin-right: 12px; }
+.intent-editor strong { font-weight: 600; }
+.intent .answer { display: flex; gap: 6px; margin-block: 12px; }
+.intent input, .intent select { border: 1px solid #d6d5cf; background: white; min-width: 0; max-width: 100%; }
+.intent input { flex: 1; }
+.intent-editor select:only-child { width: 100%; }
+.history label { flex-wrap: wrap; }
+.history details { margin: 16px 0; }
+.history summary { cursor: pointer; }
+.summary .review-row { border-bottom: 1px solid var(--line); }
+@media(min-width: 920px) {
+  .review-layout { grid-template-columns: minmax(0,1.55fr) minmax(355px,1fr); }
+}
+@media(max-width: 639px) {
+  .support { margin-top: 0; font-size: 14px; }
+  .composer-actions { gap: 8px 14px; }
+  .composer-actions .solid { width: 100%; }
+  .composer-actions select { width: 145px; }
+  .intent .answer { flex-wrap: wrap; }
+  .intent input { flex-basis: 140px; }
+  .review-row { font-size: 14px; }
+}
+.brief button:disabled { opacity: .55; cursor: default; }
