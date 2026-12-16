@@ -41,3 +41,11 @@ Follow [the checkpoint protocol](docs/git-workflow.md) in every phase unless the
 Inspect status and changes, validate, fix defects, stage only explicit intended paths, inspect the staged diff for unrelated or sensitive content and run `git diff --cached --check`. After committing verify `git log -1 --oneline` and `git status --short`. Never stage RELAY-Codex-Prompts.md, secrets, private documents or generated data. Never bypass hooks, invent identity, disable tests, rewrite history, push or publish automatically.
 
 Guest text must stay in memory. Authenticated storage is allowed only inside the authorized tenant. Never automatically import guest input, log private data or use real accounts in tests.
+
+## Supplier safeguards
+
+- Read [supplier architecture](docs/architecture.md), [authorization](docs/authorization.md), [evidence rules](docs/evidence-vault.md) and [publication controls](docs/capability-passport.md) before modifying supplier features.
+- Preserve private defaults and scoped review grants. Require fresh server authorization and version checks for every supplier change. Serve buyer discovery exclusively from approved snapshots.
+- Keep fictional suppliers isolated. Never use real evidence for tests. Keep evidence bytes, temporary files and secrets outside commits and public assets.
+- Distinguish support, evidence, freshness, lifecycle and declared availability. Missing limits and availability are unknown. Never infer reliability, availability or verification from unrelated claims.
+- Verify both legacy upgrades and empty installation. Run supplier and buyer journeys together. Benchmark only on synthetic test data.

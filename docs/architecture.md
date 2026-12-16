@@ -26,7 +26,7 @@ INR inputs accept plain digits or Indian grouping and up to two decimals. The do
 
 `evaluateOffer(requirement, offer)` validates both records. For scope, total, arrival and printing it returns the expected and observed values, evidence basis, status and explanation. A missing mandatory fact requires confirmation. Any confirmed failure takes precedence. Only an all-pass result is feasible.
 
-`compareOffers` preserves all evaluations and ranks the feasible subset by ascending total, arrival and stable ID. The first ranked entry is recommended, or null when empty. Presentation sorting cannot change eligibility. All supplier statements are synthetic fixtures, including the unknown printing capability. The app does not infer supplier facts, store data or call external services.
+`compareOffers` preserves all evaluations and ranks the feasible subset by ascending total, arrival and stable ID. The first ranked entry is recommended, or null when empty. Presentation sorting cannot change eligibility. All supplier statements are synthetic fixtures, including the unknown printing capability. The guest comparison does not infer supplier facts, store data or call external services.
 
 ## Phase 02 flow
 
@@ -56,4 +56,20 @@ The static guest route remains separate from dynamic authenticated pages. Next.j
 | src/server/services | Transactional authorization, teams, settings, procurement, feed and suppliers |
 | scripts and tests/integration | Local database tooling, synthetic fixtures and real PostgreSQL validation |
 
-Supplier profiles are tenant-owned and private by default. Capability records retain service, materials, bounds, units, lead-time basis, region, customization, capacity notes and observation windows. Evidence has provenance, a verification method and bounded metadata. The manager-only repository rejects self-assigned independent verification. Future-dated evidence is unknown and expired evidence is not current. Historical fulfillment never establishes present availability. No discovery, public supplier UI or external outreach is enabled.
+Supplier profiles are tenant-owned and private by default. Capability records retain service, materials, bounds, units, lead-time basis, region, customization, capacity notes and observation windows. Evidence has provenance, a verification method and bounded metadata. The manager-only repository rejects self-assigned independent verification. Future-dated evidence is unknown and expired evidence is not current. Historical fulfillment never establishes present availability. Phase 03 included no discovery, public supplier UI or external outreach.
+
+## Phase 04 supplier intelligence
+
+One Next.js application, PostgreSQL and the existing session and workspace transaction serve buyers and suppliers. A managed supplier belongs to one organization. The portal renders authorized server-side data. Client forms submit scoped, versioned actions to the workspace API. A separate streaming route handles private evidence. Server services use Drizzle on the same transaction client and parameterized SQL for joins, locking and catalog filters. No additional database or service is required.
+
+| Source | Responsibility |
+| --- | --- |
+| src/app/supplier, suppliers, supplier-demo and review | Manager portal, opt-in catalog, fictional lab and scoped reviewer desk |
+| src/features/suppliers | Forms, graph explorer, production views, vault and passport summaries |
+| src/domain/suppliers, capabilities and capability-graph | Identity, [taxonomy](capability-taxonomy.md), [specification](capability-schema.md), [compiler](capability-compiler.md), [graph](capability-graph.md), coverage and projection rules |
+| src/domain/capacity and evidence | [Production planning](capacity-intelligence.md), [calendar](availability-calendar.md), [freshness](capability-freshness.md) and decisions |
+| src/server/services and src/server/db | Transactions, [resources](production-resources.md), immutable revisions, [publication](capability-passport.md), [catalog](supplier-discovery.md) and [moderation](supplier-moderation.md) |
+| src/server/storage and src/app/api/evidence | [Attachment storage](evidence-vault.md), validation and authorization |
+| src/demo/supplier-fixtures.ts and scripts/benchmark.ts | Separate fictional lab and rolled-back test measurements |
+
+Supplier records remain authoritative. Graph projections are derived per request. Buyer discovery reads the approved snapshot only. Claim support, publication, verification scope and current availability remain independent. No matching, coalition planning, external AI calls or commerce infrastructure is enabled.

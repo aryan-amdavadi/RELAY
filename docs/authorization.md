@@ -15,3 +15,16 @@ Account operations, accepting personal invitations, switching and leaving are di
 Every workspace request validates the server session, then locks the session, user, preferences, selected tenant and membership in a PostgreSQL transaction. Browser actor and tenant values are stale-context checks only. Queries use the server-derived identity and require tenant membership plus creator or shared visibility. Writes recheck permissions and version. The same visibility predicate gates counts, search, pages, history and activity. Export further limits data to the current creator. Private pages render dynamically and API responses disable shared caching.
 
 Row-level security is not enabled. The application role owns the local tables. Effective RLS would require separate non-owner runtime roles, transaction-local identity, policies for membership and invitations, and tests for pool reuse. Current tenant enforcement rests on services, query predicates, composite references and tests. Tenant-wide locking favors correctness over throughput.
+
+## Supplier boundaries
+
+| Operation | Authorized identity |
+| --- | --- |
+| Create or manage supplier, resources, graph, vault, schedules and passport | Active nonpersonal owner or admin |
+| Publish or withdraw | Same manager with current version and explicit publication approval |
+| Read internal summaries | Current members when the profile allows sharing and an active claim is marked workspace-only |
+| Search catalog | Any authenticated workspace member, including personal buyers |
+| Review or download assigned evidence | Explicit verified synthetic reviewer with that proof grant and no supplier membership or supplier revision authorship |
+| Suspend, dispute or reinstate | Separate synthetic moderation grant scoped to that supplier, with the same exclusions |
+
+An ordinary membership never grants platform review rights. Internal summaries exclude administrative contacts, source text and attachments. A suspended supplier cannot republish through ordinary routes. An authorized operator must reinstate privately. Review and catalog operations use separate authorization paths. PostgreSQL RLS remains disabled.

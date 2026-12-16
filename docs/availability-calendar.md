@@ -1,0 +1,5 @@
+# Availability calendar
+
+Use Capacity to record an effective rate per working day, then Availability calendar to enter an inclusive range, comma-separated weekdays from Monday 1 to Sunday 7 and opening and closing times. Windows retain the operator's timezone preference, initially Asia/Kolkata. Dates are civil day labels. The screen starts on the viewer's local date and shows four weeks plus an equivalent list. It does not convert one workplace's shifts to another timezone. Split overnight windows into separate days.
+
+The calendar considers only the current capability revision. Without a matching schedule the day stays unknown. Holiday, maintenance, temporary unavailability and nonworking declarations block the whole day, including partial closures. Positive windows need a compatible daily rate. A positive balance can be available by declaration or partially committed. Zero is fully committed or unavailable. The separate passport summary is short-lived. Neither screen promises delivery.

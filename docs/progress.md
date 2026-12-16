@@ -59,6 +59,7 @@ The browser suite covered the original fictional offers, guest intent review, ap
 Docker Compose configuration was validated. The daemon was unavailable, so the local runs used native PostgreSQL. Hosted GitHub Actions, PostgreSQL 17 under Compose, authenticated WebKit, Firefox, physical devices and assistive technology were not exercised. Email ownership is simulated locally. Localization choices are preferences only. No live messaging, external AI, discovery, push or deployment occurred.
 
 The 18 planned checkpoints and two additional fixes establish a local foundation for a future phase. Before a public pilot, address the [security prerequisites](privacy-and-security.md) and test operational recovery. Phase 04 has not started. See the [roadmap](roadmap.md).
+
 ## Phase 04 audit and plan
 
 Confirmed main at `23b45a2`, origin pointing to the owner's RELAY repository and one unrelated untracked prompt guide. The permanent [checkpoint rules](git-workflow.md) apply. Frozen installation, native development and test PostgreSQL checks, migrations, lint, strict types, build, 101 unit, 18 integration and 28 browser tests passed before implementation.
@@ -69,3 +70,15 @@ The 17-table schema already links suppliers, capabilities and evidence by tenant
 2. Derive the graph from validated records. Add equipment, capacity, calendars, private attachments and independently scoped local review.
 3. Generate explicit, immutable publication snapshots. Restrict buyer queries to approved fields and keep platform intervention separate from membership.
 4. Exercise isolation, browser workflows and synthetic performance before documenting results and remaining launch blockers.
+
+## Phase 04 completion · 16 December 2026
+
+Implemented the organization supplier portal, nine-step onboarding, manual and deterministic capability entry, resources, private graph and workflow inspection, capacity planning, schedules, evidence upload and authorized download, simulated claim review, moderation, passport revisions and authenticated discovery. See the [supplier portal](supplier-portal.md), [architecture](architecture.md) and [local benchmark results](supplier-performance.md).
+
+The initial generated migration referenced an evidence key before declaring its unique constraint. The first checkpoint 02 commit preceded successful application because the validation command continued after failure. The follow-up commit corrected SQL order before any successful application. The final migration sequence passed on both local targets and on disposable fresh and upgrade databases.
+
+Final local validation passed with Node 22.18.0, pnpm 11.18.0 and native PostgreSQL 14.23. Frozen installation, database startup, migrations and checks, lint, strict TypeScript, 117 unit tests, 39 PostgreSQL integration tests, production build and 34 browser tests passed. Chromium ran 13 desktop and 13 emulated mobile cases. WebKit ran eight cases, including authentication and supplier publication. Both Chromium layouts recovered personal drafts and supplier onboarding from a new application process. The original guest comparison and intent journeys passed.
+
+The separate fictional network never writes to the catalog. Local reviewer decisions are simulations. The vault accepts restricted PNG scans only. Graph and calendar views are bounded. External messaging, commercial orders, automated discovery, ranking and external AI remain outside this phase. The local baseline is ready for the next development phase. Phase 05 has not started.
+
+Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies remain unverified. See [privacy and security](privacy-and-security.md) for the complete launch prerequisites. No push or deployment occurred.

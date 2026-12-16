@@ -1,6 +1,6 @@
 # RELAY — From Intent to Fulfillment
 
-RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. Phase 03 adds persistent, authenticated personal and team workspaces. Guests can still explore without signing in.
+RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. Phase 03 adds persistent, authenticated personal and team workspaces. Phase 04 adds a supplier portal, private evidence and an authenticated catalog. Guests can still explore the original comparison without signing in.
 
 ## Run locally
 
@@ -19,6 +19,14 @@ Open [the guest demo](http://127.0.0.1:3000) or [register](http://127.0.0.1:3000
 Use Docker Compose or native PostgreSQL. See [setup](docs/local-development.md), [database](docs/database.md), [authentication](docs/authentication.md), [workspaces](docs/workspaces.md), [permissions](docs/authorization.md), [persistence](docs/requirement-persistence.md), [history](docs/revision-history.md), [privacy](docs/privacy-and-security.md), [validation](docs/testing.md) and [Git checkpoints](docs/git-workflow.md).
 
 In the dashboard, choose visibility before typing. Drafts autosave. Analyze and answer questions, then explicitly confirm. Use Team to create a shared workspace. Invitations are local and require a verified synthetic recipient. Use Import draft from the guest page to explicitly copy just the description into your active private workspace.
+
+## Explore the supplier workspace
+
+Create a synthetic account, go to Team, create an organization and choose [Supplier workspace](http://127.0.0.1:3000/supplier). Complete the nine steps. Use **Capabilities** to create a declaration manually or review a text extraction. Inspect the graph, record dated production rates and add private evidence. Under **Capability Passport**, review the saved buyer view before explicitly publishing to the local catalog.
+
+Open [Discover suppliers](http://127.0.0.1:3000/suppliers) to search approved revisions or visit the [fictional lab](http://127.0.0.1:3000/supplier-demo) for isolated examples. No external publication, real verification, messaging or reservations are provided.
+
+Read the [supplier guide](docs/supplier-portal.md), [onboarding instructions](docs/supplier-onboarding.md), [passport controls](docs/capability-passport.md), [verification setup](docs/verification-engine.md) and [performance results](docs/supplier-performance.md).
 
 ## Analyze a guest requirement
 
@@ -51,7 +59,7 @@ pnpm test:e2e
 
 On Linux CI use `pnpm exec playwright install --with-deps chromium` for system dependencies. Browser tests start the production build on loopback port 3191. Rebuild after application changes. Use `pnpm start` to serve the built app separately.
 
-To include the additional WebKit intent cases, run the following after the build.
+To include the additional WebKit intent, workspace and supplier cases, run the following after the build.
 
 ```sh
 pnpm exec playwright install webkit
