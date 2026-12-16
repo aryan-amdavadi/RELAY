@@ -1,3 +1,4 @@
+import { blocked, unsafeOutput } from "./firewall";
 import { z } from "zod";
 import { request, response, limits, vector, type Input } from "../../domain/intelligence/contracts";
 
@@ -45,6 +46,7 @@ export async function gateway(raw: unknown, p: IntelligenceProvider, g: Gate = {
     const parsed = request.safeParse(raw);
     if (!parsed.success) throw new Failure("INVALID_INPUT");
     const input = parsed.data;
+    if (p.kind === "external" && blocked(input.source)) throw new Failure("DENIED");
     if (p.kind === "external" && !(await g.authorized?.(input))) throw new Failure("DENIED");
     const ms = Math.min(g.timeout ?? 12000, limits(input.task).timeout);
     const timer = AbortSignal.timeout(ms);
@@ -62,7 +64,8 @@ export async function gateway(raw: unknown, p: IntelligenceProvider, g: Gate = {
     if (!parsedEnvelope.success) throw new Failure("INVALID_OUTPUT");
     const { data, ...usage } = parsedEnvelope.data;
     const result = (input.task === "GENERATE_EMBEDDINGS" ? vector : response(input.task)).safeParse(data);
-    if (!result.success) throw new Failure("INVALID_OUTPUT");
+    if (!result.success || ("claims" in result.data && result.data.claims.some(unsafeOutput)))
+      throw new Failure("INVALID_OUTPUT");
     return { ...meta(), ...usage, ok: true as const, data: result.data };
   } catch (e) {
     return {
