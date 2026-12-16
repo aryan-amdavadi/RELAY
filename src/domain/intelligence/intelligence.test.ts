@@ -190,3 +190,20 @@ it("preserves corrected and confirmed snapshots", () => {
   );
   expect(guard([], quantity).mayWrite).toBe(false);
 });
+import { reconcile } from "./reconcile";
+it("preserves competing readings and prioritizes original facts", () => {
+  const src = { ...source, source: quantity.quote };
+  const facts = [{ field: quantity.field, value: quantity.value, reason: "corrected" }];
+  const alt = { ...quantity, value: "250" };
+  const exact = { ...quantity, value: quantity.quote };
+  expect(reconcile(src, facts, [quantity])[0].outcome).toBe("AGREEMENT");
+  expect(reconcile(src, facts, [alt])[0]).toMatchObject({
+    outcome: "CONFLICT",
+    protection: { facts },
+    proposal: { value: "250" },
+  });
+  expect(reconcile(src, [], [quantity, alt]).map((r) => r.outcome)).toEqual(["AMBIGUOUS", "AMBIGUOUS"]);
+  expect(reconcile(src, [], [exact])[0].outcome).toBe("COMPLEMENTARY");
+  expect(reconcile(src, [], [alt])[0].outcome).toBe("NEEDS_REVIEW");
+  expect(reconcile(src, [], [{ ...alt, start: 1 }])[0].outcome).toBe("UNSUPPORTED");
+});
