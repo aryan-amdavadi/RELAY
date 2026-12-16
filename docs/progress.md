@@ -100,3 +100,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 14. implement versioned intent DNA. Validated with the intelligence regression suite.
 - 15. implement versioned capability DNA. Validated with the intelligence regression suite.
 - 16. implement semantic retrieval infrastructure. PostgreSQL lexical and structured query ran on the test database. pg_available_extensions returned no vector extension.
+- 17. introduce optional embedding infrastructure. Single concept-set batches, local or synthetic only. In-memory vectors validated, external embedding and persistent vector search disabled.

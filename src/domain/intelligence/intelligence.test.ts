@@ -258,3 +258,37 @@ it("bounds and parameterizes lexical and related lookup", () => {
   expect(retrievalQuery("synthetic :'query'").text).not.toContain("synthetic");
   expect(() => retrievalQuery("x".repeat(501))).toThrow();
 });
+import { embed, similarity } from "../../server/intelligence/embeddings";
+it("isolates vector spaces and falls back on invalid or incompatible vectors", async () => {
+  const m = {
+    id: "fictional",
+    revision: 1,
+    scope: "synthetic",
+    dimensions: 2,
+    version: "1",
+    concepts: ["foil-stamping"],
+  };
+  const run = (values: number[]) =>
+    embed(
+      { ...fake, kind: "fixture", generate: async () => ({ data: { version: 1, values } }) },
+      m,
+      () => new Date(0),
+    );
+  const v = (await run([0, 2]))!;
+  expect(similarity(v, await run([0, 1]))).toBe(1);
+  expect(similarity(v, await run([1, 0]))).toBe(0);
+  for (const x of [
+    [0, 0],
+    [NaN, 1],
+    [2, 3, 4],
+  ])
+    expect(await run(x)).toBeNull();
+  for (const delta of [
+    { invalid: true },
+    { model: "other" },
+    { scope: "private" },
+    { version: "2" },
+    { dimensions: 3 },
+  ])
+    expect(similarity(v, { ...v, ...delta })).toBeNull();
+});
