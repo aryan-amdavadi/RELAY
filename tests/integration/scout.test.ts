@@ -126,3 +126,22 @@ it("rolls back a dispatch and serializes competing retries to one receipt", asyn
     await cleanup();
   }
 });
+import { inbox, detail } from "../../src/server/scout/inbox";
+it("keeps drafts out of supplier searches and opening distinct from acceptance", async () => {
+  const { s, a, d, send, cleanup } = await prepared();
+  try {
+    const q = { side: "supplier", search: d.id };
+    expect((await run(s, (c) => inbox(c, q))).rows).toHaveLength(0);
+    await send();
+    expect((await run(s, (c) => inbox(c, q))).rows[0].unread).toBe(true);
+    const open = { id: d.id, side: "supplier" };
+    const view = await run(s, (c) => detail(c, open));
+    expect(view.state).toBe("DISPATCHED");
+    expect(view.review).toBeNull();
+    expect(JSON.stringify(view)).not.toContain("45000");
+    expect((await run(s, (c) => inbox(c, q))).rows[0].unread).toBe(false);
+    await expect(run(a, (c) => detail(c, open))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
