@@ -228,3 +228,15 @@ it("recognizes mixed requests with Gujarati personalization", () => {
   expect(fields.deadline.value).toBeTruthy();
   expect(fields.personalization.value).toBe("Yes");
 });
+import { registry, concepts } from "./concepts";
+it("maps reviewed aliases without substituting adjacent processes", () => {
+  expect(new Set(registry.map((c) => c.id)).size).toEqual(registry.length);
+  for (const c of registry)
+    for (const r of c.relations) expect(registry.some((x) => x.id === r.target)).toBe(true);
+  expect(
+    concepts("Foil stamping, VDP and અલગ નામ")
+      .map((c) => c.id)
+      .sort(),
+  ).toEqual(["foil-stamping", "personalization", "variable-data-printing"]);
+  expect(concepts("uncoating")).toHaveLength(0);
+});
