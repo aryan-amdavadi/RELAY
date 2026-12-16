@@ -1,4 +1,5 @@
 "use client";
+import { useReady } from "../suppliers/useReady";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import type { Scope } from "../workspaces/client";
@@ -45,7 +46,8 @@ export function Desk({
   const [evaluation, show] = useState<Awaited<ReturnType<typeof evaluateReply>>>(),
     [history, more] = useState(d?.history),
     [index, jump] = useState(0);
-  const lock = useRef(false);
+  const lock = useRef(false),
+    ready = useReady();
   const act: Act = async (action, extra = {}) => {
     if (lock.current) return;
     lock.current = true;
@@ -98,7 +100,11 @@ export function Desk({
               {n.kind.replaceAll("_", " ")} · {n.id.slice(0, 8)}
             </a>
             {!n.seen && (
-              <button className="outline" disabled={busy} onClick={() => act("mark", { event: n.event })}>
+              <button
+                className="outline"
+                disabled={busy || !ready}
+                onClick={() => act("mark", { event: n.event })}
+              >
                 Mark read
               </button>
             )}
@@ -109,7 +115,7 @@ export function Desk({
       </details>
       <p role="status">{busy ? "Updating…" : ""}</p>
       {error && <p role="alert">{error}</p>}
-      <fieldset className="scout-body" disabled={busy}>
+      <fieldset className="scout-body" disabled={busy || !ready}>
         {!d && <Preferences config={config} act={act} supplier={supplier} />}
         {d && !buyer && (
           <button

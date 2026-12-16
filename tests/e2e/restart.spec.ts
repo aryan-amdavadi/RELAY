@@ -2,17 +2,23 @@ import { test, expect } from "@playwright/test";
 import { Pool } from "pg";
 import { connection } from "../../src/server/db/config";
 import { insert, projection } from "../fixtures/publications";
+import { Pilot } from "./scout-journey";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 
-test("PostgreSQL draft and session survive a production server restart", async ({ page }, info) => {
-  test.setTimeout(60000);
+test("PostgreSQL draft and session survive a production server restart", async ({
+  page,
+  browser,
+}, info) => {
+  test.setTimeout(240000);
   const port = info.project.name === "mobile" ? "3194" : "3193";
   const url = "http://127.0.0.1:" + port;
   const pool = new Pool(connection("test"));
   const db = await pool.connect();
   const ids = [crypto.randomUUID(), crypto.randomUUID()];
   const names = ids.map((id) => "Synthetic " + id.slice(0, 8));
+  const seller = await browser.newPage({ viewport: page.viewportSize() });
+  const pilot = new Pilot(page, seller, db, url, names, ids);
   let path = "";
   const article = (index: number) => page.locator(".matches article").filter({ hasText: names[index] });
   const find = page.getByRole("button", { name: "Find suppliers" });
@@ -81,6 +87,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.reload();
           await find.click();
           await expect(article(0).getByText("Remove from shortlist")).toBeVisible();
+          await pilot.send(path);
           await page.goto(url + "/team");
           await page.getByLabel("Organization name").fill("Fictional restart lab");
           await page.getByRole("button", { name: "Create organization" }).click();
@@ -102,6 +109,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.goto(url + "/drafts");
           await page.getByRole("link", { name: /Recovered after restart/ }).click();
           await expect(page.locator("#draft")).toHaveValue("Recovered after restart");
+          await pilot.resume();
           await page.goto(url + path);
           await find.click();
           const saved = page.getByLabel("Shortlisted only");
@@ -130,6 +138,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
       }
     }
   } finally {
+    await seller.close();
     try {
       await db.query("delete from organization where id=any($1::text[]) and name=any($2::text[])", [
         ids,
