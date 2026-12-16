@@ -18,6 +18,12 @@ export async function logEvent(
     "insert into inquiry_event(inquiry,revision,actor,kind,side,audience,body) values($1,$2,$3,$4,$5,$6,$7) returning id",
     [r.id, r.revision, c.uid, kind, side, audience, body],
   );
+  await c.db.query("insert into audit(org,actor,kind,resource) values($1,$2,$3,$4)", [
+    c.org,
+    c.uid,
+    "Inquiry " + kind,
+    r.id,
+  ]);
   if (audience === "both") await notify(c, r, side, e.id);
   return e.id as string;
 }

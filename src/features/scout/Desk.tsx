@@ -53,7 +53,17 @@ export function Desk({
     say("");
     try {
       const params = { id: d?.id, version: d?.version, ...extra };
-      if (action === "compare") set(await call(scope, action, selected));
+      if (action === "exportRecord") {
+        const json = await call(scope, action, { id: d?.id, side });
+        const a = document.createElement("a");
+        const href = URL.createObjectURL(
+          new Blob([JSON.stringify(json, null, 2)], { type: "application/json" }),
+        );
+        a.href = href;
+        a.download = "inquiry-" + d?.id + ".json";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(href), 1000);
+      } else if (action === "compare") set(await call(scope, action, selected));
       else if (action === "evaluateReply") show(await call(scope, action, params));
       else if (action === "timeline") {
         more(await call(scope, action, { id: d?.id, side, ...extra }));
@@ -119,6 +129,9 @@ export function Desk({
         {d ? (
           <>
             <a href={root}>← Back to inbox</a>
+            <button className="outline" onClick={() => act("exportRecord")}>
+              Export inquiry record
+            </button>
             <section className="panel block-pad">
               <small>
                 {d.visible.purpose.replaceAll("_", " ")} · REVISION {d.visible.revision}

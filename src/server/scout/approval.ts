@@ -53,6 +53,13 @@ export async function revise(
     "insert into inquiry_revision(inquiry,revision,actor,dna,digest,disclosure) values($1,$2,$3,$4,$5,$6)",
     [r.id, r.revision, c.uid, dna, digest, fingerprint(visible)],
   );
+  await logEvent(
+    c,
+    r,
+    "buyer",
+    follow ? "FOLLOW_UP_DRAFT" : r.revision === 1 ? "CREATED" : "REVISED",
+    "buyer",
+  );
   return { id: r.id, version: r.version, digest, ...dna };
 }
 export async function edit(c: Context, raw: unknown, now = new Date()) {

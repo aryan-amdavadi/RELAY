@@ -284,3 +284,23 @@ it("rechecks consent and rejects a stale preference change before sending", asyn
     await cleanup();
   }
 });
+import { exportRecord } from "../../src/server/scout/export";
+it("exports authorized history only and cascades private brief deletion", async () => {
+  const { a, s, x, d, send, cleanup } = await prepared();
+  try {
+    const record = { id: d.id, side: "supplier" };
+    await expect(run(s, (c) => exportRecord(c, record))).rejects.toThrow();
+    await send();
+    const supplier = await run(s, (c) => exportRecord(c, record));
+    expect(supplier.events.map((x) => x.kind)).toEqual(["DELIVERED"]);
+    expect(JSON.stringify(supplier)).not.toContain("45000");
+    expect(
+      (await run(a, (c) => exportRecord(c, { ...record, side: "buyer" }))).events.map((x) => x.kind),
+    ).toContain("APPROVED");
+    await run(a, (c) => c.db.query("delete from requirement where org=$1 and id=$2", [c.org, x.id]));
+    await expect(run(s, (c) => exportRecord(c, record))).rejects.toThrow();
+    expect((await run(s, (c) => notices(c))).unread).toBe(0);
+  } finally {
+    await cleanup();
+  }
+});

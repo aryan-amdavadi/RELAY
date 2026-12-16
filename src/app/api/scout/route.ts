@@ -12,7 +12,9 @@ import { clarify, timeline } from "../../../server/scout/events";
 import { view, compare } from "../../../server/scout/desk";
 import { mark } from "../../../server/scout/notices";
 import { settings, block } from "../../../server/scout/preferences";
+import { exportRecord } from "../../../server/scout/export";
 const commands = {
+  exportRecord,
   settings,
   block,
   mark,
@@ -46,7 +48,19 @@ export async function POST(req: Request) {
     ensure(Number(req.headers.get("content-length") ?? Infinity) <= 64000, 413);
     const x = input.parse(await req.json());
     ensure(id.uid === x.actor, 401);
-    const result = await workspace<unknown>(id, x.org, (c) => commands[x.action](c, x.data));
+    const result = await workspace<unknown>(id, x.org, (c) => commands[x.action](c, x.data)).catch(
+      async (error) => {
+        if (error instanceof Denied && [403, 404].includes(error.status)) {
+          await workspace(id, null, (c) =>
+            c.db.query("insert into audit(org,actor,kind) values($1,$2,'Inquiry permission denied')", [
+              c.org,
+              c.uid,
+            ]),
+          );
+        }
+        throw error;
+      },
+    );
     return Response.json(result ?? { ok: true }, { headers });
   } catch (e) {
     return new Response(null, {
