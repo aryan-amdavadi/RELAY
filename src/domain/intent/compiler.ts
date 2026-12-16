@@ -16,7 +16,7 @@ function correction(key:Key,value:string,now:string,prior:boolean):Fact[]{
     value==="Optional"?"optional":key==="preferences"?"preferred":"mandatory";
   const manual:Fact={field:key,value,priority,method:"user-provided",evidence:[],unit:"",operator:"is"};
   let parsed=[manual];
-  if(key==="quantity") parsed=quantities(value,true);
+  if(key==="quantity") parsed=quantities(value);
   if(key==="budget") parsed=budgets(value,true);
   if(["deadline","dispatch","production","approval","event"].includes(key))
     parsed=dates(value,now).map(f=>({...f,field:key}));

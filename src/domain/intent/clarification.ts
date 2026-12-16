@@ -20,7 +20,7 @@ export function assess(fields: Intent["fields"], conflicts:Intent["conflicts"], 
   const required:Key[]=["product","category","quantity","destination","deadline","budget",...rules.required];
   if(printing) required.push("artwork");
   if(printing && category==="Custom gift boxes") required.push("personalization");
-  const applicable=[...new Set<Key>([...required,...rules.optional,...(printing?["method" as const]:[]),
+  const applicable=[...new Set<Key>([...required,...rules.optional.filter(k=>printing||!["personalization","method"].includes(k)),...(printing?["method" as const]:[]),
     ...Object.values(fields).filter(f=>f.value).map(f=>f.id)])];
   const ambiguities:Intent["ambiguities"]=[];
   function ask(field:Key,prompt:string){

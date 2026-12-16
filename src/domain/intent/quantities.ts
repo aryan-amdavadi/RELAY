@@ -6,7 +6,7 @@ const aliases: Record<string,RegExp> = {
   kg:/^k/, g:/^g(ram)?$/, litres:/^l/, metres:/^m(etre|eter)?$/, units:/^unit/,
 };
 
-export function quantities(text:string, manual=false) {
+export function quantities(text:string) {
   const s = surface(text);
   const result:Fact[] = [];
   const pattern = /(?<![\w.,₹-])(?:(minimum|at least|exactly|between|min)\s+)?(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|to|and)\s*(\d+(?:\.\d+)?))?\s+(?:(?:customi[sz]ed|custom|premium|gift|eco-friendly|corporate|printed|packaging|kraft|paper|red|black|white|blue|गिफ्ट|ગિફ્ટ)\s+){0,6}(box(?:es)?|pieces?|pcs?|units?|sets?|pairs?|packs?|kilograms?|kg|grams?|g|litres?|liters?|l|metres?|meters?|m|dozens?|t[- ]?shirts?|brochures?|gifts?|flyers?|pens?|posters?|mugs?|banners?|bottles?|cartons?|बॉक्स|डिब्बे|નંગ|બોક્સ|पीस)(?![a-z])(?: of (\d+))?/gi;
@@ -33,6 +33,5 @@ export function quantities(text:string, manual=false) {
         count:{amount:n,normalized:unit==="kg"?Math.round(n*1000):n,normalizedUnit:unit==="kg"?"g":unit}}));
     }
   }
-  if(manual && /^\d+$/.test(s)) return quantities(s+" units");
   return result;
 }

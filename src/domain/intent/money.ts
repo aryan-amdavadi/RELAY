@@ -1,18 +1,31 @@
 import { amount, rupees } from "../requirements";
+import { quantities } from "./quantities";
 import { fact, surface } from "./evidence";
 import type { Fact } from "./schemas";
 
+const currencies=new Set(Intl.supportedValuesOf("currency").filter(code=>code!=="INR"));
+function foreign(before:string,after:string) {
+  const left=/\b([a-z]{3})\s*$/i.exec(before)?.[1];
+  const right=/^\s*([a-z]{3})\b/i.exec(after)?.[1];
+  return [left,right].some(c=>c && currencies.has(c.toUpperCase())) ||
+    /[^\P{Sc}₹]\s*$/u.test(before) || /^\s*[^\P{Sc}₹]/u.test(after);
+}
 const moneyPattern = /(?<![\w.,-])(?:(minimum|maximum|at least|at most|between|under|less than|below|exactly|around|about|approximately|up to|within|budget|बजट|બજેટ)\s*)?(?:(?:total spend|budget|total)\s*(?:of\s*)?)?(₹|rs\.?|inr)?\s*(\d+(?:,\d+)*(?:\.\d+)?)(?:\s*(k|thousand|lakhs?|crores?|हजार|लाख|લાખ)(?![a-z]))?(?:\s*(रुपये|રૂપિયા|rupees))?(?:\s*(maximum|minimum|ke andar))?(?:\s*(each|per (?:box|unit|piece|pack|kg|shirt)))?(?:\s*(maximum|minimum))?/gi;
 
 export function budgets(text:string, manual=false) {
   const s=surface(text);
   const out:Fact[]=[];
+  const counts=quantities(text).flatMap(q=>q.evidence);
   for(const m of s.matchAll(moneyPattern)) {
     const before=s.slice(0,m.index);
     const after=s.slice(m.index+m[0].length);
+    const digit=m.index+m[0].indexOf(m[3]);
+    if(counts.some(e=>e.start<=digit && digit<e.end) || foreign(before,after)) continue;
     if(/(?:USD|EUR|GBP|AED|\$|€|£)\s*$/i.test(before) ||
       /^\s*(?:USD|GBP|EUR|AED|dollars?|days?|din|weeks?|boxes|pieces|pcs|kg|sets|units|packs|pairs|shirts|dozen|brochures|gift|printed|custom|premium|t-shirts|corporate|packaging|गिफ्ट|ગિફ્ટ)\b/i.test(after) ||
       /^[\d.]([0-9])|^[a-z]/i.test(after) || /^,\d/.test(after)) continue;
+    if(!m[2] && !m[5] && /^\s*(?:[a-z]+s|gsm|[\u0900-\u0aff]+)\b/i.test(after)
+       && !/^\s*(?:rs|rupees)\b/i.test(after)) continue;
     const range=out.at(-1)?.operator===">=" && /\band\s*$/i.test(before);
     if(!manual && !m[2] && !m[4] && !m[5] && !m[7] && !range &&
       !/budget|बजट|બજેટ|spend/i.test(m[0]) && !m[3].includes(",") &&
