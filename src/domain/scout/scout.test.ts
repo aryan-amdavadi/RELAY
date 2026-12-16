@@ -127,3 +127,17 @@ it("scopes evidence to the question, unit, currency and validity", () => {
     original: { condition: answer.condition },
   });
 });
+import { contradictions } from "./contradictions";
+it("flags incompatible claims, changed totals and inconsistent delivery timing", () => {
+  const q = { ...offer, production: 10, transit: 3, latest: "2026-12-18", total: 10 };
+  const issues = contradictions(
+    { ...complete, quote: q },
+    [{ ...price, verdict: "FAIL" }],
+    complete,
+    c.asOf,
+    150,
+  );
+  expect(issues.map((x) => x.id)).toContain("delivery");
+  expect(issues.some((x) => x.why.includes("Published"))).toBe(true);
+  expect(issues.some((x) => x.why.includes("previous"))).toBe(true);
+});
