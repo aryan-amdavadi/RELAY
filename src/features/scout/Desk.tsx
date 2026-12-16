@@ -1,0 +1,298 @@
+"use client";
+import Link from "next/link";
+import { useRef, useState } from "react";
+import type { Scope } from "../workspaces/client";
+import type { inbox } from "../../server/scout/inbox";
+import type { evaluateReply } from "../../server/scout/evaluate";
+import { terminal } from "../../domain/scout/lifecycle";
+import { Review, Result } from "./Review";
+import { Studio } from "./Studio";
+import { call, url, type View, type Act } from "./client";
+import "./scout.css";
+type Props = {
+  scope: Scope;
+  supplier: boolean;
+  side: "supplier" | "buyer";
+  page: number;
+  search?: string;
+  status?: string;
+  list: Awaited<ReturnType<typeof inbox>>;
+  data: View | null;
+};
+export function Desk({ scope, supplier, side, page, list, data: d, search = "", status = "" }: Props) {
+  const buyer = side === "buyer",
+    root = "/inquiries?side=" + side;
+  const [selected, pick] = useState<string[]>([]),
+    [results, set] = useState<View[]>([]),
+    [busy, wait] = useState(false),
+    [error, say] = useState("");
+  const [evaluation, show] = useState<Awaited<ReturnType<typeof evaluateReply>>>(),
+    [history, more] = useState(d?.history),
+    [index, jump] = useState(0);
+  const lock = useRef(false);
+  const act: Act = async (action, extra = {}) => {
+    if (lock.current) return;
+    lock.current = true;
+    wait(true);
+    say("");
+    try {
+      const params = { id: d?.id, version: d?.version, ...extra };
+      if (action === "compare") set(await call(scope, action, selected));
+      else if (action === "evaluateReply") show(await call(scope, action, params));
+      else if (action === "timeline") {
+        more(await call(scope, action, { id: d?.id, side, ...extra }));
+        jump(Number((extra as { page: number }).page));
+      } else {
+        await call(scope, action, params);
+        location.reload();
+        return;
+      }
+    } catch (e) {
+      say((e as Error).message);
+      set([]);
+      show(undefined);
+    }
+    wait(false);
+    lock.current = false;
+  };
+  const end = d && terminal(d.state);
+  const link = (n: number) => root + "&" + new URLSearchParams({ page: String(n), search, status });
+  return (
+    <div className="scout">
+      <div className="tools">
+        <a href="/inquiries">Buyer campaigns</a>
+        {supplier && <a href="/inquiries?side=supplier">Supplier inbox</a>}
+        <Link href="/requirements">Requirements</Link>
+      </div>
+      <p role="status">{busy ? "Updating…" : ""}</p>
+      {error && <p role="alert">{error}</p>}
+      <fieldset className="scout-body" disabled={busy}>
+        {d ? (
+          <>
+            <a href={root}>← Back to inbox</a>
+            <section className="panel block-pad">
+              <small>
+                {d.visible.purpose.replaceAll("_", " ")} · REVISION {d.visible.revision}
+              </small>
+              <h2>{buyer ? d.visible.recipient : "Request for " + d.visible.fields.product}</h2>
+              <p>
+                {d.state.replaceAll("_", " ")} · {d.delivered ? "Delivered" : "Not delivered"} ·{" "}
+                {d.read ? "Read" : "Unread"}
+              </p>
+              <p>{d.visible.notice} Internal marketplace · No cost · No attachments</p>
+              <p>Response deadline · {d.visible.due ?? "Not specified"}</p>
+              <h3>Shared requirements</h3>
+              <pre>{JSON.stringify(d.visible.fields, null, 2)}</pre>
+              {d.visible.questions.map((q) => (
+                <p key={q.id}>
+                  <b>{q.category}</b> · {q.prompt}
+                </p>
+              ))}
+              <small>Requested breakdown · {d.visible.commercial.join(", ") || "None"}</small>
+              <Review d={d} act={act} />
+              <div className="tools">
+                {!end && buyer && (
+                  <button
+                    className="outline"
+                    onClick={() => act("change", { operation: d.delivered ? "close" : "cancel" })}
+                  >
+                    {d.delivered ? "Close inquiry" : "Cancel inquiry"}
+                  </button>
+                )}
+                {!end && !buyer && (
+                  <>
+                    {d.state === "DISPATCHED" && (
+                      <button className="solid" onClick={() => act("change", { operation: "review" })}>
+                        Accept for review
+                      </button>
+                    )}
+                    <button className="outline" onClick={() => act("change", { operation: "decline" })}>
+                      Decline inquiry
+                    </button>
+                  </>
+                )}
+              </div>
+            </section>
+            {d.delivered && (
+              <section className="panel block-pad">
+                <Result d={d} />
+                {!buyer && !end && (
+                  <>
+                    <Studio d={d} act={act} />
+                    {d.active && (
+                      <button className="outline" onClick={() => act("withdraw")}>
+                        Withdraw response
+                      </button>
+                    )}
+                  </>
+                )}
+                {buyer && d.current && !end && !["APPROVED", "DRAFT"].includes(d.state) && (
+                  <div className="tools">
+                    <button
+                      className="solid"
+                      onClick={() => act("evaluateReply", { reviewed: true, response: d.response })}
+                    >
+                      Reevaluate reviewed answers
+                    </button>
+                    <button className="outline" onClick={() => act("follow")}>
+                      Draft follow-up
+                    </button>
+                  </div>
+                )}
+                {evaluation && (
+                  <div role="status">
+                    <h3>Changed checks</h3>
+                    <p>
+                      {evaluation.before} → {evaluation.after}
+                    </p>
+                    {evaluation.changes.map((k) => (
+                      <p key={k.id}>
+                        {k.id} · {k.verdict}
+                      </p>
+                    ))}
+                    <p>Open · {evaluation.remaining.join(", ") || "None"}</p>
+                    {evaluation.issues.map((i, n) => (
+                      <p key={n}>
+                        {i.id} · {i.why}
+                      </p>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+            <section className="panel block-pad">
+              <h2>Conversation</h2>
+              {!end && d.delivered && (!buyer || d.state === "AWAITING_BUYER_CLARIFICATION") && (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void act("clarify", {
+                      body: new FormData(e.currentTarget).get("body"),
+                      side,
+                      explicit: true,
+                    });
+                  }}
+                >
+                  <label>
+                    Plain text for this recipient only. Keep private information out.
+                    <textarea name="body" required maxLength={1200} />
+                  </label>
+                  <button className="outline">
+                    {buyer ? "Send clarification reply" : "Request buyer clarification"}
+                  </button>
+                </form>
+              )}
+              {history?.events.map((e, n) => (
+                <p key={n}>
+                  <small>
+                    {String(e.created)} · revision {e.revision}
+                  </small>
+                  {e.text ? e.side + " · " + e.text : "System · " + e.kind.replaceAll("_", " ")}
+                </p>
+              ))}
+              {index > 0 && (
+                <button onClick={() => act("timeline", { page: index - 1 })}>Newer activity</button>
+              )}
+              {history?.more && (
+                <button onClick={() => act("timeline", { page: index + 1 })}>Older activity</button>
+              )}
+            </section>
+          </>
+        ) : (
+          <>
+            <section className="panel block-pad">
+              <h2>{buyer ? "Scout campaigns" : "Incoming inquiries"}</h2>
+              <form className="tools">
+                <input type="hidden" name="side" value={side} />
+                <label>
+                  Search inquiries
+                  <input name="search" defaultValue={search} maxLength={80} />
+                </label>
+                <label>
+                  Status
+                  <select name="status" defaultValue={status}>
+                    <option value="">All</option>
+                    {[
+                      "DRAFT",
+                      "APPROVED",
+                      "DISPATCHED",
+                      "UNDER_REVIEW",
+                      "AWAITING_BUYER_CLARIFICATION",
+                      "RESPONSE_RECEIVED",
+                      "PARTIALLY_ANSWERED",
+                      "RESPONSE_DRAFT",
+                      "DECLINED",
+                      "CLOSED",
+                      "CANCELLED",
+                      "EXPIRED",
+                    ].map((k) => (
+                      <option key={k} value={k}>
+                        {k.replaceAll("_", " ")}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <button className="outline">Filter</button>
+              </form>
+              {!list.rows.length && (
+                <p>
+                  {buyer
+                    ? "Find suppliers on a confirmed requirement and open Plan with Scout."
+                    : "No incoming inquiries here. Check participation and filters."}
+                </p>
+              )}
+              {list.rows.map((r) => (
+                <article key={r.id}>
+                  <a href={url(r.id, !buyer)}>
+                    <strong>{r.name}</strong> · {r.state.replaceAll("_", " ")}
+                  </a>
+                  <small>
+                    {r.campaign} · {r.unread ? "Unread · " : ""}
+                    {r.hasDraft ? "Response draft · " : ""}
+                    {r.answered ? "Response received · " : ""}
+                    {r.deadline ? String(r.deadline).slice(0, 10) : "No deadline"} · {r.id.slice(0, 8)}
+                  </small>
+                  {buyer && r.answered && (
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={selected.includes(r.id)}
+                        disabled={selected.length >= 3 && !selected.includes(r.id)}
+                        onChange={(e) =>
+                          pick(
+                            e.target.checked ? [...selected, r.id] : selected.filter((v) => v !== r.id),
+                          )
+                        }
+                      />{" "}
+                      Compare {r.name}
+                    </label>
+                  )}
+                </article>
+              ))}
+              <div className="tools">
+                {page > 0 && <a href={link(page - 1)}>Previous page</a>}
+                {list.more && <a href={link(page + 1)}>Next page</a>}
+                {buyer && (
+                  <button className="solid" disabled={selected.length < 2} onClick={() => act("compare")}>
+                    Compare responses
+                  </button>
+                )}
+              </div>
+            </section>
+            {!!results.length && (
+              <>
+                <h2>Response comparison</h2>
+                <p>Same requirement revision · preliminary declarations only.</p>
+                <div className="sg">
+                  {results.map((r) => (
+                    <Result key={r.id} d={r} />
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+      </fieldset>
+    </div>
+  );
+}

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { Start } from "../scout/Start";
 import { Search, ChevronRight } from "lucide-react";
 import type { Results } from "@/server/matching/service";
 import { outcomes, type Request, type Filters } from "@/domain/matching/contracts";
@@ -403,6 +404,23 @@ export function Matches({ scope, target, terms, editable }: Props) {
                 </details>
               )}
               <Details r={r} />
+              {editable &&
+                !data.stale &&
+                r.complete &&
+                r.fresh === "CURRENT" &&
+                (r.outcome !== "CONFLICT" || r.open > 0) && (
+                  <Start
+                    scope={scope}
+                    target={{
+                      ...target,
+                      limit: data.limit as 50 | 150 | 500,
+                      ref: r.ref,
+                      run: data.run,
+                      state: data.state,
+                    }}
+                    conflict={r.outcome === "CONFLICT"}
+                  />
+                )}
             </article>
           ))}
           <div className="tools">

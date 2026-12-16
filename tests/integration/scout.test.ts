@@ -241,3 +241,13 @@ it("removes resolved answers from follow-ups and binds a new approval", async ()
     await cleanup();
   }
 });
+import { compare } from "../../src/server/scout/desk";
+it("prevents duplicate comparisons and rejects foreign inquiry IDs", async () => {
+  const { d, send, cleanup } = await prepared();
+  try {
+    await send();
+    await expect(run(await fixture(), (c) => compare(c, [d.id, crypto.randomUUID()]))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

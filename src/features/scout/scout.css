@@ -1,0 +1,89 @@
+.scout,
+.scout-body,
+.scout section,
+.scout form:not(.tools),
+.scout article,
+.scout details[open],
+.scout fieldset {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.scout fieldset {
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.scout fieldset.scout-body {
+  padding: 0;
+  border: none;
+  margin: 0;
+}
+.scout article {
+  border-top: 1px solid var(--line);
+  padding: 16px 0;
+  gap: 8px;
+}
+.scout a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.scout label,
+.matches form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 14px;
+}
+.scout label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.scout :is(select, input, textarea),
+.matches form :is(input, select) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  font: inherit;
+}
+.scout input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+}
+.scout pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 14px;
+  background: #f7f6f1;
+  font: 14px/1.5 monospace;
+  border-radius: 10px;
+}
+.scout .sg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(215px, 100%), 1fr));
+  gap: 16px;
+}
+.scout :is(button, summary) {
+  cursor: pointer;
+  white-space: normal;
+}
+.scout button:disabled {
+  opacity: 0.55;
+}
+.scout small {
+  display: block;
+}
+.scout [role="alert"] {
+  border-left: 4px solid var(--accent);
+  padding: 14px;
+}
+.scout :focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}

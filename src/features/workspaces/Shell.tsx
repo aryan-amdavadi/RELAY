@@ -13,6 +13,7 @@ const navigation = [
   ["New requirement", "/requirements/new", Plus],
   ["My requirements", "/requirements", Files],
   ["Discover suppliers", "/suppliers", Users],
+  ["Inquiries", "/inquiries", Files],
   ["Drafts", "/drafts", NotebookPen],
   ["Activity", "/activity", Activity],
   ["Team", "/team", Users],
@@ -55,6 +56,9 @@ export async function privatePage(
             <a href="/dashboard">← Buyer workspace</a>
           ) : (
             <a href="/supplier">Supplier workspace →</a>
+          )}
+          {!c.personal && ["ADMIN", "OWNER"].includes(c.role) && (
+            <a href="/inquiries?side=supplier">Incoming inquiries</a>
           )}
           {navigation
             .filter(([, href]) => href !== "/requirements/new" || c.role !== "VIEWER")
