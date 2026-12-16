@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { CircleHelp } from "lucide-react";
 import { z } from "zod";
@@ -64,6 +65,7 @@ export default function Home() {
             <span className="hidden sm:block">Buyer workspace</span>
           </div>
           <div className="flex items-center gap-6">
+            <Link className="enter" href="/sign-in">Sign in</Link>
             <span className="demo">Fictional demo · No messages sent</span>
             <Dialog
               title="How it works"

@@ -273,3 +273,40 @@ dialog::backdrop { background: #19160e66; }
 }
 @source not "../../.relay";
 .access label {display:grid;font-weight:600;}.access input {border:1px solid var(--line);font-weight:400}
+.enter{font-size:14px;font-weight:650;white-space:nowrap}
+.office{min-height:100vh;display:grid;grid-template-columns:232px minmax(0,1fr);overflow-wrap:anywhere}
+.office aside,.workspace-top{background:#fffefa;border-right:1px solid var(--line)}
+.office nav{display:grid;padding:24px 14px;gap:6px;position:sticky;top:0}
+.office nav a{display:flex;align-items:center;gap:12px;font-size:15px;padding:13px;border-radius:10px;font-weight:560}
+.office nav .brand{font-size:25px;margin-bottom:28px;gap:6px}
+.office nav .brand span{letter-spacing:-5px;color:var(--accent);padding-right:6px}
+.office nav [aria-current],.office nav a:hover{background:#ffebdd;color:#a33b10}
+.workspace-top,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.workspace-top{justify-content:space-between;padding:12px 4%;border-bottom:1px solid var(--line);position:relative}
+.workspace-top details{position:relative;max-width:38%}
+.workspace-top summary{cursor:pointer;font-weight:600}
+.workspace-top details div{position:absolute;right:0;padding:20px;display:grid;width:170px;z-index:5}
+.office main{width:min(1080px,92%);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.office h1{font-size:clamp(30px,3vw,42px);margin-top:-14px}
+.eyebrow,.office small{color:var(--muted);font-size:13px}
+.eyebrow{font-weight:600}
+.block-pad{padding:clamp(16px,2vw,26px);display:grid;gap:14px;align-content:start;grid-template-columns:minmax(0,1fr)}
+.stats,.split{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:22px}
+.stats strong{display:block;font-size:32px;font-weight:630}
+.split{grid-template-columns:repeat(2,minmax(0,1fr));padding:0}
+.office input,.office textarea,.office select,.office .outline{border:1px solid #dbdad4;background:white;border-radius:10px;padding:10px 14px;min-width:0}
+.office textarea{font-size:17px;min-height:116px}
+.office input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}
+.office select{appearance:auto;width:auto;max-width:100%;font-size:15px}
+.workspace-top select{max-width:48%}
+.office a:hover{color:#a33b10}
+.tools label{flex-wrap:wrap;min-width:0}
+.office button:disabled{opacity:.55}
+.entry{display:grid;gap:6px;padding-block:12px;border-top:1px solid var(--line);font-weight:540}
+.drawer{display:none}
+@media(max-width:880px){
+.office{display:block}.office aside{display:none}.drawer{display:flex;width:42px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}
+.workspace-top details{max-width:25%}.workspace-top{gap:4px}
+}
+@media(max-width:550px){header .wrap{flex-wrap:wrap;gap:2px;padding-block:9px}header .wrap>div:last-child{flex-wrap:wrap}.office main{gap:16px}}

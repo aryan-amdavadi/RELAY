@@ -46,3 +46,11 @@ it("keeps mutable drafts separate and rejects stale autosaves",async()=>{
  await expect(run(owner,c=>autosave(c,update))).rejects.toMatchObject({status:409});
  expect(await run(owner,c=>detail(c,id))).toMatchObject({text:update.text,record:{revision:0,version:2}});
 });
+it("counts only the active workspace and lists real recent data",async()=>{
+ const {recent,feed}=await import("../../src/server/services/summary");
+ const owner=await fixture(),other=await fixture();
+ await run(owner,c=>write(c,create()));
+ expect(await run(owner,overview)).toEqual({DRAFT:1});
+ expect(await run(other,c=>recent(c))).toHaveLength(0);
+ expect((await run(other,c=>feed(c))).map(e=>e.kind)).toEqual(["Workspace created"]);
+});
