@@ -8,7 +8,7 @@ import { coverage } from "../../domain/suppliers/geography";
 import { atDate } from "../../domain/suppliers/passport";
 import { intentDNA, fingerprint } from "../intelligence/dna";
 import { publishedDNA } from "../intelligence/capability-dna";
-import { access, type Clock } from "../../domain/matching/contracts";
+import { type Clock } from "../../domain/matching/contracts";
 
 const str = z.string();
 const labels = z.array(str);
@@ -90,15 +90,7 @@ export function resolve(row: Row, clock: Clock) {
   const parsed = view.safeParse(row.view);
   ensure(row.schema === 1 && parsed.success && row.version === parsed.data.revision, 409);
   const v = parsed.data;
-  const visible = access({
-    ...clock,
-    buyerCanRead: true,
-    confirmed: true,
-    marketplaceVisible: true,
-    suspended: false,
-    publicationCurrent: v.revision === row.version,
-  });
-  ensure(visible === "ALLOW", 409);
+
   const { name, regions, coverage, claims } = atDate(v, new Date(clock.asOf));
   return {
     ref: publicRef(row.profile),

@@ -135,3 +135,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 14. compare and shortlist supplier options. Validated with the matching regression suite.
 - 15. explain changes across matching runs. Validated with the matching regression suite.
 - 16. add synthetic cases and held-out evaluation. Offline evaluation compares Phase 05 retrieval plus sparse fallback against an exhaustive visible scan. The fixture adapter validates synthetic inputs and passes no labels into RELAY.
+- 17. verify matching isolation and revocation. Security regressions now include matching. Synthetic direct service tests cover revoked team access, private owner denial, suspended supplier counts, saved and current proof expiry at UTC midnight and zero fetch calls. No cache or provider transport.

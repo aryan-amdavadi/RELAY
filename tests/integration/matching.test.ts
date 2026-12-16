@@ -9,9 +9,9 @@ import { publication } from "../../src/server/services/publication";
 import { confirmed, hydrate } from "../../src/server/matching/sources";
 afterAll(close);
 const instant = { asOf: new Date().toISOString(), timeZone: "Asia/Kolkata" };
-async function brief() {
-  const a = await fixture(),
-    text = "150 boxes in Ahmedabad under ₹45000 within 12 days";
+async function brief(identity?: Awaited<ReturnType<typeof fixture>>) {
+  const a = identity ?? (await fixture());
+  const text = "150 boxes in Ahmedabad under ₹45000 within 12 days";
   const id = await run(a, (c) =>
     write(c, { type: "create", text, private: true, request: crypto.randomUUID() }),
   );
@@ -222,4 +222,88 @@ it("retains historical revision identities, never serves them as current", async
   await expect(
     run(a, (c) => matching(c, { ...first, revision: 4, version: 5, run: old.run, action: "read" })),
   ).rejects.toThrow();
+});
+import { team } from "../../src/server/services/teams";
+import { workspace } from "../../src/server/services/access";
+import { vi } from "vitest";
+it("blocks draft runs, private owner access and former team members on direct calls", async () => {
+  const owner = await fixture(),
+    member = await fixture();
+  const org = await run(owner, (c) => team(c, { type: "createOrg", name: "Synthetic team" }));
+  const invite = await run(owner, (c) =>
+    team(c, { type: "invite", email: member.email, role: "MEMBER" }),
+  );
+  await run(member, (c) => team(c, { type: "accept", id: invite }));
+  const { id } = await brief(member);
+  const start = { action: "start", id, revision: 2, version: 3 };
+  const draft = await run(member, (c) =>
+    write(c, { type: "create", text: "Synthetic draft", private: true, request: crypto.randomUUID() }),
+  );
+  await expect(
+    run(member, (c) => matching(c, { ...start, id: draft, revision: 1, version: 1 })),
+  ).rejects.toThrow();
+  const first = await run(member, (c) => matching(c, start));
+  const read = { ...start, action: "read", run: first.run, state: first.state };
+  await expect(run(owner, (c) => matching(c, read))).rejects.toThrow();
+  await run(owner, (c) => team(c, { type: "remove", id: member.uid }));
+  for (const x of [
+    read,
+    { ...read, action: "history" },
+    { ...read, action: "save", refs: ["a".repeat(64)] },
+  ]) {
+    await expect(workspace(member, String(org), (c) => matching(c, x))).rejects.toThrow();
+    await expect(run(member, (c) => matching(c, x))).rejects.toThrow();
+  }
+});
+it("rechecks midnight proof expiry on saved and fresh views, then omits suspended data", async () => {
+  const label = "Scope " + crypto.randomUUID();
+  const { a, id } = await brief(),
+    { s } = await supplier(label);
+  const midnight = new Date();
+  midnight.setUTCDate(midnight.getUTCDate() + 1);
+  midnight.setUTCHours(0, 0, 0, 0);
+  const x = { id, action: "start", revision: 2, version: 3, filters: { capability: label } };
+  const fetchMock = vi.spyOn(globalThis, "fetch").mockRejectedValue(Error("offline"));
+  try {
+    const before = await run(a, (c) => matching(c, { ...x, filters: {} }));
+    await run(s, async (c) => {
+      await c.db.query(
+        `update passport set "publicView"=jsonb_set("publicView",'{claims,0,evidence}',$2::jsonb) where org=$1`,
+        [
+          c.org,
+          JSON.stringify([
+            { scope: "individual names", state: "VERIFIED", until: midnight.toISOString() },
+          ]),
+        ],
+      );
+      await publication(c, 11, { action: "publish", approved: true });
+    });
+    const call = (q: unknown, offset: number) =>
+      run(a, (c) => matching(c, q, () => new Date(+midnight + offset)));
+    const first = await call(x, -1),
+      ref = first.rows[0].ref;
+    expect(first.rows[0].evidence[0].state).toBe("VERIFIED");
+    const read = { ...x, action: "read", run: first.run, state: first.state };
+    const add = { ...read, action: "save", refs: [ref] };
+    await call(add, -1);
+    const saved = await call({ ...read, filters: { saved: true } }, 0);
+    expect(saved.stale).toBe(true);
+    expect(saved.rows[0]).toMatchObject({ saved: true, evidence: [{ state: "EXPIRED" }] });
+    expect((await call(x, 0)).rows[0].evidence[0].state).toBe("EXPIRED");
+    await expect(call(add, 0)).rejects.toMatchObject({ status: 409 });
+    await run(s, (c) =>
+      c.db.query(
+        `update supplier set lifecycle='SUSPENDED',published=null,private=true,"optIn"=false where org=$1`,
+        [c.org],
+      ),
+    );
+    const after = await call(read, 1);
+    expect(after.examined).toBe(before.examined);
+    expect(JSON.stringify(after)).not.toContain(ref);
+    expect(JSON.stringify(after)).not.toContain(label);
+    expect((await call({ ...read, filters: { saved: true } }, 1)).shown).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  } finally {
+    fetchMock.mockRestore();
+  }
 });
