@@ -39,6 +39,7 @@ jobs:
       - run: node --test scripts/checkpoint.test.mjs
       - run: pnpm intelligence:eval
       - run: pnpm matching:eval
+      - run: pnpm scout:eval
       - run: pnpm test:security
       - run: pnpm build
       - name: Exercise buyer and supplier journeys with isolated attachment storage

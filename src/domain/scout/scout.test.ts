@@ -154,3 +154,13 @@ it("uses scoped paise and never overwrites a confirmed buyer limit", () => {
   ).toBe("NEEDS_CONFIRMATION");
   expect(JSON.stringify(b)).toBe(before);
 });
+it("never converts a supplier assertion into independent verification", () => {
+  const verification = check("verification", "Current", "Unknown", "UNKNOWN", "PROOF_UNRESOLVED");
+  const p = build(identityData, options.parse({}), b, [verification], "NEEDS_CONFIRMATION");
+  const r = response.parse({
+    answers: [{ id: "verification", value: "verified", state: "CONFIRMED_BY_SUPPLIER" }],
+  });
+  expect(resolution(preview(p, b, [verification], "Synthetic"), r, today).unresolved).toEqual([
+    "verification",
+  ]);
+});
