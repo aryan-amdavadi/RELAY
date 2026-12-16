@@ -342,3 +342,24 @@ it("separates source from instructions and blocks prohibited actions", async () 
     ).toMatchObject({ error: "INVALID_OUTPUT" });
   }
 });
+import { configuration, cost, fits } from "../../server/intelligence/cost";
+it("enforces integer rates and exact budget boundaries", () => {
+  const raw = {
+    inputRate: "3",
+    outputRate: "8",
+    inputCap: "100",
+    outputCap: "20",
+    daily: "800",
+    monthly: "900",
+    request: "500",
+    user: "700",
+    model: "test",
+    pricing: "v1",
+    timeout: "3000",
+  };
+  expect(configuration.safeParse({ ...raw, inputRate: "0.05" }).success).toBe(false);
+  const max = cost(configuration.parse(raw));
+  expect(max).toBe(460n);
+  expect(fits("40", max, 500)).toBe(true);
+  expect(fits("41", max, 500)).toBe(false);
+});

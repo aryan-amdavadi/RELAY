@@ -122,3 +122,79 @@ it("adopts a preview as a new unconfirmed revision exactly once", async () => {
   });
   await expect(adopt()).rejects.toMatchObject({ status: 409 });
 });
+import { reserve, reconcileUsage } from "../../src/server/intelligence/usage";
+const prices = {
+  inputCap: 5000,
+  outputCap: 500,
+  inputRate: 1,
+  outputRate: 2,
+  model: "mock",
+  pricing: "test",
+  timeout: 1000,
+  daily: 9999999999,
+  monthly: 9999999999,
+  request: 6000,
+  user: 12000,
+};
+async function enable(a: Awaited<ReturnType<typeof fixture>>, limit = 6000) {
+  await run(a, async (c) => {
+    await configure(c, {
+      action: "policy",
+      version: 0,
+      settings: {
+        tasks: ["COMPILE_INTENT"],
+        daily: limit,
+        monthly: limit,
+        userDaily: limit,
+        request: limit,
+        complexOnly: false,
+      },
+    });
+    await configure(c, { action: "consent", version: 0, permitted: true });
+  });
+}
+it("serializes concurrent reservations and retains the timeout ceiling", async () => {
+  const a = await fixture();
+  await enable(a);
+  const book = () => run(a, (c) => reserve(c, prices, "COMPILE_INTENT", "Synthetic evaluation"));
+  const ids = (await Promise.all([book(), book(), book()])).filter(Boolean);
+  expect(ids).toHaveLength(1);
+  await run(a, (c) =>
+    reconcileUsage(c, ids[0]!, prices, {
+      ok: false,
+      error: "TIMEOUT",
+      latency: 10,
+      provider: "OpenAI",
+      model: "mock",
+    }),
+  );
+  expect(await book()).toBeNull();
+});
+it("rolls back failed reservations and reconciles reported token counts once", async () => {
+  const a = await fixture();
+  await enable(a);
+  await expect(
+    run(a, async (c) => {
+      await reserve(c, prices, "COMPILE_INTENT", "Synthetic");
+      throw Error("rollback");
+    }),
+  ).rejects.toThrow();
+  const id = await run(a, (c) => reserve(c, prices, "COMPILE_INTENT", "Synthetic"));
+  const settle = () =>
+    run(a, (c) =>
+      reconcileUsage(c, id!, prices, {
+        ok: true,
+        provider: "OpenAI",
+        model: "mock",
+        data: { version: 1, claims: [] },
+        latency: 6,
+        input: 200,
+        output: 10,
+      }),
+    );
+  await settle();
+  await expect(settle()).rejects.toThrow();
+  expect(
+    (await run(a, (c) => c.db.query("select estimate from ai_usage where org=$1", [c.org]))).rows,
+  ).toEqual([{ estimate: "220" }]);
+});

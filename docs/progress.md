@@ -107,3 +107,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 21. build contextual procurement assistant. Validated with the intelligence regression suite.
 - 22. build contextual supplier assistant. Validated with the intelligence regression suite.
 - 23. introduce intelligence firewall and prompt registry. Validated with the intelligence regression suite.
+- 24. implement AI cost accounting and budget enforcement. Validated with the intelligence regression suite.
