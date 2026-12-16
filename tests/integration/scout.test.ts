@@ -54,3 +54,19 @@ it("binds explicit approval to immutable content and invalidates it on edit", as
     await cleanup();
   }
 });
+import { create, change } from "../../src/server/scout/threads";
+it("creates one private campaign draft and supports pre-dispatch cancellation", async () => {
+  const { x, a, cleanup } = await setup();
+  try {
+    const draft = await run(a, (c) => create(c, { target: x }));
+    await expect(run(a, (c) => create(c, { target: x, campaign: "Other" }))).rejects.toThrow();
+    expect(
+      await run(a, (c) => change(c, { id: draft.id, version: 1, operation: "cancel" })),
+    ).toMatchObject({ state: "CANCELLED" });
+    await expect(
+      run(a, (c) => approve(c, { id: draft.id, version: 2, explicit: true, digest: draft.digest })),
+    ).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

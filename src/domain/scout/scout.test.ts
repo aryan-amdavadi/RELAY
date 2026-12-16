@@ -67,3 +67,11 @@ it("does not forward hidden values through prompts or metadata", () => {
     preview({ ...plan, settings: { ...plan.settings, budget: true } }, b, [], "A").fields.budgetMinor,
   ).toBe(4500000);
 });
+import { transition, canAdd } from "./lifecycle";
+it("bounds campaigns and prevents reopening terminal states", () => {
+  expect(canAdd(4)).toBe(true);
+  expect(canAdd(5)).toBe(false);
+  expect(transition("DRAFT", "review", 0)).toBeNull();
+  expect(transition("CLOSED", "review", 1)).toBeNull();
+  expect(transition("DISPATCHED", "review", 1)).toBe("UNDER_REVIEW");
+});
