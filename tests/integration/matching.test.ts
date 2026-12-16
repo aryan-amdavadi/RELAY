@@ -176,3 +176,35 @@ it("rolls back if a publication disappears while a run is being built", async ()
     (await run(a, (c) => c.db.query("select id from match_run where org=$1", [c.org]))).rowCount,
   ).toBe(0);
 });
+it("binds a comparison and reference-only shortlist to the same revision", async () => {
+  const { a, id } = await brief(),
+    b = await fixture();
+  const suppliers = [await supplier("Left configuration"), await supplier("Right configuration")];
+  for (const { s } of suppliers)
+    await run(s, (c) => publication(c, 11, { action: "publish", approved: true }));
+  try {
+    const x = { id, version: 3, revision: 2, action: "start" };
+    const result = await run(a, (c) => matching(c, x));
+    const refs = (
+      await run(a, (c) =>
+        hydrate(
+          c,
+          suppliers.map((v) => v.pub),
+          instant,
+        ),
+      )
+    ).map((v) => v.ref);
+    const compare = { ...x, run: result.run, state: result.state, action: "compare", refs };
+    expect((await run(a, (c) => matching(c, compare))).comparison.map((r) => r.ref)).toEqual(refs);
+    await expect(run(b, (c) => matching(c, compare))).rejects.toThrow();
+    await expect(run(a, (c) => matching(c, { ...compare, revision: 1 }))).rejects.toThrow();
+    const add = { ...compare, action: "save", refs: [refs[0]] };
+    await run(a, (c) => matching(c, add));
+    const saved = () => run(a, (c) => matching(c, { ...x, filters: { saved: true } }));
+    expect((await saved()).rows.map((r) => r.ref)).toEqual([refs[0]]);
+    await run(a, (c) => matching(c, { ...add, action: "remove" }));
+    expect((await saved()).shown).toBe(0);
+  } finally {
+    for (const { s } of suppliers) await run(s, (c) => publication(c, 12, { action: "unpublish" }));
+  }
+});

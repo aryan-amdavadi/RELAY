@@ -94,6 +94,7 @@ export function Matches({ scope, target, terms, editable }: Props) {
   const ready = useReady(),
     lock = useRef(false),
     heading = useRef<HTMLHeadingElement>(null);
+  const [selected, pick] = useState<string[]>([]);
   const [data, set] = useState<Results>(),
     [error, say] = useState(""),
     [busy, wait] = useState(false);
@@ -131,6 +132,7 @@ export function Matches({ scope, target, terms, editable }: Props) {
         return;
       }
       const next: Results = await r.json();
+      if (next.stale || action === "start") pick([]);
       set(next);
     } catch {
       set(undefined);
@@ -272,7 +274,70 @@ export function Matches({ scope, target, terms, editable }: Props) {
                 <option value="name">Name</option>
               </select>
             </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={data.filters.saved}
+                onChange={(e) => filter({ saved: e.target.checked })}
+              />
+              Shortlisted only
+            </label>
           </fieldset>
+          <div className="tools">
+            <button
+              className="outline"
+              disabled={busy || data.stale || selected.length < 2}
+              onClick={() => load("compare", { refs: selected })}
+            >
+              Compare selected ({selected.length})
+            </button>
+            {selected.length > 0 && (
+              <button
+                onClick={() => {
+                  pick([]);
+                  void load("read");
+                }}
+              >
+                Clear selection
+              </button>
+            )}
+            <small>
+              Choose two or three options. Saving a reference changes no decision and starts no contact.
+            </small>
+          </div>
+          {data.comparison.length >= 2 && (
+            <section className="comparison">
+              <h3>Side by side · revision {target.revision}</h3>
+              {data.comparison[0].checks.map((c) => (
+                <div key={c.id}>
+                  <h4>
+                    {c.dimension} · {c.operator} {c.expected}
+                  </h4>
+                  <div className="compare-grid">
+                    {data.comparison.map((item) => {
+                      const k = item.checks.find((x) => x.id === c.id);
+                      return (
+                        <div key={item.ref}>
+                          <b>{item.name}</b>
+                          <small>
+                            Passport v{item.publication} · {item.label}
+                          </small>
+                          <p data-verdict={k?.verdict}>
+                            {k?.verdict ?? "UNKNOWN"} · {k?.observed ?? "Unknown"}
+                          </p>
+                          {k && (
+                            <small>
+                              {explain(k)} · {k.basis}
+                            </small>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
           {!data.shown && <p>No results for these filters.</p>}
           {data.rows.map((r) => (
             <article key={r.ref}>
@@ -288,6 +353,28 @@ export function Matches({ scope, target, terms, editable }: Props) {
               <small>
                 Technical · {titles[r.technical]} / Commercial · {titles[r.commercial]}
               </small>
+              <div className="tools">
+                <label className="compare-check">
+                  <input
+                    type="checkbox"
+                    checked={selected.includes(r.ref)}
+                    disabled={busy || data.stale || (selected.length >= 3 && !selected.includes(r.ref))}
+                    onChange={(e) =>
+                      pick(e.target.checked ? [...selected, r.ref] : selected.filter((k) => k !== r.ref))
+                    }
+                  />
+                  Compare {r.name}
+                </label>
+                {editable && (
+                  <button
+                    className="outline"
+                    disabled={busy || data.stale}
+                    onClick={() => load(r.saved ? "remove" : "save", { refs: [r.ref] })}
+                  >
+                    {r.saved ? "Remove from shortlist" : "Add to shortlist"}
+                  </button>
+                )}
+              </div>
               <Details r={r} />
             </article>
           ))}
