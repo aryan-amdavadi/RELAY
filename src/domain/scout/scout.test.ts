@@ -75,3 +75,31 @@ it("bounds campaigns and prevents reopening terminal states", () => {
   expect(transition("CLOSED", "review", 1)).toBeNull();
   expect(transition("DISPATCHED", "review", 1)).toBe("UNDER_REVIEW");
 });
+import { arithmetic, quote } from "./quote";
+const today = "2026-12-16";
+const offer = quote.parse({
+  line: b.product,
+  quantity: b.quantity,
+  unit: b.unit,
+  currency: "INR",
+  unitPrice: 30000,
+  base: 4500000,
+  tax: 0,
+  shipping: 0,
+  other: 0,
+  customization: 0,
+  setup: 0,
+  packaging: 0,
+  total: 4500000,
+  taxIncluded: "YES",
+  shippingIncluded: "YES",
+  validUntil: today,
+});
+it("requires all charges and validity without correcting submitted amounts", () => {
+  expect(arithmetic(offer, today).complete).toBe(true);
+  for (const charge of ["tax", "shipping", "other"])
+    expect(arithmetic({ ...offer, [charge]: null }, today).complete).toBe(false);
+  expect(arithmetic({ ...offer, total: 1 }, today).issues.length).toBeGreaterThan(0);
+  expect(arithmetic(offer, "2026-12-17").expired).toBe(true);
+  expect(quote.safeParse({ ...offer, total: 2.5 }).success).toBe(false);
+});

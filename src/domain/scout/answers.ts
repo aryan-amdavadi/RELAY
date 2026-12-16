@@ -1,3 +1,4 @@
+import { quote } from "./quote";
 import { z } from "zod";
 import type { Preview } from "./disclosure";
 import type { Kind } from "./questions";
@@ -20,6 +21,7 @@ const answer = z
   })
   .refine((a) => a.state !== "CONDITIONAL" || !!a.condition);
 export const response = z.strictObject({
+  quote: quote.optional(),
   answers: z.array(answer).max(24),
   limitations: plain.default(""),
   validThrough: z.iso.date().nullable().default(null),
