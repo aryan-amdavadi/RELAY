@@ -7,3 +7,8 @@ it("isolates the test cluster",async()=>{
   expect(()=>connection("production")).toThrow();
   expect((await pool().query("select current_database() as db")).rows[0].db).toBe("relay_test");
 });
+it("applies tenant constraints and high precision budget storage",async()=>{
+  const columns=await pool().query("select data_type from information_schema.columns where table_name='requirement' and column_name='budget'");
+  expect(columns.rows[0].data_type).toBe("bigint");
+  await expect(pool().query("insert into draft(org,brief,body) values ('absent','absent','synthetic')")).rejects.toMatchObject({code:"23503"});
+});
