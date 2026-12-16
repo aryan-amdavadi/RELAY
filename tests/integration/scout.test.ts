@@ -97,3 +97,32 @@ it("separates simulated delivery from durable marketplace receipts", async () =>
   expect(token({ ...e, revision: 2 })).not.toBe(token(e));
   await expect(run(a, (c) => internal.deliver(c, e))).rejects.toThrow();
 });
+import { dispatch } from "../../src/server/scout/dispatch";
+async function prepared() {
+  const t = await setup();
+  const d = await run(t.a, (c) => create(c, { target: t.x }));
+  const proof = { id: d.id, version: 1, explicit: true, digest: d.digest };
+  await expect(run(t.a, (c) => dispatch(c, proof))).rejects.toThrow();
+  const approved = await run(t.a, (c) => approve(c, proof));
+  const send = () => run(t.a, (c) => dispatch(c, approved));
+  return { ...t, d, approved, send };
+}
+it("rolls back a dispatch and serializes competing retries to one receipt", async () => {
+  const { a, d, approved, send, cleanup } = await prepared();
+  try {
+    await expect(
+      run(a, async (c) => {
+        await dispatch(c, approved);
+        throw Error("rollback");
+      }),
+    ).rejects.toThrow("rollback");
+    const results = await Promise.all([send(), send(), send()]);
+    expect(new Set(results.map((x) => x.message)).size).toBe(1);
+    expect(
+      (await run(a, (c) => c.db.query("select id from inquiry_delivery where inquiry=$1", [d.id])))
+        .rowCount,
+    ).toBe(1);
+  } finally {
+    await cleanup();
+  }
+});
