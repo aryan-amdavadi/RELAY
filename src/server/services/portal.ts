@@ -1,4 +1,5 @@
 import "server-only";
+import { review } from "./review";
 import { addWindow } from "./planning";
 import { addPlan } from "./planning";
 import { registerAsset } from "./resources";
@@ -102,5 +103,6 @@ export async function supplierCommand(c: Context, raw: unknown) {
   if (["facility", "resource"].includes(payload.action)) return registerAsset(c, version, payload);
   if (payload.action === "plan") return addPlan(c, version, payload.data);
   if (payload.action === "schedule") return addWindow(c, version, payload.data);
+  if (payload.action === "review") return review(c, version, payload);
   return onboarding(c, version, payload);
 }

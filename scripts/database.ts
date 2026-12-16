@@ -95,7 +95,15 @@ async function main() {
   try {
     const result = await pool.query("select current_database() as db,current_user as role");
     if (result.rows[0].db !== config.database || result.rows[0].role !== config.user) throw Error();
-    if (command === "verify") {
+    if (command === "assign") {
+      const [email, id] = process.argv.slice(3);
+      if (!/^[-a-z0-9.+_]+@example\.test$/.test(email) || !/^[-0-9a-f]{36}$/.test(id)) throw Error();
+      const r = await pool.query(
+        `insert into review_grant(org,profile,uid,scope) select k.org,k.profile,u.id,'proof:'||e.id from "user" u cross join evidence e join capability k on e.org=k.org and k.id=e.capability where u.email=$1 and u."emailVerified" and e.id=$2 and not exists(select 1 from membership m where m.org=k.org and m.uid=u.id) on conflict do nothing`,
+        [email, id],
+      );
+      if (!r.rowCount) throw Error();
+    } else if (command === "verify") {
       const email = process.argv[3]?.toLowerCase();
       if (!email || !/^[-a-z0-9.+_]+@example\.test$/.test(email)) throw Error();
       const r = await pool.query('update "user" set "emailVerified"=true where email=$1', [email]);

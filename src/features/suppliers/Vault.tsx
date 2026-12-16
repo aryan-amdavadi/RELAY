@@ -34,7 +34,7 @@ export function Vault({
             {r.metadata.type} · {r.review} · {r.kind}
           </span>
           <small>
-            Expires {r.expires.toISOString()} · v{r.revision}
+            Evidence {r.id} · Expires {r.expires.toISOString()} · v{r.revision}
           </small>
           <a href={"/api/evidence?org=" + ctx.org + "&id=" + r.id}>Download private attachment</a>
         </div>

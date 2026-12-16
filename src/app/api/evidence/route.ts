@@ -1,3 +1,4 @@
+import { examine } from "@/server/services/review";
 import { z } from "zod";
 import { identity, trusted } from "@/server/auth";
 import { ensure, workspace, Denied } from "@/server/services/access";
@@ -14,7 +15,9 @@ export async function GET(req: Request) {
       params = new URL(req.url).searchParams;
     ensure(me);
     const data = await workspace(me, z.uuid().parse(params.get("org")), (c) =>
-      download(c, z.uuid().parse(params.get("id"))),
+      params.get("review") === "1"
+        ? examine(c, z.uuid().parse(params.get("id")))
+        : download(c, z.uuid().parse(params.get("id"))),
     );
     return new Response(new Uint8Array(data), {
       headers: {
