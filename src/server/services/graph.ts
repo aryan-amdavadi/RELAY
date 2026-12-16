@@ -89,3 +89,9 @@ export async function graph(c: Context, p: Profile, now = new Date()) {
   }
   return g;
 }
+export function projection(g: Graph) {
+  const nodes = Array.from(g.nodes.values()).slice(0, 200);
+  const ids = new Set(nodes.map((n) => n.id));
+  const edges = g.edges.filter((e) => ids.has(e.from) && ids.has(e.to)).slice(0, 400);
+  return { nodes, edges, truncated: g.nodes.size > nodes.length || g.edges.length > edges.length };
+}

@@ -78,3 +78,11 @@ it("projects private materials within one tenant", async () => {
   expect((await run(a, (c) => graph(c, p))).walk(id, 1, 20, "USES")).toHaveLength(2);
   await expect(run(b, (c) => graph(c, p))).rejects.toThrow();
 });
+import { projection } from "../../src/server/services/graph";
+it("sends the explorer no business contact or dangling edges", async () => {
+  const a = await studio();
+  await run(a, (c) => saveClaim(c, 9, { data }));
+  const view = await run(a, async (c) => projection(await graph(c, (await profile(c))!)));
+  expect(JSON.stringify(view)).not.toContain("Private fixture");
+  expect(view.edges.every((e) => view.nodes.some((n) => n.id === e.to))).toBe(true);
+});

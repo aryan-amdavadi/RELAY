@@ -2,6 +2,8 @@ import { Capability } from "./Capability";
 import { claims } from "@/server/services/claims";
 import { Resources } from "./Resources";
 import { inventory } from "@/server/services/resources";
+import { Explorer } from "./Explorer";
+import { graph, projection } from "@/server/services/graph";
 import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
@@ -12,6 +14,7 @@ const tabs = [
   ["profile", "Business profile"],
   ["capabilities", "Capabilities"],
   ["resources", "Production resources"],
+  ["graph", "Capability Graph"],
   ["activity", "Activity"],
   ["settings", "Settings"],
 ];
@@ -20,6 +23,15 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
   async function panel() {
     if (tab === "capabilities") return <Capability ctx={ctx} items={await claims(c, p)} />;
     if (tab === "resources") return <Resources ctx={ctx} stock={await inventory(c, p)} />;
+    if (tab === "graph") {
+      const view = projection(await graph(c, p));
+      return (
+        <>
+          {view.truncated && <p>Showing the first 200 nodes and up to 400 relationships.</p>}
+          <Explorer {...view} />
+        </>
+      );
+    }
     if (tab === "settings")
       return (
         <section className="panel block-pad">
