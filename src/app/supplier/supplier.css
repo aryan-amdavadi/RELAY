@@ -1,0 +1,37 @@
+.supply-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+  gap: 16px;
+}
+.supply-form label {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  font-size: 14px;
+  gap: 7px;
+}
+.office .supply-form :is(input, textarea, select) {
+  width: 100%;
+  font-weight: 400;
+}
+.supply-form > .tools {
+  grid-column: 1/-1;
+}
+.supply progress {
+  accent-color: var(--green);
+  max-width: 100%;
+}
+.supply a {
+  color: #993813;
+  font-weight: 600;
+}
+.supply :is(summary, button) {
+  cursor: pointer;
+}
+.supply summary {
+  padding-block: 10px;
+  font-weight: 600;
+}
+.supply details[open] > summary {
+  margin-bottom: 12px;
+}
