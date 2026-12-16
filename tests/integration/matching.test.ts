@@ -151,9 +151,10 @@ it("serializes duplicate submissions and hides withdrawn results on every operat
   const stale = await run(a, (c) => matching(c, next));
   expect(stale.stale).toBe(true);
   expect(JSON.stringify(stale)).not.toContain(item.ref);
-  expect(JSON.stringify(stale.rows)).not.toContain(item.label);
+  expect(JSON.stringify(stale)).not.toContain(item.label);
   await expect(run(a, (c) => matching(c, save))).rejects.toThrow();
-  expect((await start()).stale).toBe(false);
+  await expect(start()).rejects.toMatchObject({ status: 422 });
+  expect((await run(a, (c) => matching(c, { ...x, filters: stale.filters }))).stale).toBe(false);
 });
 it("rolls back if a publication disappears while a run is being built", async () => {
   const { a, id } = await brief(),

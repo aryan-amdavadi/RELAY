@@ -1,3 +1,4 @@
+import { Matches } from "@/features/matching/Matches";
 import { Buyer } from "@/features/intelligence/Buyer";
 import { intentDNA } from "@/server/intelligence/dna";
 import { privatePage } from "@/features/workspaces/Shell";
@@ -69,6 +70,19 @@ export default async function Page({ params, searchParams }: Props) {
             </Command>
           )}
         </div>
+        {!archived && intent && r.status === "CONFIRMED" && intent.confirmed ? (
+          <Matches
+            key={r.version}
+            scope={scope}
+            target={{ ...target, revision: intent.revision }}
+            editable={editable}
+            terms={intent.constraints
+              .filter((k) => !["preferred", "optional"].includes(k.priority))
+              .map((k) => labels[k.field] + " · " + k.value)}
+          />
+        ) : (
+          !archived && <small>Confirm this requirement before finding suppliers.</small>
+        )}
         {editable && !archived ? (
           <Draft
             scope={scope}

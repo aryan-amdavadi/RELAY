@@ -75,6 +75,23 @@ export async function matching(
       .filter((s) => all.some((r) => r.ref === s.supplier && r.publication === s.publication))
       .map((s) => String(s.supplier)),
   );
+  const choices = {
+    dimension: unique(
+      all.flatMap((r) =>
+        r.checks.filter((k) => k.mandatory && k.verdict === "UNKNOWN").map((k) => k.dimension),
+      ),
+    ),
+    region: unique(all.flatMap((r) => r.regions)),
+    capability: unique(all.flatMap((r) => [r.process, r.label])),
+    evidence: unique(all.flatMap(evidence)),
+  };
+  for (const key of ["dimension", "region", "capability", "evidence"] as const) {
+    const term = x.filters[key];
+    if (term && !choices[key].includes(term)) {
+      if (stale) delete x.filters[key];
+      else ensure(false, 422);
+    }
+  }
   const list = sorted(
     all.filter((a) => visible(a, x, saved)),
     x.filters.sort,
@@ -122,12 +139,7 @@ export async function matching(
       CONFLICT: all.filter((a) => a.outcome === "CONFLICT").length,
     },
     gaps,
-    choices: {
-      dimension: unique(open),
-      region: unique(all.flatMap((x) => x.regions)),
-      capability: unique(all.flatMap((x) => [x.process, x.label])),
-      evidence: unique(all.flatMap(evidence)),
-    },
+    choices,
     rows: current.rows.map(present),
     comparison: selected.map(present),
     history: history.rows.map((r) => ({
