@@ -9,6 +9,7 @@ import {resource,scope,visible,requireWriter} from "./authorization";
 
 const target={id:z.uuid(),version:z.int().positive()};
 const input=z.discriminatedUnion("type",[
+ z.strictObject({type:z.literal("restore"),...target,from:z.int().positive()}),
  z.strictObject({type:z.literal("create"),text:sourceSchema,request:z.uuid(),private:z.boolean()}),
  z.strictObject({type:z.literal("duplicate"),id:z.uuid(),request:z.uuid()}),
  z.strictObject({type:z.enum(["archive","unarchive","delete","confirm","edit"]),...target}),
@@ -66,7 +67,10 @@ export async function write(c:Context,raw:unknown){
  const {intent:before,text}=await detail(c,r.id);
  const now=new Date().toISOString();
  let next:Intent;
- if(a.type==="save"){
+ if(a.type==="restore"){
+   const previous=await version(c,r.id,a.from);
+   next=compile({id:r.id,text:previous.original,now:previous.created},previous.corrections,previous.deferred);
+ }else if(a.type==="save"){
    next=before&&a.text===before.original?compile({id:r.id,text:a.text,now:before.created},before.corrections,before.deferred):parse(a.text,r.id,now);
  }else{
    ensure(before&&r.status!=="DRAFT"&&before.original===text,409);
@@ -77,16 +81,28 @@ export async function write(c:Context,raw:unknown){
  next.revision=r.revision+1;next.updated=now;
  const status=next.confirmed?"CONFIRMED":next.ready?"READY_FOR_REVIEW":"NEEDS_CLARIFICATION";
  const changed=before?difference(before,next):keys.filter(k=>next.fields[k].value);
- await c.db.query(`insert into revision(org,brief,number,actor,snapshot,origin,changed) values($1,$2,$3,$4,$5,$6,$7)`,
-   [c.org,r.id,next.revision,c.uid,intentSchema.parse(next),a.type,changed]);
+ await c.db.query(`insert into revision(org,brief,number,actor,snapshot,origin,changed,restored) values($1,$2,$3,$4,$5,$6,$7,$8)`,
+   [c.org,r.id,next.revision,c.uid,intentSchema.parse(next),a.type,changed,a.type==="restore"?a.from:null]);
  if(next.confirmed)await c.db.query("insert into confirmation(org,brief,number,actor) values($1,$2,$3,$4)",[c.org,r.id,next.revision,c.uid]);
  await c.db.query(`update requirement set title=$3,category=$4,quantity=$5,budget=$6,deadline=$7,status=$8,
    revision=revision+1,version=version+1,"updatedAt"=now() where org=$1 and id=$2`,[c.org,r.id,...summary(next),status]);
  await c.db.query("delete from draft where org=$1 and brief=$2",[c.org,r.id]);
- await event(c,next.confirmed?"Requirement confirmed":"Revision saved",r.id);
+ await event(c,next.confirmed?"Requirement confirmed":a.type==="restore"?"Revision restored":"Revision saved",r.id);
  return r.id as string;
 }
 export async function overview(c:Context){
  const {rows}=await c.db.query(`select status,count(*)::int n from requirement r where ${visible} group by status`,scope(c));
  return Object.fromEntries(rows.map(row=>[row.status,row.n])) as Record<string,number>;
+}
+async function version(c:Context,id:string,n:number){
+ const {rows:[row]}=await c.db.query("select snapshot from revision where org=$1 and brief=$2 and number=$3 and schema=1",[c.org,id,n]);
+ ensure(row,404);
+ return intentSchema.parse(row.snapshot);
+}
+export async function history(c:Context,id:string,from:number,to:number){
+ await resource(c,id);
+ const earlier=await version(c,id,from),later=await version(c,id,to);
+ const {rows}=await c.db.query(`select v.number,v.created,v.origin,v.changed,v.restored,u.name
+ from revision v left join "user" u on v.actor=u.id where v.org=$1 and v.brief=$2 and v.number<=$3 order by v.number desc limit 20`,[c.org,id,to]);
+ return {earlier,later,changes:difference(earlier,later),rows};
 }

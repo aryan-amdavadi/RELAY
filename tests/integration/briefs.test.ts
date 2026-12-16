@@ -1,7 +1,7 @@
 import {it,expect,afterAll} from "vitest";
 import {fixture,run} from "./helpers";
 import {close} from "../../src/server/db";
-import {write,detail,overview} from "../../src/server/services/requirements";
+import {write,detail,overview,history} from "../../src/server/services/requirements";
 afterAll(close);
 const text="150 boxes in Ahmedabad under ₹45000 within 12 days";
 const create=()=>({type:"create",request:crypto.randomUUID(),private:true,text});
@@ -21,4 +21,21 @@ it("creates once, confirms, archives and restores within one tenant",async()=>{
  const copy=await run(a,c=>write(c,{id,type:"duplicate",request:crypto.randomUUID()}));
  expect((await run(a,c=>detail(c,copy))).intent).toBeNull();
  await run(a,c=>write(c,{id:copy,type:"delete",version:1}));
+});
+it("serializes competing revisions and restores by appending an unconfirmed copy",async()=>{
+ const owner=await fixture();
+ const id=await run(owner,c=>write(c,create()));
+ const save=(version:number,value:string)=>run(owner,c=>write(c,{type:"save",id,version,text:value}));
+ await save(1,text);
+ await run(owner,c=>write(c,{id,type:"confirm",version:2}));
+ const outcomes=await Promise.allSettled([save(3,text.replace("150","200")),save(3,text.replace("150","300"))]);
+ expect(outcomes.filter(x=>x.status==="fulfilled")).toHaveLength(1);
+ expect(outcomes.find(x=>x.status==="rejected")?.reason.status).toBe(409);
+ await run(owner,c=>write(c,{id,type:"restore",version:4,from:2}));
+ const result=await run(owner,c=>history(c,id,2,4));
+ expect(result.earlier.confirmed).toBe(true);
+ expect(result.later.confirmed).toBe(false);
+ expect(result.later.original).toBe(text);
+ expect(result.rows.map(r=>r.number)).toEqual([4,3,2,1]);
+ expect((await run(owner,c=>history(c,id,3,4))).changes).toContain("quantity");
 });
