@@ -22,7 +22,7 @@ export function expansion(raw: unknown) {
       ?.slice(0, 20) ?? [];
   return { direct, adjacent, terms: terms(direct), related: terms(adjacent), words };
 }
-export function retrievalQuery(raw: unknown) {
+export function retrievalQuery(raw: unknown, prefix = false) {
   const e = expansion(raw);
   // The broad index predicate only narrows candidates. Recheck fields on one approved claim.
   const terms = [...new Set([...e.terms, ...e.related])];
@@ -31,6 +31,7 @@ export function retrievalQuery(raw: unknown) {
     "to_tsquery('simple',nullif($1,''))",
     ...terms.map((_, i) => "plainto_tsquery('simple',$" + (4 + i) + ")"),
   ];
+  const published = `from supplier s join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private`;
   const prefilter = words
     ? " and jsonb_to_tsvector('simple'::regconfig, pp.\"publicView\"->'claims', '[\"string\"]'::jsonb) @@ (" +
       parts.join(" || ") +
@@ -40,9 +41,9 @@ export function retrievalQuery(raw: unknown) {
     values: [words, e.terms, e.related, ...(words ? terms : [])],
     text: `with approved as (
  select pp.id,pp.version,pp."publicView"->>'name' as supplier,k,ordinality as pos
- from supplier s join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
+ from (select pp.id,pp.version,pp."publicView" ${published} ${prefix ? "order by pp.id limit 100" : ""}) pp
  cross join lateral jsonb_array_elements(pp."publicView"->'claims') with ordinality x(k,ordinality)
- where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and k->>'support'<>'UNSUPPORTED'${prefilter}
+ where k->>'support'<>'UNSUPPORTED'${prefilter}
  )
  select a.*,hits.* from approved a cross join lateral (
  select bool_or(lower(val)=any($2::text[])) as direct,bool_or(lower(val)=any($3::text[])) as related,
@@ -55,29 +56,20 @@ export function retrievalQuery(raw: unknown) {
  order by direct desc,lexical desc,related desc,a.id,a.pos limit 25`,
   };
 }
-// A matching seed needs only the passport ID. Preserve the Phase 05
-// precedence and the exact six public fields, without constructing snippets.
+
+// When 25 claims in the ordered eligible prefix tie at the highest possible
+// rank, no later passport ID can displace them. Otherwise run the full query.
 export function seedQuery(raw: string) {
-  const e = expansion(raw),
-    words = e.words.join(" | ");
-  const terms = [...new Set([...e.terms, ...e.related])];
-  const lex = "to_tsquery('simple',nullif($1,''))";
-  const prefilter = [lex, ...terms.map((_, i) => "plainto_tsquery('simple',$" + (i + 4) + ")")].join(
-    " || ",
-  );
-  const fields = `jsonb_build_array(k->'name',k->'process',k->'category',k->'products',k->'materials',k->'customization')`;
-  const hit = `jsonb_to_tsvector('simple',${fields},'["string"]') @@ ${lex}`;
-  const aliases = `(select array_agg(lower(v)) from jsonb_array_elements_text(jsonb_build_array(k->'name',k->'process',k->'category') || (k->'products') || (k->'materials') || (k->'customization')) x(v))`;
-  const match = (n: number) => `(coalesce(${aliases} && $${n}::text[],false))`;
-  const base = `from supplier s join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
- cross join lateral jsonb_array_elements(pp."publicView"->'claims') with ordinality x(k,pos)
- where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and k->>'support'<>'UNSUPPORTED'
- ${words ? `and jsonb_to_tsvector('simple'::regconfig,pp."publicView"->'claims','["string"]'::jsonb) @@ (${prefilter})` : ""}`;
-  if (!terms.length)
-    return { values: [words], text: `select pp.id ${base} and ${hit} order by pp.id,pos limit 25` };
+  const global = retrievalQuery(raw),
+    prefix = retrievalQuery(raw, true),
+    e = expansion(raw);
+  if (!e.words.length || e.related.length) return global;
+  const win = e.terms.length ? "direct and lexical" : "lexical";
   return {
-    values: [words, e.terms, e.related, ...(words ? terms : [])],
-    text: `select id from (select pp.id,pos,${match(2)} direct,${match(3)} related,${hit} lexical ${base} offset 0) candidates
- where direct or lexical or related order by direct desc,lexical desc,related desc,id,pos limit 25`,
+    values: global.values,
+    text: `with first_hits as materialized (${prefix.text}),
+ proof as materialized (select count(*)=25 and bool_and(${win}) ok from first_hits)
+ select id from first_hits where (select ok from proof)
+ union all (select id from (${global.text}) all_hits limit (select case when ok then 0 else 25 end from proof))`,
   };
 }
