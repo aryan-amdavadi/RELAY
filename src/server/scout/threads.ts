@@ -42,6 +42,6 @@ export async function change(c: Context, raw: unknown) {
     x.id,
     state,
   ]);
-  await logEvent(c, r, side, state, r.sent ? "both" : "buyer");
+  await logEvent(c, r.sent ? { ...r, revision: r.sent } : r, side, state, r.sent ? "both" : "buyer");
   return { state, version: r.version + 1 };
 }

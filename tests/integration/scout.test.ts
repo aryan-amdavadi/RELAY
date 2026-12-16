@@ -237,6 +237,23 @@ it("removes resolved answers from follow-ups and binds a new approval", async ()
     const auth = await run(a, (c) => approve(c, proof));
     const retry = () => run(a, (c) => dispatch(c, auth));
     expect(await retry()).toEqual(await retry());
+    await run(s, (c) =>
+      respond(c, {
+        id: d.id,
+        version: 7,
+        operation: "submit",
+        request: crypto.randomUUID(),
+        data: { answers: [{ id: "budget", state: "UNKNOWN" }] },
+      }),
+    );
+    const result = await run(a, (c) =>
+      evaluateReply(c, { id: d.id, version: 8, response: 2, reviewed: true }),
+    );
+    expect(result.changes).toContainEqual({ id: "capacity", verdict: "PASS" });
+    expect(result.claims.find((a) => a.question === "capacity")?.number).toBe(1);
+    const third = await run(a, (c) => follow(c, { id: d.id, version: 8 }));
+    expect(third.visible.questions.some((q) => q.id === "capacity")).toBe(false);
+    expect(third.visible.questions.some((q) => q.id === "budget")).toBe(true);
   } finally {
     await cleanup();
   }

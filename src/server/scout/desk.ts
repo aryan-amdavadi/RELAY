@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ensure, type Context } from "../services/access";
 import { detail, item } from "./inbox";
-import { latest } from "./evaluate";
+import { latest, evidence } from "./evaluate";
 import { lock, snapshot } from "./core";
 import { resolution } from "../../domain/scout/resolution";
 import { contradictions } from "../../domain/scout/contradictions";
@@ -23,7 +23,18 @@ export async function view(c: Context, raw: unknown) {
         v.fields.quantity,
       )
     : [];
-  return { ...d, current, analysis, issues, history: await timeline(c, x) };
+  const earlier =
+    r.sent > 1
+      ? (await evidence(c, r))
+          .filter((e) => e.revision < r.sent)
+          .map((e) => ({
+            number: e.number,
+            revision: e.revision,
+            payload: e.payload,
+            questions: e.visible.questions,
+          }))
+      : [];
+  return { ...d, earlier, current, analysis, issues, history: await timeline(c, x) };
 }
 export async function compare(c: Context, raw: unknown) {
   const ids = z.array(z.uuid()).min(2).max(3).parse(raw);

@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { response, type Reply } from "../../domain/scout/answers";
 import { terminal } from "../../domain/scout/lifecycle";
-import { recheck } from "../../domain/scout/recheck";
+import type { Preview } from "../../domain/scout/disclosure";
+import { recheck, reconcile } from "../../domain/scout/recheck";
 import { ensure, type Context } from "../services/access";
 import { live } from "./live";
 import { lock, key, snapshot, type Thread } from "./core";
@@ -15,19 +16,26 @@ export async function latest(c: Context, r: Thread) {
 }
 export async function inspect(c: Context, r: Thread, now: Date) {
   ensure(r.active && !terminal(r.state) && r.sent === r.revision, 409);
-  const [item, previous] = await latest(c, r);
+  const entries = await evidence(c, r),
+    item = entries[0];
   ensure(item && item.revision === r.sent && item.number === r.response, 409);
   const l = await live(c, r.target, now),
     s = await snapshot(c, r, r.sent);
   ensure(l.profile === r.profile && l.row.publication === r.publication, 409);
-  const result = recheck(
-    l.b,
-    l.row.checks,
-    s.dna.visible,
-    response.parse(item.payload),
-    l.t,
-    item.created.toISOString(),
-    previous?.payload,
+  const result = reconcile(
+    entries.map((entry) => ({
+      source: entry.id,
+      number: entry.number,
+      result: recheck(
+        l.b,
+        l.row.checks,
+        entry === item ? s.dna.visible : entry.visible,
+        response.parse(entry.payload),
+        l.t,
+        entry.created.toISOString(),
+        entry.prior,
+      ),
+    })),
   );
   return { result, l, item };
 }
@@ -56,4 +64,23 @@ export async function withdraw(c: Context, raw: unknown) {
   await logEvent(c, { ...r, revision: r.sent }, "supplier", "WITHDRAWN", "both", {
     response: r.response,
   });
+}
+// Take only the latest submission per delivered revision. An explicit
+// withdrawal or correction cannot resurrect an older submission.
+export async function evidence(c: Context, r: Thread) {
+  const { rows } = await c.db.query<Submitted & { visible: Preview; prior?: Reply }>(
+    `
+select chosen.*,v.dna->'visible' visible, prior.payload prior from
+(select distinct on (revision) id,revision,number,created,payload from inquiry_response
+where inquiry=$1 and revision<=$2 order by revision desc,number desc limit 4) chosen
+join inquiry_revision v on v.inquiry=$1 and v.revision=chosen.revision
+join inquiry_delivery d on d.inquiry=$1 and d.revision=chosen.revision
+left join inquiry_response prior on prior.inquiry=$1 and prior.number=chosen.number-1
+where not exists(select 1 from inquiry_event e where e.inquiry=$1 and e.kind='WITHDRAWN' and e.body->>'response'=chosen.number::text)
+order by chosen.revision desc`,
+    [r.id, r.sent],
+  );
+  for (const entry of rows)
+    ensure(entry.visible.reference === r.id && entry.visible.revision === entry.revision, 409);
+  return rows;
 }

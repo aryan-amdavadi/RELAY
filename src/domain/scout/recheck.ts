@@ -23,7 +23,9 @@ export function recheck(
     if (
       !claim?.resolved ||
       k.verdict !== "UNKNOWN" ||
-      k.reason === "STALE_CLAIM" ||
+      ["STALE_CLAIM", "CONDITIONAL", "DISPUTED", "EXTERNAL_DEPENDENCY"].includes(k.reason) ||
+      k.condition ||
+      r.quote?.conditions ||
       issues.some((x) => x.id === k.id)
     )
       return k;
@@ -91,5 +93,34 @@ export function recheck(
     remaining: updated.filter((k) => k.mandatory && k.verdict === "UNKNOWN").map((k) => k.id),
     issues,
     ...result,
+  };
+}
+export function reconcile(
+  parts: { result: ReturnType<typeof recheck>; source: string; number: number }[],
+) {
+  const newest = parts[0].result;
+  const claims = parts.flatMap(({ result, source, number }, i) =>
+    result.claims
+      .filter(
+        (c) => !parts.slice(0, i).some((x) => x.result.claims.some((a) => a.question === c.question)),
+      )
+      .map((c) => ({ ...c, sourceId: source, number })),
+  );
+  const checks = newest.checks.map((k) => {
+    const claim = claims.find((a) => a.question === k.id);
+    const part = parts.find((x) => x.source === claim?.sourceId);
+    if (!claim || !part || !claim.resolved || newest.issues.some((x) => x.id === k.id)) return k;
+    return part.result.checks.find((check) => check.id === k.id) ?? k;
+  });
+  return {
+    ...newest,
+    checks,
+    claims,
+    after: summarize(checks).outcome,
+    remaining: checks.filter((k) => k.mandatory && k.verdict === "UNKNOWN").map((k) => k.id),
+    changes: checks
+      .filter((k) => k.reference.startsWith("Inquiry declaration"))
+      .map((k) => ({ id: k.id, verdict: k.verdict })),
+    unresolved: claims.filter((a) => !a.resolved).map((a) => a.question),
   };
 }

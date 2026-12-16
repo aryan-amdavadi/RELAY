@@ -98,6 +98,18 @@ export function Result({ d }: { d: View }) {
   return (
     <section className="entry">
       <h3>{d.visible.recipient}</h3>
+      {d.earlier.map((e) => (
+        <details key={e.number}>
+          <summary>
+            Prior response {e.number} · inquiry revision {e.revision}
+          </summary>
+          <p>Historical declaration. Check scope and validity before use.</p>
+          {e.questions.map((q) => (
+            <p key={q.id}>{q.prompt}</p>
+          ))}
+          <pre>{JSON.stringify(e.payload, null, 2)}</pre>
+        </details>
+      ))}
       {!r ? (
         <p>No active response</p>
       ) : (
@@ -105,6 +117,10 @@ export function Result({ d }: { d: View }) {
           <p>
             Response {r.number} · inquiry revision {r.revision} · {String(r.created)} · supplier
             declaration
+          </p>
+          <p>
+            Answered · {d.analysis?.claims.filter((a) => a.answered).length} of{" "}
+            {d.analysis?.claims.length} on this revision
           </p>
           <p>Unresolved · {d.analysis?.unresolved.join(", ") || "None recorded"}</p>
           {d.analysis?.expired && <b>Expired response</b>}
