@@ -415,6 +415,7 @@ export const decisions = table(
   ],
 );
 export const passports = table("passport", { ...history(), publicView: jsonb().notNull() }, (t) => [
+  index("passport_catalog_order").on(sql`lower(${t.publicView}->>'name')`, t.id),
   ownerLink(t),
   unique().on(t.org, t.profile, t.version),
 ]);

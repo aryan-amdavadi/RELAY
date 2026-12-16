@@ -1,0 +1,1 @@
+CREATE INDEX "passport_catalog_order" ON "passport" USING btree (lower("publicView"->>'name'),"id");
