@@ -58,7 +58,15 @@ export interface Storage {
   read(key: string): Promise<Buffer>;
   discard(key: string): Promise<void>;
 }
-const folder = join(directory, process.env.RELAY_TARGET === "test" ? "test-vault" : "dev-vault");
+const run = process.env.RELAY_E2E_VAULT;
+const folder = join(
+  directory,
+  process.env.RELAY_TARGET === "test"
+    ? run
+      ? "test-" + z.uuid().parse(run)
+      : "test-vault"
+    : "dev-vault",
+);
 async function path(key: string) {
   z.uuid().parse(key);
   await mkdir(folder, { recursive: true, mode: 0o700 });
