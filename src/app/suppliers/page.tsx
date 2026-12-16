@@ -26,6 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       <div className="supply">
         <section className="panel block-pad">
           <h2>Published capabilities</h2>
+          <a href="/supplier-demo">Explore a separate fictional supplier network ↗</a>
           <p>
             Authenticated catalog · Supplier declarations only. Results are neither confirmed quotes nor
             guarantees.
