@@ -419,6 +419,10 @@ export const passports = table(
   "passport",
   { ...history(), dna: jsonb(), publicView: jsonb().notNull() },
   (t) => [
+    index("passport_claim_terms").using(
+      "gin",
+      sql`jsonb_to_tsvector('simple'::regconfig, ${t.publicView}->'claims', '["string"]'::jsonb)`,
+    ),
     index("passport_catalog_order").on(sql`lower(${t.publicView}->>'name')`, t.id),
     ownerLink(t),
     unique().on(t.org, t.profile, t.version),

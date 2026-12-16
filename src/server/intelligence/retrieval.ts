@@ -24,13 +24,25 @@ export function expansion(raw: unknown) {
 }
 export function retrievalQuery(raw: unknown) {
   const e = expansion(raw);
+  // The broad index predicate only narrows candidates. Recheck fields on one approved claim.
+  const terms = [...new Set([...e.terms, ...e.related])];
+  const words = e.words.join(" | ");
+  const parts = [
+    "to_tsquery('simple',nullif($1,''))",
+    ...terms.map((_, i) => "plainto_tsquery('simple',$" + (4 + i) + ")"),
+  ];
+  const prefilter = words
+    ? " and jsonb_to_tsvector('simple'::regconfig, pp.\"publicView\"->'claims', '[\"string\"]'::jsonb) @@ (" +
+      parts.join(" || ") +
+      ")"
+    : "";
   return {
-    values: [e.words.join(" | "), e.terms, e.related],
+    values: [words, e.terms, e.related, ...(words ? terms : [])],
     text: `with approved as (
  select pp.id,pp.version,pp."publicView"->>'name' as supplier,k,ordinality as pos
  from supplier s join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
  cross join lateral jsonb_array_elements(pp."publicView"->'claims') with ordinality x(k,ordinality)
- where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and k->>'support'<>'UNSUPPORTED'
+ where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and k->>'support'<>'UNSUPPORTED'${prefilter}
  )
  select a.*,hits.* from approved a cross join lateral (
  select bool_or(lower(val)=any($2::text[])) as direct,bool_or(lower(val)=any($3::text[])) as related,

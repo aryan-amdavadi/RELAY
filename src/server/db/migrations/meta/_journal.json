@@ -50,6 +50,13 @@
       "when": 1797421193604,
       "tag": "0006_retain_usage",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797421596520,
+      "tag": "0007_claim_search",
+      "breakpoints": true
     }
   ]
 }

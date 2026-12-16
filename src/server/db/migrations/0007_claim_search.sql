@@ -1,0 +1,1 @@
+CREATE INDEX "passport_claim_terms" ON "passport" USING gin (jsonb_to_tsvector('simple'::regconfig, "publicView"->'claims', '["string"]'::jsonb));
