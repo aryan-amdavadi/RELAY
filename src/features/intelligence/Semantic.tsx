@@ -1,8 +1,10 @@
 "use client";
+import { useReady } from "../suppliers/useReady";
 import { useState } from "react";
 import type { Candidate } from "@/server/intelligence/search";
 import { perform, message, type Scope } from "../workspaces/client";
 export function Semantic({ scope }: { scope: Scope }) {
+  const ready = useReady();
   const [results, set] = useState<Candidate[]>(),
     [status, say] = useState("");
   return (
@@ -13,6 +15,7 @@ export function Semantic({ scope }: { scope: Scope }) {
         availability separately.
       </p>
       <form
+        method="post"
         className="tools"
         onSubmit={async (e) => {
           e.preventDefault();
@@ -31,7 +34,7 @@ export function Semantic({ scope }: { scope: Scope }) {
           Product, material or process
           <input name="query" required minLength={2} maxLength={500} placeholder="e.g. VDP" />
         </label>
-        <button className="solid" disabled={status === "Searching…"}>
+        <button className="solid" disabled={!ready || status === "Searching…"}>
           Find capabilities
         </button>
       </form>

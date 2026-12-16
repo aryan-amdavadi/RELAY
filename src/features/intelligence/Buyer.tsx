@@ -21,6 +21,7 @@ export function Buyer({
   digest: string;
 }) {
   const ready = useReady();
+  const [opened, open] = useState(false);
   const [status, set] = useState(""),
     [preview, show] = useState<ReturnType<typeof scenario>>();
   async function save(action: object) {
@@ -34,7 +35,12 @@ export function Buyer({
   }
   const questions = clarify(i);
   return (
-    <details className="panel block-pad intel">
+    <details
+      className="panel block-pad intel"
+      onToggle={(e) => {
+        if (e.target === e.currentTarget) open(e.currentTarget.open);
+      }}
+    >
       <summary>Procurement copilot · revision {i.revision}</summary>
       <fieldset disabled={!ready || status === "Saving…"}>
         <p className="eyebrow">
@@ -75,52 +81,53 @@ export function Buyer({
             {c.severity} · {c.reason} {c.resolution}
           </p>
         ))}
-        {questions.map((q) => (
-          <form
-            className="entry"
-            key={q.field}
-            method="post"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save({
-                type: "answer",
-                field: q.field,
-                value: new FormData(e.currentTarget).get("answer"),
-              });
-            }}
-          >
-            <small>
-              {q.level} · {labels[q.field]}
-            </small>
-            <label>
-              {q.prompt}
-              {q.options.length ? (
-                <select name="answer" required defaultValue="">
-                  <option disabled value="">
-                    Choose…
-                  </option>
-                  {q.options.map((x) => (
-                    <option key={x}>{x}</option>
-                  ))}
-                </select>
-              ) : (
-                <input name="answer" required maxLength={300} />
-              )}
-            </label>
-            <div className="tools">
-              <button className="outline">Record answer</button>
-              {["Unknown", "Not applicable", "Decide later"].map((reason) => (
-                <button
-                  key={reason}
-                  type="button"
-                  onClick={() => save({ type: "defer", field: q.field, reason })}
-                >
-                  {reason}
-                </button>
-              ))}
-            </div>
-          </form>
-        ))}
+        {opened &&
+          questions.map((q) => (
+            <form
+              className="entry"
+              key={q.field}
+              method="post"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void save({
+                  type: "answer",
+                  field: q.field,
+                  value: new FormData(e.currentTarget).get("answer"),
+                });
+              }}
+            >
+              <small>
+                {q.level} · {labels[q.field]}
+              </small>
+              <label>
+                {q.prompt}
+                {q.options.length ? (
+                  <select name="answer" required defaultValue="">
+                    <option disabled value="">
+                      Choose…
+                    </option>
+                    {q.options.map((x) => (
+                      <option key={x}>{x}</option>
+                    ))}
+                  </select>
+                ) : (
+                  <input name="answer" required maxLength={300} />
+                )}
+              </label>
+              <div className="tools">
+                <button className="outline">Record answer</button>
+                {["Unknown", "Not applicable", "Decide later"].map((reason) => (
+                  <button
+                    key={reason}
+                    type="button"
+                    onClick={() => save({ type: "defer", field: q.field, reason })}
+                  >
+                    {reason}
+                  </button>
+                ))}
+              </div>
+            </form>
+          ))}
         <small>Deferrals leave mandatory questions unresolved.</small>
         <h3>Explore a change</h3>
         <form

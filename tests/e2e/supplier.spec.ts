@@ -68,6 +68,7 @@ test("supplier onboarding through withdrawal and private evidence access", async
   await fill({
     name: "Rigid boxes",
     materials: "Rigid board",
+    products: name.replaceAll("-", "").replaceAll(" ", ""),
     min: "100",
     max: "600",
     thickness: "2",
@@ -92,6 +93,16 @@ test("supplier onboarding through withdrawal and private evidence access", async
   await page.getByLabel("I reviewed this specification").check();
   await save("Approve and save capability");
   await expect(page.getByText(/Reviewed cartons · v1/)).toBeVisible();
+  await page
+    .getByText(/Supplier copilot/)
+    .first()
+    .click();
+  await page
+    .getByText(/Inspect private Capability DNA/)
+    .first()
+    .click();
+  await expect(page.getByText(/Self-declared only/).first()).toBeVisible();
+  await fits();
   await tab("Production resources");
   await fill({ name: "Workshop", location: "Surat" });
   await save("Add facility");
@@ -148,6 +159,15 @@ test("supplier onboarding through withdrawal and private evidence access", async
   await expect(page.getByText(/Personal workspace · OWNER/)).toBeVisible();
   expect((await page.request.get(url!)).status()).toBe(403);
   await page.goto("/suppliers?name=" + encodeURIComponent(name));
+  const semantic = async () => {
+    await page.getByText("Search by concept").click();
+    await page
+      .getByLabel("Product, material or process")
+      .fill(name.replaceAll("-", "").replaceAll(" ", ""));
+    await click("Find capabilities");
+  };
+  await semantic();
+  await expect(page.locator("article").filter({ hasText: name }).first()).toBeVisible();
   await page.getByText(/Inspect passport/).click();
   await expect(page.getByText(/Rigid boxes · SUPPORTED/)).toBeVisible();
   await expect(page.locator("main")).not.toContainText(secret);
@@ -160,4 +180,6 @@ test("supplier onboarding through withdrawal and private evidence access", async
   await expect(page.getByText(/Private · To publish/)).toBeVisible();
   await page.goto("/suppliers?name=" + encodeURIComponent(name));
   await expect(page.getByText(/No published suppliers match/)).toBeVisible();
+  await semantic();
+  await expect(page.getByText("No related publications found.")).toBeVisible();
 });

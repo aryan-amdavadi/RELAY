@@ -13,7 +13,7 @@ export default defineConfig({
       ? [
           {
             name: "webkit",
-            testMatch: /\/(intent|supplier|workspace)\.spec\.ts$/,
+            testMatch: /\/(intent|supplier|workspace|intelligence)\.spec\.ts$/,
             use: { browserName: "webkit" as const },
           },
         ]

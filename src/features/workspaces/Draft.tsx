@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useSyncExternalStore, useCallback, useEffect, useRef, useState } from "react";
+import { useTransition, useSyncExternalStore, useCallback, useEffect, useRef, useState } from "react";
 import { perform, Failure, message, type Scope, type Saved } from "./client";
 
 // Prevent typing into static markup before React can capture changes for autosave.
@@ -17,7 +17,12 @@ export function Draft({
   personal?: boolean;
 }) {
   const router = useRouter();
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const [refreshing, refresh] = useTransition();
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
   const [text, setText] = useState(initial?.text ?? "");
   const [saved, setSaved] = useState(initial);
   const [privacy, setPrivacy] = useState(privateDefault);
@@ -80,7 +85,7 @@ export function Draft({
         request.current = "";
         setError("");
         setLatest(undefined);
-        if (!analyze && !copy) router.refresh();
+        if (!analyze && !copy) refresh(() => router.refresh());
         if (analyze || copy) {
           navigating.current = true;
           location.replace("/requirements/" + item.record.id);
@@ -100,7 +105,7 @@ export function Draft({
         setSubmitting(false);
       }
     },
-    [text, saved, privacy, scope, router],
+    [text, saved, privacy, scope, router, refresh],
   );
   useEffect(() => {
     if (!dirty || busy || error || latest || !text.trim()) return;
@@ -134,7 +139,7 @@ export function Draft({
         </label>
       )}
       <p role="status" className="muted">
-        {busy
+        {busy || refreshing
           ? "Saving…"
           : dirty
             ? "Unsaved changes"
