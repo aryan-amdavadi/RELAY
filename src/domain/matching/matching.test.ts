@@ -61,3 +61,41 @@ it("compares ordered dimensions without substitution or rotation", () => {
   expect(size([200, 100])).toBe("FAIL");
   expect(size([10, 20], "GSM")).toBe("UNKNOWN");
 });
+import { product, personalization, dependency, extra } from "./process";
+it("keeps scope, subcontracting, exclusions and ambiguity distinct", () => {
+  const ask = { ...b, personalization: "individual names" };
+  const offer = {
+    ...o,
+    personalizationSupport: "YES",
+    personalizationScope: b.product,
+    execution: "IN_HOUSE",
+  } as const;
+  expect(personalization(ask, offer).verdict).toBe("PASS");
+  expect(personalization(ask, { ...offer, personalizationScope: "textile" }).verdict).toBe("UNKNOWN");
+  expect(personalization(ask, { ...offer, execution: "OUTSOURCED" }).verdict).toBe("UNKNOWN");
+  expect(
+    personalization({ ...ask, inHouseRequired: true }, { ...offer, execution: "OUTSOURCED" }).verdict,
+  ).toBe("FAIL");
+  expect(personalization(ask, { ...offer, excluded: ["individual names"] }).verdict).toBe("FAIL");
+  expect(personalization(ask, { ...offer, personalizationSupport: "DISPUTED" }).verdict).toBe("UNKNOWN");
+  expect(product(b, { ...o, product: "other" }).verdict).toBe("UNKNOWN");
+  expect(
+    extra(
+      { ...b, extra: [{ field: "printing", value: "logo", excluded: true, preference: false }] },
+      { ...o, supported: ["logo"] },
+    )[0].verdict,
+  ).toBe("UNKNOWN");
+});
+it("requires bounded explicit workflow paths", () => {
+  const node = (id: string, ...requires: string[]) => ({ id, requires, support: "YES" as const });
+  const flow = [node("print", "cut"), node("cut")];
+  expect(dependency("print", { ...o, workflow: flow }).verdict).toBe("PASS");
+  expect(dependency("print", { ...o, workflow: flow }, 1).condition).toContain("truncated");
+  expect(dependency("print", { ...o, workflow: [flow[0], node("cut", "print")] }).condition).toContain(
+    "cycle",
+  );
+  expect(dependency("print", { ...o, workflow: [flow[0], { ...flow[1], support: "NO" }] }).verdict).toBe(
+    "FAIL",
+  );
+  expect(dependency("print", o).verdict).toBe("UNKNOWN");
+});

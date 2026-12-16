@@ -123,3 +123,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 2. define revision-bound decision contracts. Validated with the matching regression suite.
 - 3. resolve authorized candidate snapshots. Validated with the matching regression suite.
 - 4. evaluate quantities materials and specifications. Validated with the matching regression suite.
+- 5. evaluate personalization and process dependencies. Validated with the matching regression suite.
