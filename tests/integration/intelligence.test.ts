@@ -210,3 +210,58 @@ it("reports private scoped counters with no credentials or prompts", async () =>
   expect(summary.day).toBe("0");
   expect((await run(b, dashboard)).rows).toHaveLength(0);
 });
+import { analyze } from "../../src/server/intelligence/analyze";
+import { openai } from "../../src/server/intelligence/providers";
+import { instructions } from "../../src/server/intelligence/firewall";
+async function prepared() {
+  const a = await fixture(),
+    text = "150 boxes under ₹45000";
+  await enable(a, 12000);
+  const id = await run(a, (c) =>
+    write(c, { type: "create", text, private: true, request: crypto.randomUUID() }),
+  );
+  await run(a, (c) => write(c, { type: "save", text, id, version: 1 }));
+  const org = await run(a, async (c) => c.org);
+  const x = {
+    org,
+    actor: a.uid,
+    id,
+    version: 2,
+    task: "COMPILE_INTENT",
+    preview: text,
+    approved: true,
+    mode: "HYBRID",
+  };
+  return { a, x };
+}
+it("rechecks authority before cache use, retries once and bills attempts separately", async () => {
+  const { a, x } = await prepared();
+  let count = 0;
+  const provider = openai(
+    "mock",
+    "",
+    500,
+    async () => {
+      if (++count === 1) return Response.json({}, { status: 429 });
+      const data = {
+        version: 1,
+        claims: [{ field: "budget", quote: "₹45000", value: "₹50000", start: 16, end: 22 }],
+      };
+      return Response.json({
+        id: "fixture",
+        status: "completed",
+        model: "mock",
+        output: [{ type: "message", content: [{ type: "output_text", text: JSON.stringify(data) }] }],
+        usage: { input_tokens: 100, output_tokens: 20 },
+      });
+    },
+    instructions,
+  );
+  const request = () => analyze(a, x, new AbortController().signal, { prices, provider });
+  expect((await request()).review[0].outcome).toBe("CONFLICT");
+  expect((await request()).reason).toContain("Reused");
+  expect((await run(a, dashboard)).rows[0]).toMatchObject({ requests: 2, success: 1, failed: 1 });
+  await run(a, (c) => configure(c, { action: "consent", version: 1, permitted: false }));
+  expect((await request()).review).toHaveLength(0);
+  expect(count).toBe(2);
+});

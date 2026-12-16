@@ -27,7 +27,13 @@ export function fixtureProvider(fixtures: ReadonlyMap<string, unknown>): Intelli
 async function read(r: Response) {
   if (!r.ok || !r.body) {
     await r.body?.cancel();
-    throw new Failure(r.status === 429 ? "BUSY" : "UNAVAILABLE");
+    throw new Failure(
+      r.status === 429 && !r.headers.has("retry-after")
+        ? "BUSY"
+        : r.status === 401 || r.status === 403
+          ? "DENIED"
+          : "UNAVAILABLE",
+    );
   }
   const stream = r.body.getReader(),
     decoder = new TextDecoder("utf-8", { fatal: true });

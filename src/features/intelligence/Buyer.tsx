@@ -1,4 +1,5 @@
 "use client";
+import { AnalysisPanel } from "./AnalysisPanel";
 import { useState } from "react";
 import { clarify } from "@/domain/intelligence/ambiguity";
 import { changes, scenario } from "@/domain/intelligence/scenario";
@@ -178,6 +179,7 @@ export function Buyer({
         )}
         <p role="status">{status}</p>
       </fieldset>
+      <AnalysisPanel scope={scope} id={i.id} version={version} preview={i.original} />
     </details>
   );
 }

@@ -363,3 +363,17 @@ it("enforces integer rates and exact budget boundaries", () => {
   expect(fits("40", max, 500)).toBe(true);
   expect(fits("41", max, 500)).toBe(false);
 });
+import { Cache, retryDelay } from "../../server/intelligence/cache";
+it("expires bounded private entries and retries only transient throttling", () => {
+  let now = 0;
+  const cache = new Cache(() => now, 100, 1);
+  cache.put("a", [quantity]);
+  expect(cache.get("a")).toHaveLength(1);
+  cache.put("b", []);
+  expect(cache.get("a")).toBeUndefined();
+  now = 100;
+  expect(cache.get("b")).toBeUndefined();
+  expect(retryDelay("BUSY", 0, () => 0)).toBe(250);
+  expect(retryDelay("BUSY", 1)).toBeNull();
+  expect(retryDelay("DENIED", 0)).toBeNull();
+});

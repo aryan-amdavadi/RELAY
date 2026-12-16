@@ -1,4 +1,5 @@
 "use client";
+import { AnalysisPanel } from "./AnalysisPanel";
 import { useState } from "react";
 import type { Claim } from "@/domain/capabilities/schema";
 import type { PortalContext } from "@/domain/suppliers/profile";
@@ -99,6 +100,13 @@ export function Supplier({
         ))}
         <p role="status">{status}</p>
       </fieldset>
+      <AnalysisPanel
+        scope={{ actor: ctx.actor, org: ctx.org }}
+        id={id}
+        version={ctx.version}
+        preview={text}
+        supplier
+      />
     </details>
   );
 }
