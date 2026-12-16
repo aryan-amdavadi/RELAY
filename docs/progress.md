@@ -59,3 +59,13 @@ The browser suite covered the original fictional offers, guest intent review, ap
 Docker Compose configuration was validated. The daemon was unavailable, so the local runs used native PostgreSQL. Hosted GitHub Actions, PostgreSQL 17 under Compose, authenticated WebKit, Firefox, physical devices and assistive technology were not exercised. Email ownership is simulated locally. Localization choices are preferences only. No live messaging, external AI, discovery, push or deployment occurred.
 
 The 18 planned checkpoints and two additional fixes establish a local foundation for a future phase. Before a public pilot, address the [security prerequisites](privacy-and-security.md) and test operational recovery. Phase 04 has not started. See the [roadmap](roadmap.md).
+## Phase 04 audit and plan
+
+Confirmed main at `23b45a2`, origin pointing to the owner's RELAY repository and one unrelated untracked prompt guide. The permanent [checkpoint rules](git-workflow.md) apply. Frozen installation, native development and test PostgreSQL checks, migrations, lint, strict types, build, 101 unit, 18 integration and 28 browser tests passed before implementation.
+
+The 17-table schema already links suppliers, capabilities and evidence by tenant. The legacy repository creates private fixtures, with no managed portal, claim review or public projection. Keep these rows intact. Reuse Better Auth, the locked workspace transaction, manager policy, buyer shell and offset-preserving normalization.
+
+1. Extend the three migrations additively. Build an opt-in organization portal with resumable onboarding and private revisioned capabilities.
+2. Derive the graph from validated records. Add equipment, capacity, calendars, private attachments and independently scoped local review.
+3. Generate explicit, immutable publication snapshots. Restrict buyer queries to approved fields and keep platform intervention separate from membership.
+4. Exercise isolation, browser workflows and synthetic performance before documenting results and remaining launch blockers.
