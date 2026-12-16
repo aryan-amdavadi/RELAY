@@ -120,3 +120,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 ## Phase 06 · Matching
 
 1. Verified main at 63d1c62, 33 local commits since 9833ef2. Only the untracked Phase 6 input directory appeared. The protected prompt was absent from status and remains untouched. Frozen install, native PostgreSQL startup, migrations and both database checks, lint, TypeScript, 156 unit, 55 integration (including disposable installs and upgrades), build and 37 browser cases passed. Separate evaluation passed 26+12 checks and six scripted cases. Security subset 39+21 passed. Two gate tests passed including the exit-37 sentinel. No external AI. See [field matrix and plan](matching.md).
+- 2. define revision-bound decision contracts. Validated with the matching regression suite.
