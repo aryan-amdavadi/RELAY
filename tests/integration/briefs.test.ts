@@ -1,7 +1,7 @@
 import {it,expect,afterAll} from "vitest";
 import {fixture,run} from "./helpers";
 import {close} from "../../src/server/db";
-import {write,detail,overview,history} from "../../src/server/services/requirements";
+import {write,detail,overview,history,autosave} from "../../src/server/services/requirements";
 afterAll(close);
 const text="150 boxes in Ahmedabad under ₹45000 within 12 days";
 const create=()=>({type:"create",request:crypto.randomUUID(),private:true,text});
@@ -38,4 +38,11 @@ it("serializes competing revisions and restores by appending an unconfirmed copy
  expect(result.later.original).toBe(text);
  expect(result.rows.map(r=>r.number)).toEqual([4,3,2,1]);
  expect((await run(owner,c=>history(c,id,3,4))).changes).toContain("quantity");
+});
+it("keeps mutable drafts separate and rejects stale autosaves",async()=>{
+ const owner=await fixture(),id=await run(owner,c=>write(c,create()));
+ const update={type:"autosave",id,version:1,text:"Revised synthetic draft"};
+ await run(owner,c=>autosave(c,update));
+ await expect(run(owner,c=>autosave(c,update))).rejects.toMatchObject({status:409});
+ expect(await run(owner,c=>detail(c,id))).toMatchObject({text:update.text,record:{revision:0,version:2}});
 });

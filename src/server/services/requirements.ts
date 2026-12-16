@@ -106,3 +106,14 @@ export async function history(c:Context,id:string,from:number,to:number){
  from revision v left join "user" u on v.actor=u.id where v.org=$1 and v.brief=$2 and v.number<=$3 order by v.number desc limit 20`,[c.org,id,to]);
  return {earlier,later,changes:difference(earlier,later),rows};
 }
+const draftInput=z.strictObject({type:z.literal("autosave"),...target,text:sourceSchema});
+export async function autosave(c:Context,raw:unknown){
+ const a=draftInput.parse(raw);
+ const r=await resource(c,a.id,a.version);
+ ensure(r.status!=="ARCHIVED",409);
+ await c.db.query(`insert into draft(org,brief,body) values($1,$2,$3)
+ on conflict(org,brief) do update set body=excluded.body,updated=now()`,[c.org,a.id,a.text]);
+ await c.db.query(`update requirement set status='DRAFT',budget=null,quantity='',deadline=null,category='',title=$3,
+ version=version+1,"updatedAt"=now() where org=$1 and id=$2`,[c.org,a.id,Array.from(a.text.trim()).slice(0,80).join("")]);
+ return a.id;
+}
