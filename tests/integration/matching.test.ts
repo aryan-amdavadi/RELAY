@@ -128,3 +128,50 @@ it("persists only scoped references, rolls back and cascades from confirmation",
     expect((await c.db.query("select id from match_run where org=$1", [c.org])).rowCount).toBe(0);
   });
 });
+import { matching } from "../../src/server/matching/service";
+it("serializes duplicate submissions and hides withdrawn results on every operation", async () => {
+  const label = "Fixture " + crypto.randomUUID();
+  const { a, id } = await brief(),
+    b = await fixture(),
+    { s } = await supplier(label);
+  await run(s, (c) => publication(c, 11, { action: "publish", approved: true }));
+  const x = { id, version: 3, revision: 2, action: "start", filters: { capability: label } };
+  const start = () => run(a, (c) => matching(c, x));
+  const [one, two] = await Promise.all([start(), start()]);
+  expect(one.run).toEqual(two.run);
+  const next = { ...x, action: "read", run: one.run, state: one.state };
+  await expect(run(b, (c) => matching(c, next))).rejects.toThrow();
+  const item = one.rows.find((r) => r.label === label)!;
+  expect(item.questions.length).toBeGreaterThan(0);
+  const save = { ...next, action: "save", refs: [item.ref] };
+  await run(a, (c) => matching(c, save));
+  await run(a, (c) => matching(c, save));
+  expect((await run(a, (c) => matching(c, next))).rows.find((r) => r.ref === item.ref)?.saved).toBe(true);
+  await run(s, (c) => publication(c, 12, { action: "unpublish" }));
+  const stale = await run(a, (c) => matching(c, next));
+  expect(stale.stale).toBe(true);
+  expect(JSON.stringify(stale)).not.toContain(item.ref);
+  expect(JSON.stringify(stale.rows)).not.toContain(item.label);
+  await expect(run(a, (c) => matching(c, save))).rejects.toThrow();
+  expect((await start()).stale).toBe(false);
+});
+it("rolls back if a publication disappears while a run is being built", async () => {
+  const { a, id } = await brief(),
+    { s } = await supplier();
+  await run(s, (c) => publication(c, 11, { action: "publish", approved: true }));
+  await expect(
+    run(a, (c) =>
+      matching(
+        c,
+        { id, revision: 2, version: 3, action: "start" },
+        () => new Date(),
+        async () => {
+          await run(s, (q) => publication(q, 12, { action: "unpublish" }));
+        },
+      ),
+    ),
+  ).rejects.toMatchObject({ status: 409 });
+  expect(
+    (await run(a, (c) => c.db.query("select id from match_run where org=$1", [c.org]))).rowCount,
+  ).toBe(0);
+});

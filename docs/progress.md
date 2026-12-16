@@ -130,3 +130,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 9. retrieve and order bounded candidate sets. Validated with the matching regression suite.
 - 10. explain decisions and prioritize open questions. Validated with the matching regression suite.
 - 11. persist matching runs and shortlists. Migration 0008 ties both tables to confirmed revisions. Tested empty installation, legacy and eight-migration upgrades, rollback, deletion and scoped uniqueness.
+- 12. enforce run lifecycle and result invalidation. Validated with the matching regression suite.
