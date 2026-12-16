@@ -1,2 +1,4 @@
-import {home} from "@/features/workspaces/Home";
-export default function Page(){return home();}
+import { home } from "@/features/workspaces/Home";
+export default function Page() {
+  return home();
+}

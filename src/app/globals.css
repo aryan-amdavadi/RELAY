@@ -279,7 +279,7 @@ dialog::backdrop { background: #19160e66; }
 .office nav{display:grid;padding:24px 14px;gap:6px;position:sticky;top:0}
 .office nav a{display:flex;align-items:center;gap:12px;font-size:15px;padding:13px;border-radius:10px;font-weight:560}
 .office nav .brand{font-size:25px;margin-bottom:28px;gap:6px}
-.office nav .brand span{letter-spacing:-5px;color:var(--accent);padding-right:6px}
+.office nav .brand{font-weight:900}
 .office nav [aria-current],.office nav a:hover{background:#ffebdd;color:#a33b10}
 .workspace-top,.tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .workspace-top{justify-content:space-between;padding:12px 4%;border-bottom:1px solid var(--line);position:relative}
@@ -307,7 +307,7 @@ dialog::backdrop { background: #19160e66; }
 @media(max-width:880px){
 .office{display:block}.office > aside{display:none}.drawer{display:flex;width:42px}
 .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:minmax(0,1fr)}
-.workspace-top details{max-width:25%}.workspace-top{gap:4px}
+.workspace-top details{max-width:33%}.workspace-top{gap:4px}
 }
 @media(max-width:550px){header .wrap{flex-wrap:wrap;gap:2px;padding-block:9px}header .wrap>div:last-child{flex-wrap:wrap}.office main{gap:16px}}
 .office .intent .review-sheet { min-width:0 }

@@ -1,38 +1,276 @@
-import {pgTable as table, text, integer, boolean, timestamp, jsonb, bigint, pgEnum, unique, uniqueIndex, index, primaryKey,foreignKey,check} from "drizzle-orm/pg-core";
-import {sql} from "drizzle-orm";
-import type {Intent} from "../../domain/intent/schemas";
-const id=()=>text().primaryKey().default(sql`gen_random_uuid()::text`);
-const str=()=>text().notNull();
-const time=()=>timestamp({withTimezone:true});
-const stamp=()=>time().notNull().defaultNow();
-const times=()=>({createdAt:stamp(),updatedAt:stamp()});
+import {
+  pgTable as table,
+  text,
+  integer,
+  boolean,
+  timestamp,
+  jsonb,
+  bigint,
+  pgEnum,
+  unique,
+  uniqueIndex,
+  index,
+  primaryKey,
+  foreignKey,
+  check,
+} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import type { Intent } from "../../domain/intent/schemas";
+const id = () =>
+  text()
+    .primaryKey()
+    .default(sql`gen_random_uuid()::text`);
+const str = () => text().notNull();
+const time = () => timestamp({ withTimezone: true });
+const stamp = () => time().notNull().defaultNow();
+const times = () => ({ createdAt: stamp(), updatedAt: stamp() });
 
-export const user=table("user",{id:id(),name:str(),email:str().unique(),emailVerified:boolean().notNull().default(false),image:text(),...times()});
-const uid=()=>str().references(()=>user.id,{onDelete:"cascade"});
-const actor=()=>text().references(()=>user.id,{onDelete:"set null"});
-export const session=table("session",{id:id(),token:str().unique(),userId:uid(),expiresAt:time().notNull(),ipAddress:text(),userAgent:text(),...times()},t=>[index().on(t.userId)]);
-export const account=table("account",{id:id(),userId:uid(),providerId:str(),accountId:str(),password:text(),accessToken:text(),refreshToken:text(),idToken:text(),accessTokenExpiresAt:time(),refreshTokenExpiresAt:time(),scope:text(),...times()},t=>[unique().on(t.providerId,t.accountId),index().on(t.userId)]);
-export const verification=table("verification",{id:id(),identifier:str(),value:str(),expiresAt:time().notNull(),...times()},t=>[index().on(t.identifier)]);
+export const user = table("user", {
+  id: id(),
+  name: str(),
+  email: str().unique(),
+  emailVerified: boolean().notNull().default(false),
+  image: text(),
+  ...times(),
+});
+const uid = () => str().references(() => user.id, { onDelete: "cascade" });
+const actor = () => text().references(() => user.id, { onDelete: "set null" });
+export const session = table(
+  "session",
+  {
+    id: id(),
+    token: str().unique(),
+    userId: uid(),
+    expiresAt: time().notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    ...times(),
+  },
+  (t) => [index().on(t.userId)],
+);
+export const account = table(
+  "account",
+  {
+    id: id(),
+    userId: uid(),
+    providerId: str(),
+    accountId: str(),
+    password: text(),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: time(),
+    refreshTokenExpiresAt: time(),
+    scope: text(),
+    ...times(),
+  },
+  (t) => [unique().on(t.providerId, t.accountId), index().on(t.userId)],
+);
+export const verification = table(
+  "verification",
+  { id: id(), identifier: str(), value: str(), expiresAt: time().notNull(), ...times() },
+  (t) => [index().on(t.identifier)],
+);
 
-export const role=pgEnum("role",["OWNER","ADMIN","MEMBER","VIEWER"]);
-export const org=table("organization",{id:id(),name:str(),personal: text().unique().references(()=>user.id,{onDelete:"cascade"}),...times()});
-const tenant=()=>str().references(()=>org.id,{onDelete:"cascade"});
-export const members=table("membership",{org:tenant(),uid:uid(),role:role().notNull(),joined:stamp()},t=>[primaryKey({columns:[t.org,t.uid]}),index().on(t.uid),uniqueIndex("one_owner").on(t.org).where(sql`${t.role}='OWNER'`)]);
-export const prefs=table("preferences",{uid:uid().primaryKey(),active:text().references(()=>org.id,{onDelete:"set null"}),home:text().references(()=>org.id,{onDelete:"set null"}),language:str().default("English"),currency:str().default("INR"),zone:str().default("Asia/Kolkata"),privateDefault:boolean().notNull().default(true),...times()});
-export const invites=table("invitation",{id:id(),org:tenant(),email:str(),role:role().notNull(),sender:actor(),expires:time().notNull(),revoked:time(),accepted:time(),created:stamp()},t=>[index().on(t.email),index().on(t.org),check("no_owner_invites",sql`${t.role}<>'OWNER'`)]);
-export const lifecycle=pgEnum("lifecycle",["DRAFT","NEEDS_CLARIFICATION","READY_FOR_REVIEW","CONFIRMED","ARCHIVED"]);
-export const briefs=table("requirement",{id:id(),org:tenant(),creator:actor(),private:boolean().notNull().default(true),status:lifecycle().notNull().default("DRAFT"),prior:lifecycle(),title:str(),category:str(),quantity:str(),budget:bigint({mode:"number"}),deadline:text(),version:integer().notNull().default(1),revision:integer().notNull().default(0),request:str(),...times()},t=>[unique().on(t.org,t.id),unique().on(t.org,t.creator,t.request),index().on(t.org,t.updatedAt,t.id),index().on(t.org,t.status),check("safe_paise",sql`${t.budget} between 1 and 9007199254740991`)]);
-const parent=()=>({org:tenant(),brief:str()});
-function links(t:{org:import("drizzle-orm/pg-core").AnyPgColumn;brief:import("drizzle-orm/pg-core").AnyPgColumn}){
-  return foreignKey({columns:[t.org,t.brief],foreignColumns:[briefs.org,briefs.id]}).onDelete("cascade");
+export const role = pgEnum("role", ["OWNER", "ADMIN", "MEMBER", "VIEWER"]);
+export const org = table("organization", {
+  id: id(),
+  name: str(),
+  personal: text()
+    .unique()
+    .references(() => user.id, { onDelete: "cascade" }),
+  ...times(),
+});
+const tenant = () => str().references(() => org.id, { onDelete: "cascade" });
+export const members = table(
+  "membership",
+  { org: tenant(), uid: uid(), role: role().notNull(), joined: stamp() },
+  (t) => [
+    primaryKey({ columns: [t.org, t.uid] }),
+    index().on(t.uid),
+    uniqueIndex("one_owner")
+      .on(t.org)
+      .where(sql`${t.role}='OWNER'`),
+  ],
+);
+export const prefs = table("preferences", {
+  uid: uid().primaryKey(),
+  active: text().references(() => org.id, { onDelete: "set null" }),
+  home: text().references(() => org.id, { onDelete: "set null" }),
+  language: str().default("English"),
+  currency: str().default("INR"),
+  zone: str().default("Asia/Kolkata"),
+  privateDefault: boolean().notNull().default(true),
+  ...times(),
+});
+export const invites = table(
+  "invitation",
+  {
+    id: id(),
+    org: tenant(),
+    email: str(),
+    role: role().notNull(),
+    sender: actor(),
+    expires: time().notNull(),
+    revoked: time(),
+    accepted: time(),
+    created: stamp(),
+  },
+  (t) => [index().on(t.email), index().on(t.org), check("no_owner_invites", sql`${t.role}<>'OWNER'`)],
+);
+export const lifecycle = pgEnum("lifecycle", [
+  "DRAFT",
+  "NEEDS_CLARIFICATION",
+  "READY_FOR_REVIEW",
+  "CONFIRMED",
+  "ARCHIVED",
+]);
+export const briefs = table(
+  "requirement",
+  {
+    id: id(),
+    org: tenant(),
+    creator: actor(),
+    private: boolean().notNull().default(true),
+    status: lifecycle().notNull().default("DRAFT"),
+    prior: lifecycle(),
+    title: str(),
+    category: str(),
+    quantity: str(),
+    budget: bigint({ mode: "number" }),
+    deadline: text(),
+    version: integer().notNull().default(1),
+    revision: integer().notNull().default(0),
+    request: str(),
+    ...times(),
+  },
+  (t) => [
+    unique().on(t.org, t.id),
+    unique().on(t.org, t.creator, t.request),
+    index().on(t.org, t.updatedAt, t.id),
+    index().on(t.org, t.status),
+    check("safe_paise", sql`${t.budget} between 1 and 9007199254740991`),
+  ],
+);
+const parent = () => ({ org: tenant(), brief: str() });
+function links(t: {
+  org: import("drizzle-orm/pg-core").AnyPgColumn;
+  brief: import("drizzle-orm/pg-core").AnyPgColumn;
+}) {
+  return foreignKey({ columns: [t.org, t.brief], foreignColumns: [briefs.org, briefs.id] }).onDelete(
+    "cascade",
+  );
 }
-export const drafts=table("draft",{...parent(),body:str(),updated:stamp()},t=>[primaryKey({columns:[t.org,t.brief]}),links(t)]);
-export const revisions=table("revision",{id:id(),...parent(),number:integer().notNull(),actor:actor(),created:stamp(),schema:integer().notNull().default(1),snapshot:jsonb().$type<Intent>().notNull(),origin:str(),changed:str().array().notNull(),restored:integer()},t=>[unique().on(t.org,t.brief,t.number),links(t)]);
-export const confirmations=table("confirmation",{id:id(),...parent(),number:integer().notNull(),actor:actor(),created:stamp()},t=>[foreignKey({columns:[t.org,t.brief,t.number],foreignColumns:[revisions.org,revisions.brief,revisions.number]}).onDelete("cascade"),unique().on(t.org,t.brief,t.number)]);
-const event=()=>({id:id(),org:tenant(),actor:actor(),kind:str(),resource:text(),created:stamp()});
-export const activity=table("activity",event(),t=>[index().on(t.org,t.created)]);
-export const audit=table("audit",event(),t=>[index().on(t.org,t.created)]);
-export const evidenceState=pgEnum("evidence_state",["SELF_DECLARED","DOCUMENT_SUPPORTED","INDEPENDENTLY_VERIFIED","HISTORICAL_FULFILLMENT","EXPIRED","DISPUTED","UNKNOWN"]);
-export const profiles=table("supplier",{id:id(),org:tenant(),name:str(),category:str(),areas:str().array().notNull(),private:boolean().notNull().default(true),optIn:boolean().notNull().default(false),state:evidenceState().notNull().default("UNKNOWN"),...times()},t=>[unique().on(t.org,t.id)]);
-export const capabilities=table("capability",{id:id(),org:tenant(),profile:str(),process:str(),materials:str().array().notNull(),min:integer(),max:integer(),unit:str(),customization:str().array().notNull(),region:str(),lead:str(),capacity:str(),state:evidenceState().notNull().default("UNKNOWN"),observed:stamp(),expires:time()},t=>[unique().on(t.org,t.id),foreignKey({columns:[t.org,t.profile],foreignColumns:[profiles.org,profiles.id]}).onDelete("cascade"),check("quantity_limits",sql`${t.min}>0 and ${t.max}>0 and ${t.min}<=${t.max}`)]);
-export const evidence=table("evidence",{id:id(),org:tenant(),capability:str(),kind:evidenceState().notNull(),source:str(),observed:stamp(),method:str(),expires:time(),metadata:jsonb().notNull()},t=>[foreignKey({columns:[t.org,t.capability],foreignColumns:[capabilities.org,capabilities.id]}).onDelete("cascade"),index().on(t.org,t.capability)]);
+export const drafts = table("draft", { ...parent(), body: str(), updated: stamp() }, (t) => [
+  primaryKey({ columns: [t.org, t.brief] }),
+  links(t),
+]);
+export const revisions = table(
+  "revision",
+  {
+    id: id(),
+    ...parent(),
+    number: integer().notNull(),
+    actor: actor(),
+    created: stamp(),
+    schema: integer().notNull().default(1),
+    snapshot: jsonb().$type<Intent>().notNull(),
+    origin: str(),
+    changed: str().array().notNull(),
+    restored: integer(),
+  },
+  (t) => [unique().on(t.org, t.brief, t.number), links(t)],
+);
+export const confirmations = table(
+  "confirmation",
+  { id: id(), ...parent(), number: integer().notNull(), actor: actor(), created: stamp() },
+  (t) => [
+    foreignKey({
+      columns: [t.org, t.brief, t.number],
+      foreignColumns: [revisions.org, revisions.brief, revisions.number],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.brief, t.number),
+  ],
+);
+const event = () => ({
+  id: id(),
+  org: tenant(),
+  actor: actor(),
+  kind: str(),
+  resource: text(),
+  created: stamp(),
+});
+export const activity = table("activity", event(), (t) => [index().on(t.org, t.created)]);
+export const audit = table("audit", event(), (t) => [index().on(t.org, t.created)]);
+export const evidenceState = pgEnum("evidence_state", [
+  "SELF_DECLARED",
+  "DOCUMENT_SUPPORTED",
+  "INDEPENDENTLY_VERIFIED",
+  "HISTORICAL_FULFILLMENT",
+  "EXPIRED",
+  "DISPUTED",
+  "UNKNOWN",
+]);
+export const profiles = table(
+  "supplier",
+  {
+    id: id(),
+    org: tenant(),
+    name: str(),
+    category: str(),
+    areas: str().array().notNull(),
+    private: boolean().notNull().default(true),
+    optIn: boolean().notNull().default(false),
+    state: evidenceState().notNull().default("UNKNOWN"),
+    ...times(),
+  },
+  (t) => [unique().on(t.org, t.id)],
+);
+export const capabilities = table(
+  "capability",
+  {
+    id: id(),
+    org: tenant(),
+    profile: str(),
+    process: str(),
+    materials: str().array().notNull(),
+    min: integer(),
+    max: integer(),
+    unit: str(),
+    customization: str().array().notNull(),
+    region: str(),
+    lead: str(),
+    capacity: str(),
+    state: evidenceState().notNull().default("UNKNOWN"),
+    observed: stamp(),
+    expires: time(),
+  },
+  (t) => [
+    unique().on(t.org, t.id),
+    foreignKey({ columns: [t.org, t.profile], foreignColumns: [profiles.org, profiles.id] }).onDelete(
+      "cascade",
+    ),
+    check("quantity_limits", sql`${t.min}>0 and ${t.max}>0 and ${t.min}<=${t.max}`),
+  ],
+);
+export const evidence = table(
+  "evidence",
+  {
+    id: id(),
+    org: tenant(),
+    capability: str(),
+    kind: evidenceState().notNull(),
+    source: str(),
+    observed: stamp(),
+    method: str(),
+    expires: time(),
+    metadata: jsonb().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      columns: [t.org, t.capability],
+      foreignColumns: [capabilities.org, capabilities.id],
+    }).onDelete("cascade"),
+    index().on(t.org, t.capability),
+  ],
+);
