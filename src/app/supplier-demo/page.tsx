@@ -16,6 +16,7 @@ export default async function Page({
         Synthetic examples only. This catalog simulates publication in this page and never writes to the
         marketplace. Evidence and rates are fictional.
       </p>
+      <a href="/intelligence-lab">Open synthetic intelligence lab →</a>
       <form className="tools">
         <label>
           Process

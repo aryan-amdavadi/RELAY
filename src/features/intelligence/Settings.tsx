@@ -22,6 +22,7 @@ export function Settings({ scope, info }: { scope: Scope; info: Awaited<ReturnTy
     <>
       <section className="panel block-pad intel">
         <h2>Processing & consent</h2>
+        <a href="/intelligence-lab">Open synthetic intelligence lab →</a>
         <b>{model ? "OpenAI · " + model : "External AI disabled or unconfigured"}</b>
         <p>
           Local analysis is the default. External processing requires a permitted task, budget, personal

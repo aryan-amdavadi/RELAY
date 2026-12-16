@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "intelligence:eval":"tsx scripts/intelligence-eval.ts",
     "checkpoint": "node scripts/checkpoint.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",

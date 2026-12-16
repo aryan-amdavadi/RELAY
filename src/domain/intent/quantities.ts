@@ -18,7 +18,7 @@ export function quantities(text: string) {
   const s = surface(text);
   const result: Fact[] = [];
   const pattern =
-    /(?<![\w.,₹-])(?:(minimum|at least|at most|maximum|exactly|between|min)\s+)?(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|to|and)\s*(\d+(?:\.\d+)?))?\s+(?:(?:customi[sz]ed|custom|premium|gift|eco-friendly|corporate|printed|packaging|kraft|paper|red|black|white|blue|गिफ्ट|ગિફ્ટ)\s+){0,6}(box(?:es)?|pieces?|pcs?|units?|sets?|pairs?|packs?|kilograms?|kg|grams?|g|litres?|liters?|l|metres?|meters?|m|dozens?|t[- ]?shirts?|brochures?|gifts?|flyers?|pens?|posters?|mugs?|banners?|bottles?|cartons?|बॉक्स|डिब्बे|નંગ|બોક્સ|पीस)(?![a-z])(?: of (\d+))?/gi;
+    /(?<![\w.,₹-])(?:(minimum|at least|at most|maximum|exactly|between|min)\s+)?(\d[\d,]*(?:\.\d+)?)(?:\s*(?:-|to|and)\s*(\d+(?:\.\d+)?))?\s+(?:(?:customi[sz]ed|custom|premium|gift|eco-friendly|corporate|printed|packaging|kraft|paper|red|black|white|blue|गिफ्ट|ગિફ્ટ)\s+){0,6}(box(?:es)?|pieces?|pcs?|units?|sets?|pairs?|packs?|kilograms?|kg|grams?|g|litres?|liters?|l|metres?|meters?|m|dozens?|(?:t[- ]?)?shirts?|brochures?|gifts?|flyers?|pens?|posters?|mugs?|banners?|bottles?|cartons?|बॉक्स|डिब्बे|નંગ|બોક્સ|पीस)(?![a-z])(?: of (\d+))?/gi;
   for (const m of s.matchAll(pattern)) {
     if (/(?:\bnot|₹|\bINR|\bRs\.?)\s*$/i.test(s.slice(0, m.index))) continue;
     const token = m[4].toLowerCase().replace(/s$/, "");

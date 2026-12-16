@@ -377,3 +377,10 @@ it("expires bounded private entries and retries only transient throttling", () =
   expect(retryDelay("BUSY", 1)).toBeNull();
   expect(retryDelay("DENIED", 0)).toBeNull();
 });
+import { retrievalMetrics } from "../../server/intelligence/lab";
+it("scores visible synthetic descriptions independently of feasibility", () => {
+  const m = retrievalMetrics();
+  expect(m.lexical.recall).toBeCloseTo(1 / 3);
+  expect(m.expanded).toEqual({ precision: 1, recall: 1 });
+  expect(m.rows.some((x) => !x.visible)).toBe(false);
+});

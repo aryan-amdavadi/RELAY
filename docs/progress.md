@@ -110,3 +110,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 24. implement AI cost accounting and budget enforcement. Validated with the intelligence regression suite.
 - 25. build intelligence usage and privacy dashboard. Validated with the intelligence regression suite.
 - 26. implement bounded retries and intelligence caching. Validated with the intelligence regression suite.
+- 27. introduce intelligence evaluation laboratory. Validated with the intelligence regression suite.
