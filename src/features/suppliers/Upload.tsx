@@ -1,4 +1,5 @@
 "use client";
+import { useReady } from "./useReady";
 import { useState } from "react";
 import type { PortalContext } from "@/domain/suppliers/profile";
 import { kinds } from "@/domain/evidence/input";
@@ -11,9 +12,11 @@ export function Upload({
   items: Record<string, string>;
   machines: Record<string, string>;
 }) {
+  const ready = useReady();
   const [status, set] = useState("");
   return (
     <form
+      method="post"
       className="supply-form"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -92,7 +95,7 @@ export function Upload({
         <input type="file" required accept="image/png" name="file" />
       </label>
       <div className="tools">
-        <button disabled={status === "Uploading…"} className="solid">
+        <button disabled={!ready || status === "Uploading…"} className="solid">
           Upload evidence
         </button>
         <span role="status">{status}</span>

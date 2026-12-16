@@ -1,9 +1,11 @@
 "use client";
+import { useReady } from "./useReady";
 import { useState } from "react";
 import { compile } from "@/domain/capabilities/compiler";
 import { Form, type Field } from "./Form";
 import type { PortalContext } from "@/domain/suppliers/profile";
 export function Compile({ ctx, editor }: { ctx: PortalContext; editor: Field[] }) {
+  const ready = useReady();
   const [draft, set] = useState<ReturnType<typeof compile>>();
   return (
     <section className="panel block-pad">
@@ -13,6 +15,7 @@ export function Compile({ ctx, editor }: { ctx: PortalContext; editor: Field[] }
         for other processes.
       </p>
       <form
+        method="post"
         className="grid gap-3"
         onSubmit={(e) => {
           e.preventDefault();
@@ -30,7 +33,9 @@ export function Compile({ ctx, editor }: { ctx: PortalContext; editor: Field[] }
             placeholder="We manufacture rigid boxes. Minimum order is 100 boxes."
           />
         </label>
-        <button className="outline">Compile description</button>
+        <button disabled={!ready} className="outline">
+          Compile description
+        </button>
       </form>
       {draft && (
         <>

@@ -1,4 +1,5 @@
 "use client";
+import { useReady } from "./useReady";
 import { useState } from "react";
 import { perform, message } from "../workspaces/client";
 import type { PortalContext } from "@/domain/suppliers/profile";
@@ -28,9 +29,11 @@ export function Form({
   next?: string;
   children?: React.ReactNode;
 }) {
+  const ready = useReady();
   const [status, set] = useState("");
   return (
     <form
+      method="post"
       className="supply-form"
       onSubmit={async (e) => {
         e.preventDefault();
@@ -76,7 +79,7 @@ export function Form({
       })}
       {children}
       <div className="tools">
-        <button className="solid" disabled={status === "Saving…"}>
+        <button className="solid" disabled={!ready || status === "Saving…"}>
           {button}
         </button>
         <span role="status">{status}</span>
