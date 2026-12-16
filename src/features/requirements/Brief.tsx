@@ -1,3 +1,4 @@
+import {ImportDraft} from "../workspaces/ImportDraft";
 import { useRef, useState } from "react";
 import {
   CalendarDays,
@@ -108,6 +109,7 @@ export function Brief({
           )}
         </div>
         <div className="composer-actions">
+          <ImportDraft text={draft.description}/>
           <select
             aria-label="Fictional examples"
             value=""

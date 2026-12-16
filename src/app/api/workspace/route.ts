@@ -36,3 +36,16 @@ export async function POST(req:Request){
    return new Response(null,{status,headers});
  }
 }
+
+// Guest import first resolves the destination without transmitting the draft.
+export async function GET(req:Request){
+ const headers={"Cache-Control":"private, no-store"};
+ try{
+   const id=await identity(req.headers);
+   if(id)return Response.json(await workspace(id,null,async c=>{
+     const {rows:[o]}=await c.db.query("select name from organization where id=$1",[c.org]);
+     return {name:o.name,org:c.org,actor:c.uid,viewer:c.role==="VIEWER"};
+   }),{headers});
+ }catch{}
+ return new Response(null,{status:401,headers});
+}
