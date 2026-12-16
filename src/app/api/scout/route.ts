@@ -10,7 +10,9 @@ import { follow } from "../../../server/scout/follow";
 import { inbox } from "../../../server/scout/inbox";
 import { clarify, timeline } from "../../../server/scout/events";
 import { view, compare } from "../../../server/scout/desk";
+import { mark } from "../../../server/scout/notices";
 const commands = {
+  mark,
   create,
   change,
   edit,

@@ -3,10 +3,18 @@ import { Desk } from "@/features/scout/Desk";
 import { view } from "@/server/scout/desk";
 import { inbox } from "@/server/scout/inbox";
 import { manager } from "@/domain/workspaces/policy";
+import { notices } from "@/server/scout/notices";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ id?: string; side?: string; page?: string; search?: string; status?: string }>;
+  searchParams: Promise<{
+    notice?: string;
+    id?: string;
+    side?: string;
+    page?: string;
+    search?: string;
+    status?: string;
+  }>;
 }) {
   const p = await searchParams;
   return privatePage("Inquiries", async (c, scope) => {
@@ -18,6 +26,8 @@ export default async function Page({
     return (
       <Desk
         scope={scope}
+        noticePage={Number(p.notice ?? 0)}
+        notices={await notices(c, Number(p.notice ?? 0))}
         supplier={supplier}
         side={side}
         page={page}

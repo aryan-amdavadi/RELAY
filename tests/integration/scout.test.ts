@@ -251,3 +251,19 @@ it("prevents duplicate comparisons and rejects foreign inquiry IDs", async () =>
     await cleanup();
   }
 });
+import { notices, mark } from "../../src/server/scout/notices";
+it("deduplicates receipts and scopes notification reads and updates", async () => {
+  const { a, s, send, cleanup } = await prepared();
+  try {
+    await send();
+    await send();
+    const n = await run(s, (c) => notices(c));
+    expect(n.unread).toBe(1);
+    const e = { event: n.rows[0].event };
+    await expect(run(a, (c) => mark(c, e))).rejects.toThrow();
+    await run(s, (c) => mark(c, e));
+    expect((await run(s, (c) => notices(c))).unread).toBe(0);
+  } finally {
+    await cleanup();
+  }
+});

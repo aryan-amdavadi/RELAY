@@ -44,6 +44,7 @@ export async function evaluateReply(c: Context, raw: unknown, now = new Date()) 
   );
   return body;
 }
+import { logEvent } from "./events";
 export async function withdraw(c: Context, raw: unknown) {
   const x = key.parse(raw),
     r = await lock(c, x.id, "supplier", x.version);
@@ -52,8 +53,7 @@ export async function withdraw(c: Context, raw: unknown) {
     "update inquiry set active=false,state='UNDER_REVIEW',version=version+1,updated=now() where id=$1",
     [r.id],
   );
-  await c.db.query(
-    "insert into inquiry_event(inquiry,revision,actor,kind,side,audience,body) values($1,$2,$3,'WITHDRAWN','supplier','both',$4)",
-    [r.id, r.sent, c.uid, { response: r.response }],
-  );
+  await logEvent(c, { ...r, revision: r.sent }, "supplier", "WITHDRAWN", "both", {
+    response: r.response,
+  });
 }

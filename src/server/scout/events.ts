@@ -3,6 +3,7 @@ import { ensure, type Context } from "../services/access";
 import { key, lock, type Thread, type Side } from "./core";
 import { terminal, limits } from "../../domain/scout/lifecycle";
 import { live } from "./live";
+import { notify } from "./notices";
 export async function logEvent(
   c: Context,
   r: Thread,
@@ -17,6 +18,7 @@ export async function logEvent(
     "insert into inquiry_event(inquiry,revision,actor,kind,side,audience,body) values($1,$2,$3,$4,$5,$6,$7) returning id",
     [r.id, r.revision, c.uid, kind, side, audience, body],
   );
+  if (audience === "both") await notify(c, r, side, e.id);
   return e.id as string;
 }
 const side = z.enum(["buyer", "supplier"]);

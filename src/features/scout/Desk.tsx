@@ -10,6 +10,8 @@ import { Studio } from "./Studio";
 import { call, url, type View, type Act } from "./client";
 import "./scout.css";
 type Props = {
+  noticePage: number;
+  notices: Awaited<ReturnType<typeof import("../../server/scout/notices").notices>>;
   scope: Scope;
   supplier: boolean;
   side: "supplier" | "buyer";
@@ -19,7 +21,18 @@ type Props = {
   list: Awaited<ReturnType<typeof inbox>>;
   data: View | null;
 };
-export function Desk({ scope, supplier, side, page, list, data: d, search = "", status = "" }: Props) {
+export function Desk({
+  notices,
+  noticePage,
+  scope,
+  supplier,
+  side,
+  page,
+  list,
+  data: d,
+  search = "",
+  status = "",
+}: Props) {
   const buyer = side === "buyer",
     root = "/inquiries?side=" + side;
   const [selected, pick] = useState<string[]>([]),
@@ -43,7 +56,7 @@ export function Desk({ scope, supplier, side, page, list, data: d, search = "", 
         more(await call(scope, action, { id: d?.id, side, ...extra }));
         jump(Number((extra as { page: number }).page));
       } else {
-        await call(scope, action, params);
+        await call(scope, action, action === "mark" || action === "settings" ? extra : params);
         location.reload();
         return;
       }
@@ -64,6 +77,23 @@ export function Desk({ scope, supplier, side, page, list, data: d, search = "", 
         {supplier && <a href="/inquiries?side=supplier">Supplier inbox</a>}
         <Link href="/requirements">Requirements</Link>
       </div>
+      <details open={noticePage > 0}>
+        <summary>Notifications · {notices.unread} unread</summary>
+        {notices.rows.map((n) => (
+          <div className="tools" key={n.event}>
+            <a href={url(n.id, n.supplier)}>
+              {n.kind.replaceAll("_", " ")} · {n.id.slice(0, 8)}
+            </a>
+            {!n.seen && (
+              <button className="outline" disabled={busy} onClick={() => act("mark", { event: n.event })}>
+                Mark read
+              </button>
+            )}
+          </div>
+        ))}
+        {noticePage > 0 && <a href={root + "&notice=" + (noticePage - 1)}>Newer notices</a>}
+        {notices.more && <a href={root + "&notice=" + (noticePage + 1)}>Earlier notices</a>}
+      </details>
       <p role="status">{busy ? "Updating…" : ""}</p>
       {error && <p role="alert">{error}</p>}
       <fieldset className="scout-body" disabled={busy}>
