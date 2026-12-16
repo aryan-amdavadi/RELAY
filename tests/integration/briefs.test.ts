@@ -1,0 +1,24 @@
+import {it,expect,afterAll} from "vitest";
+import {fixture,run} from "./helpers";
+import {close} from "../../src/server/db";
+import {write,detail,overview} from "../../src/server/services/requirements";
+afterAll(close);
+const text="150 boxes in Ahmedabad under ₹45000 within 12 days";
+const create=()=>({type:"create",request:crypto.randomUUID(),private:true,text});
+it("creates once, confirms, archives and restores within one tenant",async()=>{
+ const a=await fixture(),b=await fixture(),action=create();
+ const id=await run(a,c=>write(c,action));
+ expect(await run(a,c=>write(c,action))).toBe(id);
+ await expect(run(b,c=>detail(c,id))).rejects.toThrow();
+ await expect(run(b,c=>write(c,{id,type:"save",version:1,text}))).rejects.toThrow();
+ expect(await run(b,overview)).toEqual({});
+ await run(a,c=>write(c,{id,type:"save",version:1,text}));
+ await run(a,c=>write(c,{id,type:"confirm",version:2}));
+ expect((await run(a,c=>detail(c,id))).intent?.confirmed).toBe(true);
+ await run(a,c=>write(c,{id,type:"archive",version:3}));
+ await run(a,c=>write(c,{id,type:"unarchive",version:4}));
+ expect(await run(a,overview)).toEqual({CONFIRMED:1});
+ const copy=await run(a,c=>write(c,{id,type:"duplicate",request:crypto.randomUUID()}));
+ expect((await run(a,c=>detail(c,copy))).intent).toBeNull();
+ await run(a,c=>write(c,{id:copy,type:"delete",version:1}));
+});
