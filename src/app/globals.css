@@ -272,3 +272,4 @@ dialog::backdrop { background: #19160e66; }
   #readiness { scroll-margin-top: 12px; }
 }
 @source not "../../.relay";
+.access label {display:grid;font-weight:600;}.access input {border:1px solid var(--line);font-weight:400}
