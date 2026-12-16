@@ -10,7 +10,14 @@ import { live, type Live } from "./live";
 import { type Thread, key, lock, snapshot, type Snapshot } from "./core";
 export const approval = key.extend({ digest: ref, explicit: z.literal(true) });
 export const edits = key.extend({ settings: options });
-export async function revise(c: Context, r: Thread, l: Live, raw: unknown, follow = false) {
+export async function revise(
+  c: Context,
+  r: Thread,
+  l: Live,
+  raw: unknown,
+  follow = false,
+  prompts: Record<string, string> = {},
+) {
   const settings = options.parse(raw);
   ensure(settings.purpose === "RESPONSE_FOLLOW_UP" ? follow : !follow, 422);
   ensure(!settings.due || settings.due >= l.t.asOf.slice(0, 10), 422);
@@ -36,6 +43,10 @@ export async function revise(c: Context, r: Thread, l: Live, raw: unknown, follo
     l.row.outcome,
   );
   const visible = preview(plan, l.b, l.row.checks, l.row.name);
+  if (follow) {
+    ensure(visible.questions.length, 422);
+    for (const q of visible.questions) if (prompts[q.id]) q.prompt = prompts[q.id] + " " + q.prompt;
+  }
   const dna: Snapshot = { plan, visible, response: r.response, preference: l.preference };
   const digest = fingerprint(dna);
   await c.db.query(

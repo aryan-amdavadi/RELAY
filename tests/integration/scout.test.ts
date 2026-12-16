@@ -216,3 +216,28 @@ it("keeps messages as text and hides buyer events", async () => {
     await cleanup();
   }
 });
+import { follow } from "../../src/server/scout/follow";
+it("removes resolved answers from follow-ups and binds a new approval", async () => {
+  const { a, s, d, send, cleanup } = await prepared();
+  try {
+    await send();
+    await run(s, (c) =>
+      respond(c, {
+        id: d.id,
+        version: 3,
+        operation: "submit",
+        request: crypto.randomUUID(),
+        data: { answers: [{ id: "capacity", state: "CONFIRMED_BY_SUPPLIER", value: "150" }] },
+      }),
+    );
+    const next = await run(a, (c) => follow(c, { id: d.id, version: 4 }));
+    expect(next.visible.questions.some((q) => q.id === "capacity")).toBe(false);
+    const proof = { id: d.id, version: 5, digest: next.digest, explicit: true };
+    await expect(run(a, (c) => dispatch(c, proof))).rejects.toThrow();
+    const auth = await run(a, (c) => approve(c, proof));
+    const retry = () => run(a, (c) => dispatch(c, auth));
+    expect(await retry()).toEqual(await retry());
+  } finally {
+    await cleanup();
+  }
+});

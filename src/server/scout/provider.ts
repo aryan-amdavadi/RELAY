@@ -28,7 +28,7 @@ export const internal: Provider = {
     );
     ensure(m, 409);
     await c.db.query(
-      `update inquiry set sent=revision,state='DISPATCHED',deadline=$2,opened=null,version=version+1,updated=now() where id=$1`,
+      `update inquiry set sent=revision,active=false,draft=null,state='DISPATCHED',deadline=$2,opened=null,version=version+1,updated=now() where id=$1`,
       [e.id, e.deadline],
     );
     return m.id;
