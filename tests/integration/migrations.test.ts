@@ -23,16 +23,16 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(32);
+    ).toBe(40);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(9);
+    ).toBe(10);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8])(
+it.each([3, 5, 8, 9])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -56,7 +56,7 @@ it.each([3, 5, 8])(
             "select count(*)::int n from information_schema.tables where table_schema='public'",
           )
         ).rows[0].n,
-      ).toBe(count === 3 ? 17 : count === 5 ? 27 : 30);
+      ).toBe(count === 3 ? 17 : count === 5 ? 27 : count === 8 ? 30 : 32);
       await check.query(
         "insert into organization(id,name) values ('test','Test'); insert into supplier(org,name,category,areas) values ('test','Old fixture','Paper','{}')",
       );

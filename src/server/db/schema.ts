@@ -516,3 +516,140 @@ export const shortlist = table(
     check("shortlist_publication", sql`${t.publication}>0`),
   ],
 );
+// One thread per recipient and confirmed revision. Campaigns group threads by name.
+export const scoutSettings = table("scout_settings", {
+  org: tenant().primaryKey(),
+  version: integer().notNull(),
+  settings: jsonb().notNull(),
+  updated: stamp(),
+});
+export const inquiries = table(
+  "inquiry",
+  {
+    id: id(),
+    ...matchingTarget(),
+    recipient: str(),
+    profile: str(),
+    publication: integer().notNull(),
+    campaign: str(),
+    target: jsonb().notNull(),
+    version: integer().notNull().default(1),
+    revision: integer().notNull().default(1),
+    sent: integer().notNull().default(0),
+    state: str().default("DRAFT"),
+    updated: stamp(),
+    draft: jsonb(),
+    response: integer().notNull().default(0),
+    active: boolean().notNull().default(false),
+    deadline: time(),
+    opened: time(),
+    blocked: boolean().notNull().default(false),
+  },
+  (t) => [
+    confirmedLink(t),
+    foreignKey({
+      columns: [t.recipient, t.profile, t.publication],
+      foreignColumns: [passports.org, passports.profile, passports.version],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.brief, t.number, t.recipient),
+    unique().on(t.id, t.recipient),
+    index().on(t.org, t.updated, t.id),
+    index().on(t.recipient, t.updated, t.id),
+    index().on(t.org, t.brief, t.number, t.campaign),
+    check(
+      "different_participants",
+      sql`${t.org}<>${t.recipient} and ${t.sent}<=${t.revision} and ${t.sent}>=0`,
+    ),
+  ],
+);
+const thread = () => str().references(() => inquiries.id, { onDelete: "cascade" });
+const entry = () => ({
+  inquiry: thread(),
+  revision: integer().notNull(),
+  created: stamp(),
+  actor: actor(),
+});
+export const inquiryRevisions = table(
+  "inquiry_revision",
+  { ...entry(), dna: jsonb().notNull(), digest: str(), disclosure: str() },
+  (t) => [primaryKey({ columns: [t.inquiry, t.revision] })],
+);
+type Bound = { inquiry: AnyPgColumn; revision: AnyPgColumn };
+const revisionLink = (t: Bound) =>
+  foreignKey({
+    columns: [t.inquiry, t.revision],
+    foreignColumns: [inquiryRevisions.inquiry, inquiryRevisions.revision],
+  }).onDelete("cascade");
+export const inquiryApprovals = table(
+  "inquiry_approval",
+  { ...entry(), id: id(), digest: str(), disclosure: str(), recipient: str(), channel: str() },
+  (t) => [
+    revisionLink(t),
+    unique().on(t.inquiry, t.revision),
+    unique().on(t.inquiry, t.revision, t.id, t.recipient),
+    foreignKey({
+      columns: [t.inquiry, t.recipient],
+      foreignColumns: [inquiries.id, inquiries.recipient],
+    }).onDelete("cascade"),
+  ],
+);
+export const deliveries = table(
+  "inquiry_delivery",
+  {
+    ...entry(),
+    id: id(),
+    recipient: str(),
+    channel: str(),
+    approval: str(),
+    token: str().unique(),
+    status: str(),
+    attempts: integer().notNull(),
+    attempted: stamp(),
+    completed: stamp(),
+  },
+  (t) => [
+    unique().on(t.inquiry, t.revision),
+    index().on(t.recipient, t.created),
+    index().on(t.created),
+    foreignKey({
+      columns: [t.inquiry, t.revision, t.approval, t.recipient],
+      foreignColumns: [
+        inquiryApprovals.inquiry,
+        inquiryApprovals.revision,
+        inquiryApprovals.id,
+        inquiryApprovals.recipient,
+      ],
+    }).onDelete("cascade"),
+    check(
+      "internal_delivery",
+      sql`${t.channel}='INTERNAL_MARKETPLACE' and ${t.status}='DELIVERED' and ${t.attempts}=1`,
+    ),
+  ],
+);
+export const replies = table(
+  "inquiry_response",
+  { ...entry(), id: id(), number: integer().notNull(), payload: jsonb().notNull(), request: str() },
+  (t) => [revisionLink(t), unique().on(t.inquiry, t.number), unique().on(t.inquiry, t.request)],
+);
+export const threadEvents = table(
+  "inquiry_event",
+  { ...entry(), id: id(), kind: str(), side: str(), audience: str(), body: jsonb().notNull() },
+  (t) => [revisionLink(t), index().on(t.inquiry, t.created, t.id)],
+);
+export const notices = table(
+  "scout_notice",
+  {
+    event: str().references(() => threadEvents.id, { onDelete: "cascade" }),
+    uid: uid(),
+    org: tenant(),
+    created: stamp(),
+    seen: time(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.event, t.uid, t.org] }),
+    index().on(t.org, t.uid, t.created, t.event),
+    foreignKey({ columns: [t.org, t.uid], foreignColumns: [members.org, members.uid] }).onDelete(
+      "cascade",
+    ),
+  ],
+);
