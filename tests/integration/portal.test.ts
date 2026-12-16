@@ -69,3 +69,12 @@ it("rejects foreign assets and preserves private unknown throughput", async () =
   await run(a, (c) => registerAsset(c, 11, asset));
   expect((await read()).resources[0].details.throughput).toBe("");
 });
+import { graph } from "../../src/server/services/graph";
+it("projects private materials within one tenant", async () => {
+  const a = await studio(),
+    b = await studio();
+  const id = await run(a, (c) => saveClaim(c, 9, { data }));
+  const p = (await run(a, profile))!;
+  expect((await run(a, (c) => graph(c, p))).walk(id, 1, 20, "USES")).toHaveLength(2);
+  await expect(run(b, (c) => graph(c, p))).rejects.toThrow();
+});
