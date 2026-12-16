@@ -1,6 +1,6 @@
 # RELAY — From Intent to Fulfillment
 
-RELAY helps buyers compare supplier offers against a purchasing brief. Phase 01 runs locally with one fictional Ahmedabad gift-box order. No accounts, credentials, external data, messages or purchases are involved.
+RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. No accounts, credentials, external data, messages or purchases are involved.
 
 ## Run locally
 
@@ -13,7 +13,15 @@ pnpm dev
 
 Open [localhost:3000](http://localhost:3000). The app serves its own font and illustration. No environment file is required.
 
-## One-minute walkthrough
+## Analyze a requirement
+
+Select **Try an example** or **Clear**, enter a requirement and choose **Analyze requirement** (Ctrl or Cmd + Enter). Try “150 boxes in Ahmedabad within 12 days, under ₹30,000, minimum budget ₹40,000.” Resolve the budget with “Under ₹48,000”. Select a field to inspect its source. Review the complete brief before confirming. Edit and compare changes under **History**. Restoring appends an unconfirmed revision.
+
+**New brief** also offers manual box-order entry. Fill all structured fields and choose **Review manual brief**. Text analysis uses the description alone. Changing the source and analyzing it, starting a manual review, clearing or reloading discards the previous history. New briefs never inherit example quotations.
+
+Read the [intent engine guide](docs/intent-engine.md), [schema](docs/intent-schema.md), [clarification rules](docs/clarification-engine.md), [provider boundary](docs/ai-provider-architecture.md) and [evaluation results](docs/intent-evaluation.md).
+
+## Original comparison walkthrough
 
 1. Read the original requirement. Supplier A is the only confirmed match at ₹38,500 with three days to spare. Open **View details** to see each constraint.
 2. Change **Delivery within** from 12 to 14. Supplier B now arrives on time and leads at ₹32,000.
@@ -33,6 +41,13 @@ pnpm test:e2e
 ```
 
 On Linux CI use `pnpm exec playwright install --with-deps chromium` for system dependencies. Browser tests start the production build on loopback port 3191. Rebuild after application changes. Use `pnpm start` to serve the built app separately.
+
+To include the additional WebKit intent cases, run the following after the build.
+
+```sh
+pnpm exec playwright install webkit
+RELAY_WEBKIT=1 pnpm test:e2e
+```
 
 ## Project notes
 

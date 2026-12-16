@@ -3,9 +3,9 @@
 | Milestone | Buyer outcome | Status |
 | --- | --- | --- |
 | 01 · Local comparison | Change hard constraints and understand which fictional offers qualify | Implemented |
-| 02 · Intent compiler | Review a draft extracted from free text before comparing offers | Proposed |
-| Later · Private workspaces and supplier replies | Save approved briefs and collect attributable, complete supplier responses | Deferred |
+| 02 · Intent compiler | Review a draft extracted from free text before comparing offers | Implemented |
+| 03 · Private workspaces and supplier capabilities | Preserve approved revisions with owner isolation and attributable capability evidence | Proposed |
 
-For the next milestone, preserve the original text, cite source spans, distinguish stated facts from assumptions and leave missing fields open. Start with INR amounts, calendar deadlines, quantity, destination and printing. Require buyer review before using extracted constraints. Keep the existing evaluator and regression scenarios independent of extraction.
+Before storing real briefs, define ownership, authorization, retention, deletion, consent and cross-account isolation tests. Model capability evidence and unknown facts explicitly. Keep richer price bases and outstanding specifications intact when extending comparison.
 
-Discovery, outreach, negotiation, multi-provider fulfillment and persistent requirements remain future work. External outreach always requires explicit approval.
+Supplier replies, discovery, outreach, negotiation and multi-provider fulfillment remain future work. External outreach always requires explicit approval.

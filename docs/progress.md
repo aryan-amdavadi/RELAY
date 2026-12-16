@@ -21,3 +21,11 @@ The GitHub Actions workflow is configured. Hosted CI, Firefox, Safari, physical 
 ### Boundaries and next milestone
 
 All quotes are fictional and limited to the exact order. No supplier discovery, sending, persistence, date parsing, authentication, database or AI is present. A browser can deny clipboard access, in which case the text is selectable. The next proposed milestone is a reviewable intent compiler with explicit uncertainty and source evidence. See [roadmap](roadmap.md).
+
+## Phase 02 · 16 December 2026
+
+Implemented deterministic intent compilation, six categories, editable evidence-backed fields, conditional questions, local privacy warnings, readiness, explicit confirmation, in-memory revision comparison and restoration. Prepared an isolated provider interface. No external AI provider, persistence or supplier outreach is enabled.
+
+Verified the Phase 01 baseline before implementation. Final local checks passed with pnpm 11.18.0 and Node 22.18.0. Frozen install, lint, strict TypeScript, 100 Vitest cases, production build and 20 browser cases succeeded. The original buyer journeys still show B leading at 14 days and no recommendation at 12 days under ₹35,000. See [evaluation](intent-evaluation.md) for browser coverage and measured timings.
+
+The parser supports bounded vocabulary and single-order briefs. Rich terms remain in the intent when basic comparison cannot represent them. Revisions are local to the active brief. Privacy flags can miss sensitive data. The next proposed milestone is private workspaces and evidence-backed supplier capabilities, subject to ownership and privacy design. See [roadmap](roadmap.md).

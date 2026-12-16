@@ -25,3 +25,11 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Require explicit approval before any external outreach, sending, publishing, purchasing, pushing or deploying.
 - Run relevant tests before declaring completion. For buyer changes run lint, type checking, unit tests, the production build and browser tests. Report actual results and any gaps.
 - Update documentation after every milestone, including progress, assumptions, evidence, limitations and next steps. Reflect architectural changes in the architecture record.
+
+## Intent review safeguards
+
+- Read `docs/intent-engine.md`, `docs/intent-schema.md` and `docs/ai-provider-architecture.md` before changing interpretation.
+- Preserve original UTF-16 evidence offsets, explicit uncertainty and buyer correction precedence. Inject a reference instant for relative dates. Keep INR in integer paise.
+- Treat provider responses as untrusted suggestions. Never let model output confirm a draft, change a quotation, bypass a blocker or initiate an external action.
+- Preserve revision lineage and the separate Phase 01 demo boundary. Keep real input out of test fixtures, analytics, logs, browser traces and persistent storage.
+- Add synthetic regression cases for new patterns. Run the original buyer journeys alongside intent tests and record coverage and limitations.
