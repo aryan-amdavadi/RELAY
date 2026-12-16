@@ -78,3 +78,64 @@ export async function bump(c: Context, org: string, id: string, life: string | n
   );
   await event({ ...c, org }, kind, id);
 }
+import { transition, label } from "../../domain/suppliers/profile";
+export async function moderationQueue(c: Context) {
+  ensure(c.verified && c.email.endsWith("@example.test"));
+  return (
+    await c.db.query<{
+      id: string;
+      name: string;
+      lifecycle: string;
+      version: number;
+      description: string;
+      claims: Record<string, string>;
+      history: string[];
+    }>(
+      `select p.id,p.name,p.version,p.lifecycle,p.details->'business'->>'description' description,
+(select jsonb_object_agg(k.id,k.process) from capability k where k.org=p.org and k.profile=p.id) claims,
+array(select r.decision||' · '||r.scope||' · '||r.reason||' · '||r.created from supplier_review r where r.org=p.org and r.profile=p.id order by created desc limit 30) history
+from review_grant g join supplier p on g.org=p.org and g.profile=p.id where ${eligible} and g.scope='moderate'`,
+      [c.uid],
+    )
+  ).rows;
+}
+export async function moderate(c: Context, v: number, a: Record<string, unknown>) {
+  ensure(c.verified && c.email.endsWith("@example.test"));
+  const id = z.uuid().parse(a.id);
+  const { decision, reason, claim } = z
+    .strictObject({
+      decision: z.enum(["review", "suspend", "reinstate", "dispute"]),
+      reason: label,
+      claim: z.union([z.literal(""), z.uuid()]).default(""),
+    })
+    .parse(a.data);
+  const {
+    rows: [p],
+  } = await c.db.query(
+    `select p.* from review_grant g join supplier p on g.org=p.org and g.profile=p.id where ${eligible} and g.scope='moderate' and p.id=$2 for update of p for share of g`,
+    [c.uid, id],
+  );
+  ensure(p);
+  ensure(p.version === v, 409);
+  ensure(decision !== "dispute" || claim, 422);
+  let scope = "Business profile";
+  if (claim) {
+    const {
+      rows: [k],
+    } = await c.db.query("select process,version from capability where org=$1 and profile=$2 and id=$3", [
+      p.org,
+      id,
+      claim,
+    ]);
+    ensure(k);
+    scope = k.process + " v" + k.version;
+  }
+  const life = transition(p.lifecycle, decision === "dispute" ? "suspend" : decision);
+  ensure(decision === "review" || life, 422);
+  await c.db.query(
+    "insert into supplier_review(org,profile,actor,capability,decision,reason,scope) values($1,$2,$3,$4,$5,$6,$7)",
+    [p.org, id, c.uid, claim || null, decision, reason, scope],
+  );
+  await bump(c, p.org, id, life, "Moderation · " + decision);
+  return true;
+}

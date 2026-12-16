@@ -95,7 +95,15 @@ async function main() {
   try {
     const result = await pool.query("select current_database() as db,current_user as role");
     if (result.rows[0].db !== config.database || result.rows[0].role !== config.user) throw Error();
-    if (command === "assign") {
+    if (command === "moderator") {
+      const [email, id] = process.argv.slice(3);
+      if (!/^[-a-z0-9.+_]+@example\.test$/.test(email) || !/^[-0-9a-f]{36}$/.test(id)) throw Error();
+      const r = await pool.query(
+        `insert into review_grant(org,profile,uid,scope) select p.org,p.id,u.id,'moderate' from "user" u cross join supplier p where u.email=$1 and u."emailVerified" and p.id=$2 and p.managed and not exists(select 1 from membership m where m.org=p.org and m.uid=u.id) on conflict do nothing`,
+        [email, id],
+      );
+      if (!r.rowCount) throw Error();
+    } else if (command === "assign") {
       const [email, id] = process.argv.slice(3);
       if (!/^[-a-z0-9.+_]+@example\.test$/.test(email) || !/^[-0-9a-f]{36}$/.test(id)) throw Error();
       const r = await pool.query(

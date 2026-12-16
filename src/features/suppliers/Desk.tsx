@@ -55,6 +55,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
       return (
         <section className="panel block-pad">
           <h2>Profile settings</h2>
+          <small>Local review reference · {p.id}</small>
           <p>Audience · {p.business.visibility}</p>
           <a href="/supplier?tab=profile&step=7">Change discoverability →</a>
           <details>

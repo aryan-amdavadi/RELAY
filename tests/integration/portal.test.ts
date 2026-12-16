@@ -198,3 +198,29 @@ it("filters only approved projections and excludes withdrawn suppliers", async (
   await run(a, (c) => publication(c, 13, { action: "unpublish" }));
   expect((await find()).results).toHaveLength(0);
 });
+import { pool } from "../../src/server/db";
+import { moderate, moderationQueue } from "../../src/server/services/review";
+it("separates scoped moderators, suspends disputes and reinstates privately", async () => {
+  const a = await studio(),
+    b = await fixture(),
+    claim = await run(a, (c) => saveClaim(c, 9, { data }));
+  await run(a, (c) => savePassport(c, 10, []));
+  await run(a, (c) => publication(c, 11, { action: "publish", approved: true }));
+  const p = (await run(a, profile))!;
+  const decide = (u: typeof a, v: number, decision: string) =>
+    run(u, (c) => moderate(c, v, { id: p.id, data: { claim, decision, reason: "Synthetic review" } }));
+  await expect(decide(b, 12, "suspend")).rejects.toThrow();
+  for (const u of [a, b])
+    await pool().query("insert into review_grant(org,profile,uid,scope) values($1,$2,$3,'moderate')", [
+      p.org,
+      p.id,
+      u.uid,
+    ]);
+  await expect(decide(a, 12, "suspend")).rejects.toThrow();
+  await decide(b, 12, "dispute");
+  expect(await run(a, profile)).toMatchObject({ lifecycle: "SUSPENDED", published: null });
+  await expect(run(a, (c) => saveClaim(c, 13, { data }))).rejects.toThrow();
+  await decide(b, 13, "reinstate");
+  expect(await run(a, profile)).toMatchObject({ lifecycle: "ACTIVE_PRIVATE", published: null });
+  expect((await run(b, moderationQueue))[0].history).toHaveLength(2);
+});
