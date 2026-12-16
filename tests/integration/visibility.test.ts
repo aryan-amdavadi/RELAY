@@ -20,3 +20,16 @@ it("isolates private activity and commits safe metadata atomically",async()=>{
  await expect(run(member,async c=>{await write(c,{...create,request:crypto.randomUUID()});throw Error("Abort fixture");})).rejects.toThrow();
  expect((await logs()).rowCount).toBe(1);
 });
+it("exports authored data only and refuses orphaned ownership",async()=>{
+ const {settings,exportData,erase}=await import("../../src/server/services/settings");
+ const a=await fixture(),b=await fixture();
+ const home=await run(a,async c=>c.org);
+ await run(a,c=>settings(c,{type:"settings",name:"Test",home,zone:"UTC",language:"Hindi",currency:"INR",privacy:"private"}));
+ await run(a,c=>write(c,{type:"create",private:true,text:"Synthetic",request:crypto.randomUUID()}));
+ expect((await run(a,exportData)).requirements).toHaveLength(1);
+ expect((await run(b,exportData)).requirements).toHaveLength(0);
+ await run(a,c=>team(c,{type:"createOrg",name:"Fixture"}));
+ await expect(run(a,erase)).rejects.toThrow();
+ await run(b,erase);
+ await expect(run(b,exportData)).rejects.toThrow();
+});

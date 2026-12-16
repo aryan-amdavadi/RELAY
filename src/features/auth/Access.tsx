@@ -4,7 +4,7 @@ import {useState} from "react";
 export function Access({signup=false}:{signup?:boolean}){
   const [error,setError]=useState("");
   const [busy,setBusy]=useState(false);
-  return <main className="wrap"><form className="panel access mx-auto max-w-md p-7 space-y-5" onSubmit={async e=>{
+  return <main className="wrap"><form method="post" className="panel access mx-auto max-w-md p-7 space-y-5" onSubmit={async e=>{
     e.preventDefault();setBusy(true);
     const body=Object.fromEntries(new FormData(e.currentTarget));
     try{

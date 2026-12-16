@@ -21,7 +21,7 @@ export default async function Page({params,searchParams}:Props){
      <b>{r.status.replaceAll("_"," ")} · {r.private?"Private":"Shared"}</b>
      {writer(c.role)&&<Command scope={scope} action={{type:"duplicate",id,request:crypto.randomUUID()}} submit="Duplicate as draft" go="detail"/>}
      {editable&&<Command scope={scope} action={{...target,type:archived?"unarchive":"archive"}} submit={archived?"Restore archive":"Archive"}/>}
-     {editable&&!r.revision&&!archived&&r.creator===c.uid&&<Command scope={scope} action={{...target,type:"delete"}} submit="Delete draft" confirm="Permanently delete this draft?" go="/drafts"/>}
+     {editable&&!r.revision&&!archived&&r.creator===c.uid&&<Command scope={scope} action={{...target,type:"delete"}} submit="Delete draft" confirm="Permanently delete this draft?" go="/drafts"><input aria-label="Confirm password to delete" type="password" name="password" placeholder="Password to delete" required autoComplete="current-password"/></Command>}
     </div>
     {editable&&!archived?<Draft scope={scope} initial={{record:{...target,updatedAt:r.updatedAt.toISOString()},text}}/>:<p className="source">{text}</p>}
     {past&&<details className="panel block-pad" open={!!q.from}>

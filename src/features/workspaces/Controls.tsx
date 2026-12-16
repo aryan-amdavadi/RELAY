@@ -5,7 +5,7 @@ import {perform,message,type Scope} from "./client";
 
 export function Command({scope,action,children,submit,confirm,go}:{scope:Scope;action:object;children?:React.ReactNode;submit:string;confirm?:string;go?:string}){
  const [busy,setBusy]=useState(false),[error,setError]=useState("");
- return <form className="tools" onSubmit={async e=>{
+ return <form method="post" className="tools" onSubmit={async e=>{
    e.preventDefault();
    if(busy||confirm&&!window.confirm(confirm))return;
    setBusy(true);
