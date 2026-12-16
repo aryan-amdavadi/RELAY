@@ -103,3 +103,22 @@ it("finds approved aliases and removes withdrawn snapshots immediately", async (
   await run(a, (c) => publication(c, 12, { action: "unpublish" }));
   expect(await lookup()).toHaveLength(0);
 });
+import { scenario } from "../../src/domain/intelligence/scenario";
+it("adopts a preview as a new unconfirmed revision exactly once", async () => {
+  const a = await fixture(),
+    text = "150 boxes within 12 days";
+  const id = await run(a, (c) =>
+    write(c, { type: "create", text, private: true, request: crypto.randomUUID() }),
+  );
+  await run(a, (c) => write(c, { type: "save", text, id, version: 1 }));
+  const i = (await run(a, (c) => detail(c, id))).intent!;
+  const { action } = scenario(i, "quantity", "200 boxes", i.created);
+  const adopt = () => run(a, (c) => write(c, { ...action, id, version: 2 }));
+  await adopt();
+  expect((await run(a, (c) => detail(c, id))).intent).toMatchObject({
+    revision: 2,
+    confirmed: false,
+    corrections: { quantity: "200 boxes" },
+  });
+  await expect(adopt()).rejects.toMatchObject({ status: 409 });
+});

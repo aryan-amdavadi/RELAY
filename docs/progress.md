@@ -103,3 +103,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 17. introduce optional embedding infrastructure. Single concept-set batches, local or synthetic only. In-memory vectors validated, external embedding and persistent vector search disabled.
 - 18. implement hybrid semantic candidate retrieval. Validated with the intelligence regression suite.
 - 19. introduce ambiguity intelligence. Validated with the intelligence regression suite.
+- 20. implement counterfactual constraint exploration. Validated with the intelligence regression suite.

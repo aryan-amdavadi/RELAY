@@ -303,3 +303,17 @@ it("prioritizes blockers and respects prior responses without waiving them", () 
   ).toBe(false);
   expect(i.ready).toBe(false);
 });
+import { scenario } from "./scenario";
+it("explores a confirmed brief without changing it or inferring market impact", () => {
+  const i = {
+    ...buyerDraft({ ...brief, text: "150 boxes within 12 days under ₹45000" }).intent,
+    confirmed: true,
+  };
+  const before = JSON.stringify(i);
+  const result = scenario(i, "deadline", "within 14 days", brief.now);
+  expect(result.before).not.toBe(result.after);
+  expect(result.action.type).toBe("correct");
+  expect(result.impact).toContain("unknown");
+  expect(JSON.stringify(i)).toBe(before);
+  expect(() => scenario(i, "budget", "more", brief.now)).toThrow();
+});
