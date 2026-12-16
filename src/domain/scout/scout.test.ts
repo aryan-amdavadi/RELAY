@@ -31,3 +31,29 @@ it("keeps production distinct from arrival and exposes deferred questions", () =
   ]);
   expect(coverage(b, rows, "s", 1).matrix.filter((x) => x.status === "DEFERRED_LIMIT")).toHaveLength(3);
 });
+import { identity, options, build } from "./builder";
+import { fingerprint } from "../../server/intelligence/dna";
+const identityData = identity.parse({
+  id: crypto.randomUUID(),
+  revision: 1,
+  org: crypto.randomUUID(),
+  target: {
+    id: crypto.randomUUID(),
+    version: 3,
+    revision: 2,
+    run: crypto.randomUUID(),
+    state: "a".repeat(64),
+    ref: "b".repeat(64),
+  },
+  publication: 2,
+  recipient: crypto.randomUUID(),
+  approval: crypto.randomUUID(),
+  created: new Date(c.asOf).toISOString(),
+});
+const price = check("budget", "₹45,000", "?", "UNKNOWN", "PRICE_MISSING");
+const plan = build(identityData, options.parse({}), b, [price], "NEEDS_CONFIRMATION");
+it("binds canonical content to the actual revision and recipient", () => {
+  expect(fingerprint(plan)).toEqual(fingerprint(JSON.parse(JSON.stringify(plan))));
+  expect(fingerprint(plan)).not.toBe(fingerprint({ ...plan, recipient: crypto.randomUUID() }));
+  expect(options.safeParse({ quantity: 1 }).success).toBe(false);
+});
