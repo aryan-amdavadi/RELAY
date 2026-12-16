@@ -66,3 +66,36 @@ it("resolves exact authorized sources and rebuilds incompatible projections", as
   await run(s, (c) => publication(c, 12, { action: "unpublish" }));
   expect(await read()).toHaveLength(0);
 });
+import { poolFor, sorted, page } from "../../src/server/matching/pool";
+import { demand } from "../../src/server/matching/map";
+import { filters } from "../../src/domain/matching/contracts";
+it("recovers sparse approved rows, deduplicates and pages stably", async () => {
+  const { a, id } = await brief(),
+    { s, pub } = await supplier("Sparse");
+  await run(s, (c) => publication(c, 11, { action: "publish", approved: true }));
+  try {
+    await run(a, async (c) => {
+      const b = demand((await confirmed(c, id, 2, 3, false)).intent);
+      const { all } = await poolFor(c, { ...b, product: "unusual term" }, instant, 500);
+      const visible = await c.db.query(
+        `select s.id from supplier s join passport p on p.profile=s.id and s.org=p.org and s.published=p.version where s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and jsonb_array_length(p."publicView"->'claims')>0`,
+      );
+      expect(all).toHaveLength(visible.rows.length);
+      const [view] = await hydrate(c, [pub], instant);
+      const actual = all.find((x) => x.ref === view.ref)!;
+      expect(actual).toBeDefined();
+      expect(actual.outcome).toBe("NEEDS_CONFIRMATION");
+      const set = Array.from({ length: 21 }, (_, i) => ({ ...actual, ref: String(i) }));
+      const rows = sorted([...set, ...set].reverse());
+      expect(rows).toEqual(sorted(set));
+      const f = filters.parse({}),
+        one = page(rows, f, "run"),
+        two = page(rows, f, "run", one.next!);
+      expect([...one.rows, ...two.rows, ...page(rows, f, "run", two.next!).rows]).toEqual(rows);
+      expect(() => page(rows, f, "another", one.next!)).toThrow();
+      expect(() => page(rows, { ...f, sort: "name" }, "run", one.next!)).toThrow();
+    });
+  } finally {
+    await run(s, (c) => publication(c, 12, { action: "unpublish" }));
+  }
+});

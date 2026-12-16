@@ -127,3 +127,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 6. evaluate service areas capacity and deadlines. Validated with the matching regression suite.
 - 7. evaluate budgets and scoped evidence. Validated with the matching regression suite.
 - 8. resolve coherent supplier options. Validated the supplied synthetic dataset and tested all applicable checks, alternative configurations and shared production.
+- 9. retrieve and order bounded candidate sets. Validated with the matching regression suite.
