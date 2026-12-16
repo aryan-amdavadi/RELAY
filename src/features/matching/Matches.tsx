@@ -196,6 +196,24 @@ export function Matches({ scope, target, terms, editable }: Props) {
             {new Date(data.asOf).toLocaleString("en-IN", { timeZone: data.zone })} {data.zone} · limit{" "}
             {data.limit} · {data.complete ? "Complete scan" : "Partial coverage"}
           </small>
+          <details>
+            <summary>Matching history</summary>
+            {data.history.map((h) => (
+              <p key={h.id}>
+                Revision {h.revision} · {h.created.slice(0, 10)} ·{" "}
+                {h.revision !== target.revision
+                  ? "Historical revision"
+                  : h.id === data.run
+                    ? "This run"
+                    : "Earlier run"}{" "}
+                · limit {h.limit}
+              </p>
+            ))}
+            <small>
+              History preserves revision references. Only current public declarations are displayed. Use
+              the procurement copilot to preview a change before adopting it.
+            </small>
+          </details>
           <div className="match-counts">
             {outcomes.map((k) => (
               <div key={k}>
@@ -375,6 +393,15 @@ export function Matches({ scope, target, terms, editable }: Props) {
                   </button>
                 )}
               </div>
+              {r.differences.length > 0 && (
+                <details>
+                  <summary>What changed?</summary>
+                  <p>Compared with a previous run on revision {data.previousRevision}.</p>
+                  {r.differences.map((line, n) => (
+                    <p key={n}>{line}</p>
+                  ))}
+                </details>
+              )}
               <Details r={r} />
             </article>
           ))}

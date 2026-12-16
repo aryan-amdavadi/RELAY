@@ -208,3 +208,18 @@ it("binds a comparison and reference-only shortlist to the same revision", async
     for (const { s } of suppliers) await run(s, (c) => publication(c, 12, { action: "unpublish" }));
   }
 });
+it("retains historical revision identities, never serves them as current", async () => {
+  const { a, id } = await brief();
+  const first = { id, action: "start", version: 3, revision: 2 };
+  const old = await run(a, (c) => matching(c, first));
+  await run(a, (c) =>
+    write(c, { type: "correct", id, version: 3, field: "quantity", value: "250 boxes" }),
+  );
+  await expect(run(a, (c) => matching(c, first))).rejects.toThrow();
+  await run(a, (c) => write(c, { type: "confirm", id, version: 4 }));
+  const next = await run(a, (c) => matching(c, { ...first, revision: 4, version: 5 }));
+  expect(next.history.map((r) => r.revision)).toEqual([4, 2]);
+  await expect(
+    run(a, (c) => matching(c, { ...first, revision: 4, version: 5, run: old.run, action: "read" })),
+  ).rejects.toThrow();
+});

@@ -39,3 +39,18 @@ it("cannot merge mutually exclusive options or reject an incomplete scan", () =>
     "CONFLICT",
   );
 });
+import { changes } from "./changes";
+it("reruns at the new ceiling without changing the confirmed boundary", () => {
+  const { b, o, c } = inputs({});
+  const time = { asOf: c.asOf, timeZone: c.timeZone };
+  const first = evaluate(b, o, time),
+    next = evaluate({ ...b, totalCeilingMinor: 4499900 }, o, time);
+  expect(first.outcome).toBe("COMPATIBLE");
+  expect(b.totalCeilingMinor).toBe(4500000);
+  expect(next.outcome).toBe("CONFLICT");
+  const lines = changes(
+    { publication: 1, key: "1", reasons: first.checks.map((k) => [k.id, k.verdict, k.reason]) },
+    { ...next, publication: 1, key: "1" },
+  );
+  expect(lines).toEqual(["budget · PASS → FAIL · over budget"]);
+});

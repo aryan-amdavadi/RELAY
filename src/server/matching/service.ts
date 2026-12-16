@@ -1,9 +1,10 @@
 import "server-only";
 import { request, versions, clock, type Request } from "../../domain/matching/contracts";
+import { changes } from "../../domain/matching/changes";
 import { questions } from "../../domain/matching/explain";
 import { ensure, type Context } from "../services/access";
 import { confirmed } from "./sources";
-import { metadata, record, scope, toggle } from "./records";
+import { report, metadata, record, scope, toggle } from "./records";
 import { poolFor, page, sorted } from "./pool";
 import { demand, type Candidate } from "./map";
 import { fingerprint } from "../intelligence/dna";
@@ -98,9 +99,22 @@ export async function matching(
   );
   const identity = fingerprint([c.uid, c.org, run, state, x.id, x.revision, versions]);
   const current = page(list, x.filters, identity, x.cursor);
+  const {
+    rows: [previous],
+  } = await c.db.query(
+    "select number,report from match_run where org=$1 and brief=$2 and (number<$3 or number=$3 and state<>$4) order by created desc,id limit 1",
+    [...scope(c, x), state],
+  );
+  const priorReport = report.safeParse(previous?.report);
   const present = (r: Candidate) => ({
     ...r,
     saved: saved.has(r.ref),
+    differences: priorReport.success
+      ? changes(
+          priorReport.data.items.find((item) => item.ref === r.ref),
+          r,
+        )
+      : [],
     questions: questions(b, r.checks),
   });
   const open = all.flatMap((r) =>
@@ -142,6 +156,7 @@ export async function matching(
     choices,
     rows: current.rows.map(present),
     comparison: selected.map(present),
+    previousRevision: previous ? Number(previous.number) : null,
     history: history.rows.map((r) => ({
       id: String(r.id),
       revision: Number(r.number),

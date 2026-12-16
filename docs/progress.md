@@ -133,3 +133,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 12. enforce run lifecycle and result invalidation. Validated with the matching regression suite.
 - 13. show supplier matches and constraint details. Added confirmed-only results, filters, coverage and accessible explanations. Validated the keyboard and empty filter journey in both Chromium layouts.
 - 14. compare and shortlist supplier options. Validated with the matching regression suite.
+- 15. explain changes across matching runs. Validated with the matching regression suite.
