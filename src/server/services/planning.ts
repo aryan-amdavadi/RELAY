@@ -43,9 +43,35 @@ export async function planning(c: Context, p: Profile) {
     .orderBy(desc(plans.version));
   return {
     ...stock,
+    windows: (
+      await db
+        .select()
+        .from(windows)
+        .where(and(eq(windows.org, c.org), eq(windows.profile, p.id)))
+        .orderBy(desc(windows.version))
+    ).map((r) => r.details as Window),
     zone: pref.zone,
     today: localDate(new Date(), pref.zone),
     entries: rows.map((r) => r.details as Plan),
   };
 }
 export type Planning = Awaited<ReturnType<typeof planning>>;
+import { windows } from "../db/schema";
+import { schedule, type Window } from "../../domain/capacity/calendar";
+export async function addWindow(c: Context, v: number, raw: unknown) {
+  const p = await current(c, v),
+    s = schedule.parse(raw);
+  const plan = await planning(c, p);
+  const item = plan.items.find((r) => r.id === s.capability);
+  ensure(item);
+  const details: Window = {
+    ...s,
+    revision: item.version,
+    zone: plan.zone,
+    observed: new Date().toISOString(),
+  };
+  await drizzle(c.db)
+    .insert(windows)
+    .values({ org: c.org, profile: p.id, capability: item.id, version: v + 1, details });
+  return advance(c, p, "Schedule updated");
+}

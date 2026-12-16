@@ -107,3 +107,24 @@ it("serializes simultaneous capacity edits", async () => {
   ).toHaveLength(1);
   expect((await run(a, async (c) => planning(c, (await profile(c))!))).entries).toHaveLength(1);
 });
+import { addWindow } from "../../src/server/services/planning";
+it("keeps local operating hours and rejects stale calendars", async () => {
+  const a = await studio(),
+    capability = await run(a, (c) => saveClaim(c, 9, { data }));
+  const save = () =>
+    run(a, (c) =>
+      addWindow(c, 10, {
+        capability,
+        kind: "Holiday",
+        from: "2026-12-31",
+        to: "2026-12-31",
+        start: "09:00",
+        end: "17:00",
+      }),
+    );
+  await save();
+  await expect(save()).rejects.toMatchObject({ status: 409 });
+  expect((await run(a, async (c) => planning(c, (await profile(c))!))).windows[0].zone).toBe(
+    "Asia/Kolkata",
+  );
+});

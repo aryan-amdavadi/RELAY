@@ -68,3 +68,26 @@
 .supply .entry {
   grid-template-columns: minmax(0, 1fr);
 }
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin-block: 16px;
+}
+.week > div {
+  background: #f4f4ef;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: 8px;
+}
+.week [data-state="Available by declaration"] {
+  background: #def4e7;
+}
+.week [data-state="Unavailable"] {
+  background: #ffebdd;
+}
+@media (max-width: 760px) {
+  .week {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

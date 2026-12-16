@@ -24,3 +24,31 @@ it("refuses to double count shared bottlenecks or stale rates", () => {
   expect(calc({ ...entry, capability: "other" })).toBeNull();
   expect(remaining([entry], entry.capability, 2, day)).toBeNull();
 });
+import { schedule, availability, calendar } from "./calendar";
+import { localDate } from "./planning";
+it("uses civil days and handles missing schedules, closures and partial capacity", () => {
+  const w = {
+    ...schedule.parse({
+      capability: entry.capability,
+      kind: "Working days",
+      days: "3",
+      from: day,
+      to: day,
+      start: "08:00",
+      end: "18:00",
+    }),
+    revision: 1,
+    zone: "Asia/Kolkata",
+    observed: day,
+  };
+  expect(availability([entry], [], entry.capability, 1, day)).toBe("Unknown");
+  expect(availability([entry], [w], entry.capability, 1, day)).toBe("Available by declaration");
+  expect(availability([entry], [w, { ...w, kind: "Maintenance" }], entry.capability, 1, day)).toBe(
+    "Unavailable",
+  );
+  expect(
+    availability([entry, { ...entry, kind: "Commitment", quantity: 100 }], [w], entry.capability, 1, day),
+  ).toBe("Partially committed");
+  expect(calendar("2024-02-28", 2)[1]).toBe("2024-02-29");
+  expect(localDate(new Date("2026-12-15T19:00Z"), w.zone)).toBe(day);
+});
