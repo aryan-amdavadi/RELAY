@@ -138,3 +138,13 @@ it("preserves outsourcing, conditions and strict limits as declarations", () => 
   expect(draft.claims).toEqual([]);
   expect(draft.facts.every((f) => studioText.slice(f.start, f.end) === f.text)).toBe(true);
 });
+import { ground } from "./provenance";
+const source = { source: "🎁150 boxes", id: "fixture", revision: 4 };
+it("checks original UTF-16 evidence and keeps interpretations unverified", () => {
+  const q = { ...quantity, quote: "150", start: 2, end: 5 };
+  expect(ground(source, q)).toMatchObject({ revision: 4, origin: "AI_EXTRACTION", review: "PENDING" });
+  expect(ground(source, { ...q, start: 1 })).toHaveProperty("evidence", null);
+  expect(ground(source, { ...q, value: "400" }).origin).toBe("AI_SUGGESTION");
+  expect(ground(source, { ...q, quote: "400" }).evidence).toBeNull();
+  expect(ground(source, { ...q, start: 0, end: 1, quote: source.source[0] }).evidence).toBeNull();
+});
