@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { identity, sameOrigin } from "@/server/auth";
-import { ensure, Denied } from "@/server/services/access";
-import { analyze } from "@/server/intelligence/analyze";
+import { identity, sameOrigin } from "../../../server/auth";
+import { ensure, Denied } from "../../../server/services/access";
+import { analyze } from "../../../server/intelligence/analyze";
 export async function POST(req: Request) {
   const headers = { "Cache-Control": "private, no-store" };
   try {

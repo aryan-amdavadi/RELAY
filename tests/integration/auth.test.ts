@@ -22,9 +22,7 @@ it("registers, authenticates, expires and revokes opaque sessions", async () => 
   const get = (r: Response) => identity(new Headers({ cookie: cookie(r) }));
   expect(await get(first)).toBeTruthy();
   expect((await call("sign-up/email", signup)).ok).toBe(false);
-  expect((await call("sign-in/email", { ...credentials, password: crypto.randomUUID() })).ok).toBe(
-    false,
-  );
+  expect((await call("sign-in/email", { ...credentials, password: crypto.randomUUID() })).ok).toBe(false);
   const second = await call("sign-in/email", credentials);
   expect((await call("revoke-other-sessions", {}, cookie(second))).ok).toBe(true);
   expect(await get(first)).toBeNull();
@@ -44,8 +42,7 @@ it("checks a fresh password before deleting a synthetic personal account", async
   const result = await call("sign-up/email", signup);
   const cookie = result.headers.getSetCookie()[0].split(";")[0];
   const id = await identity(new Headers({ cookie }));
-  const org = (await pool().query("select id from organization where personal=$1", [id!.uid])).rows[0]
-    .id;
+  const org = (await pool().query("select id from organization where personal=$1", [id!.uid])).rows[0].id;
   function erase(password: string) {
     return handle(
       new Request(origin + "/api/workspace", {
@@ -85,4 +82,21 @@ it("rejects anonymous workspace requests and stops excessive signup attempts", a
       break;
     }
   expect(limited).toBe(true);
+});
+it("denies anonymous and cross-origin intelligence requests", async () => {
+  const { POST } = await import("../../src/app/api/intelligence/route");
+  for (const [from, status] of [
+    [origin, 401],
+    ["https://invalid.example", 403],
+  ] as const) {
+    const r = await POST(
+      new Request(origin + "/api/intelligence", {
+        method: "POST",
+        headers: { origin: from, host: new URL(origin).host, "content-type": "application/json" },
+        body: "{}",
+      }),
+    );
+    expect(r.status).toBe(status);
+    expect(r.headers.get("Cache-Control")).toContain("no-store");
+  }
 });

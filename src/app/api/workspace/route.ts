@@ -1,5 +1,5 @@
-import { configure } from "@/server/intelligence/policy";
-import { candidates } from "@/server/intelligence/search";
+import { configure } from "../../../server/intelligence/policy";
+import { candidates } from "../../../server/intelligence/search";
 import { supplierCommand } from "../../../server/services/portal";
 import { settings, erase } from "../../../server/services/settings";
 import { library } from "../../../server/services/library";

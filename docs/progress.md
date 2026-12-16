@@ -114,3 +114,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 28. validate AI privacy and adversarial boundaries. Guarded policy, source, external task and provider, cache after membership revocation and accounting after erasure. Global totals retain usage without deleted references.
 - 29. validate hybrid intelligence user journeys. Combined signed-in lab and buyer steps to respect existing signup limits. Wait for refresh before displaying saved status. Browser coverage includes WebKit, Chromium desktop and mobile emulation.
 - 30. benchmark semantic retrieval and processing. Recorded local timings and plans in intelligence-performance.md. Broad searches remain workload-sensitive.
+- Integration repair after checkpoint 30. The full suite caught two route imports unavailable to Vitest. Used the existing relative API import convention and added anonymous and cross-origin rejection checks.
