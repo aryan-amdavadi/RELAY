@@ -34,7 +34,24 @@ test("PostgreSQL draft and session survive a production server restart", async (
         await page.getByRole("button", { name: "Create account" }).click();
         await page.locator("#draft").fill("Recovered after restart");
         await expect(page.getByText(/Saved ·/)).toBeVisible();
+        await page.goto(url + "/team");
+        await page.getByLabel("Organization name").fill("Fictional restart lab");
+        await page.getByRole("button", { name: "Create organization" }).click();
+        await expect(page.getByLabel("Active workspace").locator("option:checked")).toHaveText(
+          "Fictional restart lab",
+        );
+        await page.goto(url + "/supplier");
+        for (const key of ["name", "description", "admin", "type"])
+          await page.locator('main [name="' + key + '"]').fill("Fictional restart fixture");
+        await page.getByRole("button", { name: "Save and continue" }).click();
+        await expect(page.getByText("Step 2 of 9")).toBeVisible();
       } else {
+        await page.goto(url + "/supplier");
+        await expect(page.getByText("Step 2 of 9")).toBeVisible();
+        await page.getByText("Previous step").click();
+        await expect(page.locator('main [name="name"]')).toHaveValue("Fictional restart fixture");
+        await page.getByLabel("Active workspace").selectOption({ label: "Personal" });
+        await expect(page.getByText(/Personal workspace · OWNER/)).toBeVisible();
         await page.goto(url + "/drafts");
         await page.getByRole("link", { name: /Recovered after restart/ }).click();
         await expect(page.locator("#draft")).toHaveValue("Recovered after restart");
