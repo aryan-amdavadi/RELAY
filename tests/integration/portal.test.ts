@@ -25,3 +25,26 @@ it("counts only stored portal activity", async () => {
   expect(counts.active).toBe(0);
   expect(rows).toHaveLength(9);
 });
+import { saveClaim, claims } from "../../src/server/services/claims";
+const data = {
+  name: "Fictional boxes",
+  unit: "boxes",
+  min: "100",
+  max: "500",
+  status: "ACTIVE",
+  visibility: "MARKETPLACE_VISIBLE",
+  support: "SUPPORTED",
+  materials: "Paper",
+};
+it("appends capability revisions and restores without reactivating", async () => {
+  const a = await studio();
+  const id = await run(a, (c) => saveClaim(c, 9, { data }));
+  await run(a, (c) => saveClaim(c, 10, { id, data: { ...data, max: "600" } }));
+  await run(a, (c) => saveClaim(c, 11, { id, action: "restore", revision: 1 }));
+  const p = await run(a, profile);
+  expect((await run(a, (c) => claims(c, p!)))[0]).toMatchObject({
+    version: 3,
+    max: 500,
+    spec: { status: "DRAFT" },
+  });
+});

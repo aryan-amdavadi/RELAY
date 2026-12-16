@@ -1,4 +1,5 @@
 import "server-only";
+import { saveClaim } from "./claims";
 import { z } from "zod";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { and, eq } from "drizzle-orm";
@@ -94,5 +95,6 @@ export async function supplierCommand(c: Context, raw: unknown) {
       payload: z.looseObject({ action: z.string() }),
     })
     .parse(raw);
+  if (["claim", "restore"].includes(payload.action)) return saveClaim(c, version, payload);
   return onboarding(c, version, payload);
 }
