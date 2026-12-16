@@ -1,6 +1,6 @@
 # RELAY — From Intent to Fulfillment
 
-RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. No accounts, credentials, external data, messages or purchases are involved.
+RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. Phase 03 adds persistent, authenticated personal and team workspaces. Guests can still explore without signing in.
 
 ## Run locally
 
@@ -8,12 +8,19 @@ Use Node 22.18.0 and pnpm 11.18.0, the versions tested for this milestone. From 
 
 ```sh
 pnpm install --frozen-lockfile
-pnpm dev
+pnpm db:up
+pnpm db:migrate
+pnpm db:check
+pnpm dev --hostname 127.0.0.1
 ```
 
-Open [localhost:3000](http://localhost:3000). The app serves its own font and illustration. No environment file is required.
+Open [the guest demo](http://127.0.0.1:3000) or [register](http://127.0.0.1:3000/sign-up). The app serves its own font and illustration. No environment file is required.
 
-## Analyze a requirement
+Use Docker Compose or native PostgreSQL. See [setup](docs/local-development.md), [database](docs/database.md), [authentication](docs/authentication.md), [workspaces](docs/workspaces.md), [permissions](docs/authorization.md), [persistence](docs/requirement-persistence.md), [history](docs/revision-history.md), [privacy](docs/privacy-and-security.md), [validation](docs/testing.md) and [Git checkpoints](docs/git-workflow.md).
+
+In the dashboard, choose visibility before typing. Drafts autosave. Analyze and answer questions, then explicitly confirm. Use Team to create a shared workspace. Invitations are local and require a verified synthetic recipient. Use Import draft from the guest page to explicitly copy just the description into your active private workspace.
+
+## Analyze a guest requirement
 
 Select **Try an example** or **Clear**, enter a requirement and choose **Analyze requirement** (Ctrl or Cmd + Enter). Try “150 boxes in Ahmedabad within 12 days, under ₹30,000, minimum budget ₹40,000.” Resolve the budget with “Under ₹48,000”. Select a field to inspect its source. Review the complete brief before confirming. Edit and compare changes under **History**. Restoring appends an unconfirmed revision.
 
@@ -32,10 +39,12 @@ Read the [intent engine guide](docs/intent-engine.md), [schema](docs/intent-sche
 ## Verify
 
 ```sh
+RELAY_TARGET=test pnpm db:migrate
 pnpm exec playwright install --only-shell chromium
 pnpm lint
 pnpm typecheck
 pnpm test
+pnpm test:integration
 pnpm build
 pnpm test:e2e
 ```

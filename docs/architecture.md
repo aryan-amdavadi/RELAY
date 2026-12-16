@@ -41,3 +41,19 @@ INR inputs accept plain digits or Indian grouping and up to two decimals. The do
 The composer calls the pure deterministic compiler in the browser. It never imports server providers. Review state depends on the original text, a fixed creation instant and explicit buyer corrections. Revisions recompute derived amounts, eligibility and questions. Only a buyer action on a ready brief can confirm it.
 
 The adapter returns the entire confirmed intent plus a Phase 01 projection where representable. A range, estimate, unit budget, non-integer quantity or unsupported time window can leave that projection null. Extra mandatory terms and exclusions travel as unchecked constraints. They prevent feasibility even when all basic checks pass. The original sample remains a separate quote source. No manual or analyzed brief receives the demo quotes.
+
+## Phase 03 private workspaces
+
+The static guest route remains separate from dynamic authenticated pages. Next.js server components authorize page reads. Same-origin route handlers authorize state changes. Client components receive scoped view data and submit typed actions. Zod validates commands. The server reconstructs intent from text and trusted historical records.
+
+| Location | Responsibility |
+| --- | --- |
+| src/app | Dashboard, requirements, drafts, activity, team, settings, access pages and API routes |
+| src/features/auth and src/features/workspaces | Sign-in forms, shell, draft editor, library, controls and persisted review |
+| src/domain/workspaces | Role and ownership policies |
+| src/domain/procurement/suppliers.ts | Capability input contract and evidence validity |
+| src/server/auth and src/server/db | Better Auth, Drizzle, pool lifecycle, schema and migrations |
+| src/server/services | Transactional authorization, teams, settings, procurement, feed and suppliers |
+| scripts and tests/integration | Local database tooling, synthetic fixtures and real PostgreSQL validation |
+
+Supplier profiles are tenant-owned and private by default. Capability records retain service, materials, bounds, units, lead-time basis, region, customization, capacity notes and observation windows. Evidence has provenance, a verification method and bounded metadata. The manager-only repository rejects self-assigned independent verification. Future-dated evidence is unknown and expired evidence is not current. Historical fulfillment never establishes present availability. No discovery, public supplier UI or external outreach is enabled.

@@ -1,0 +1,7 @@
+# Authentication
+
+Better Auth 1.7.30 uses the [Drizzle adapter](https://better-auth.com/docs/adapters/drizzle) with node-postgres. The [Next.js integration](https://better-auth.com/docs/integrations/next) uses server session lookups. A restricted route invokes the library handler for email registration, email sign-in, sign-out and revoking other sessions. It returns status and cookies only. Password hashing and session signing are library responsibilities. User, account, session and verification are the sole authentication tables.
+
+Passwords are 10–128 characters. Signed cookies are HTTP-only and SameSite Lax with separate development and test prefixes. Secure is enabled for HTTPS origins. Sessions have a seven-day expiry configuration and no cookie session cache. The workspace transaction rechecks the database session. Local sign-up and sign-in limits use Better Auth in-process counters with a shared loopback identity. Errors avoid disclosing accounts or internal exceptions.
+
+There is no live verification, recovery, OAuth or passkey workflow. For local invitation exercises register synthetic addresses ending in @example.test. A trusted local operator may mark the recipient verified with `pnpm db:verify recipient@example.test`. This is a development simulation only. Never accept this as proof of email ownership in a public environment. Implement verified email and recovery via the authentication library before a pilot. Configure trusted origins, HTTPS, shared rate limits, monitoring and real secret management before deployment.

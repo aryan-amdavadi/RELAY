@@ -1,0 +1,9 @@
+# Privacy and security
+
+Use synthetic data. Guest descriptions and revisions stay in memory unless the buyer explicitly imports text. Authenticated descriptions autosave to the selected local PostgreSQL workspace. Users should choose visibility before typing. No external model, mail, supplier, tracking or payment service is connected.
+
+Same-origin JSON mutations require a matching host and allowed origin. Browser tokens are handled by Better Auth cookies. Authentication logs are disabled. Public errors omit database exceptions. Audit rows carry identifiers, event type and time, without descriptions, tokens or passwords. The ordinary activity feed checks resource visibility again. Revoked sessions fail database checks. Activity is not a complete authentication audit log.
+
+Settings export downloads the current profile, preferences and authored records and revisions in the active workspace. Protect the downloaded JSON. Draft and account deletion require a password. Account deletion also requires typing DELETE. It removes the user, sessions, account, memberships, associated invitations and private requirements. A shared organization owner must transfer ownership first. Shared content may still contain identifying information supplied by the buyer. No automatic anonymization of free text or backups is provided.
+
+This is local infrastructure. Before public use, add least-privilege database roles, backup and retention controls, proper secret rotation, request size limits, distributed abuse protection, verified email, recovery, TLS and an independent privacy and security review. Local operator verification and the isolated CI service are inappropriate for production. Already-rendered content in another tab can stay visible until reload. Server-side checks prevent stale tabs from authorizing new writes.

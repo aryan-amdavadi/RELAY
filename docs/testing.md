@@ -1,0 +1,19 @@
+# Validation
+
+Follow [local development](local-development.md) for database setup. Run from the project root.
+
+```sh
+pnpm exec playwright install --only-shell chromium
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm test:integration
+pnpm build
+pnpm test:e2e
+```
+
+For the extended run install WebKit with `pnpm exec playwright install webkit` and run `RELAY_WEBKIT=1 pnpm test:e2e`. Production test servers bind to loopback ports 3191, 3193 and 3194. They select relay_test. Keep browser traces off and only use generated fixture accounts.
+
+The integration suite covers database identity, empty migrations, rollback, registration, session expiration and revocation, origin rejection, throttling, deletion, workspace membership, invitation races, private and shared authorization, exports, counts, revisions, conflicts, pagination and capability evidence. The restart test terminates only its own child Next.js server and checks the session and draft against a new process.
+
+CI uses a disposable PostgreSQL 17 service with synthetic test-only trust authentication on loopback. It installs the frozen lockfile, prepares keys, migrates, checks the database, lints, checks types, runs both Vitest suites, builds and exercises Chromium. No hosted execution is claimed.

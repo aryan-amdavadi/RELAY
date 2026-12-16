@@ -33,3 +33,29 @@ The parser supports bounded vocabulary and single-order briefs. Rich terms remai
 ## Phase 03 baseline
 
 Verified main at `5aac0be` with the expected nine commits. Frozen install, lint, typecheck, 100 Vitest cases, build and 20 Chromium and WebKit browser cases passed locally. The sole untracked build guide is preserved. Docker Compose is installed but the daemon was unavailable. PostgreSQL 14.23 tools are installed.
+
+## Phase 03 completion · 16 December 2026
+
+Implemented private personal and organization workspaces on main. Registration creates a personal workspace transactionally. The new dashboard, requirement library, activity feed, team and settings pages use authorized PostgreSQL data. Better Auth handles password and session management. The server checks current membership, role, visibility and version inside transactions. See [architecture](architecture.md), [permissions](authorization.md) and [privacy](privacy-and-security.md).
+
+The existing compiler now supports persistent analysis, corrections and explicit confirmation. The authenticated editor stores mutable drafts separately from versioned history. Changes invalidate confirmation. Restoration appends a revision. Private drafts remain author-only, including in search, counts, activity and exports. Guest analysis stays in memory. Explicit import copies text alone. Supplier records and evidence are private infrastructure only.
+
+### Local validation
+
+| Check | Result |
+| --- | --- |
+| Frozen install, lint, strict type checking, production build | Passed |
+| Native PostgreSQL 14.23 | Development and test startup, all three migrations and connection checks passed |
+| Fresh disposable test database | Migrations applied twice successfully |
+| Vitest | 101 unit and 18 integration tests passed |
+| Chromium | 12 desktop and 12 emulated mobile tests passed |
+| WebKit | Four guest intent cases passed |
+| Development sign-in page | HTTP 200 |
+
+The browser suite covered the original fictional offers, guest intent review, approved import, registration, confirmation, revision comparison and restoration, switching, sign-in recovery and stale edits. Both Chromium layouts recovered a draft and session across a production server restart. The final run includes fixes for pending edits on navigation and early input before React attached autosave handlers. The deletion tests used disposable synthetic accounts. See [testing](testing.md) for repeatable commands.
+
+### Boundaries and next steps
+
+Docker Compose configuration was validated. The daemon was unavailable, so the local runs used native PostgreSQL. Hosted GitHub Actions, PostgreSQL 17 under Compose, authenticated WebKit, Firefox, physical devices and assistive technology were not exercised. Email ownership is simulated locally. Localization choices are preferences only. No live messaging, external AI, discovery, push or deployment occurred.
+
+The 18 planned checkpoints and two additional fixes establish a local foundation for a future phase. Before a public pilot, address the [security prerequisites](privacy-and-security.md) and test operational recovery. Phase 04 has not started. See the [roadmap](roadmap.md).

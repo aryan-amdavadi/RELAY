@@ -31,7 +31,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - Read `docs/intent-engine.md`, `docs/intent-schema.md` and `docs/ai-provider-architecture.md` before changing interpretation.
 - Preserve original UTF-16 evidence offsets, explicit uncertainty and buyer correction precedence. Inject a reference instant for relative dates. Keep INR in integer paise.
 - Treat provider responses as untrusted suggestions. Never let model output confirm a draft, change a quotation, bypass a blocker or initiate an external action.
-- Preserve revision lineage and the separate Phase 01 demo boundary. Keep real input out of test fixtures, analytics, logs, browser traces and persistent storage.
+- Preserve revision lineage and the separate Phase 01 demo boundary. Keep real input out of test fixtures, analytics, logs and browser traces. Persist only authorized workspace data.
 - Add synthetic regression cases for new patterns. Run the original buyer journeys alongside intent tests and record coverage and limitations.
 
 ## Permanent Git checkpoint protocol
