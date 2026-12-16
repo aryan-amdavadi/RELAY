@@ -1,3 +1,4 @@
+import { proofStatus } from "@/domain/evidence/freshness";
 import { Upload } from "./Upload";
 import type { PortalContext } from "@/domain/suppliers/profile";
 import type { Inventory } from "@/server/services/resources";
@@ -31,7 +32,8 @@ export function Vault({
         <div className="entry" key={r.id}>
           <b>{r.scope}</b>
           <span>
-            {r.metadata.type} · {r.review} · {r.kind}
+            {r.metadata.type} · {r.review} · {proofStatus(r, new Date()).state} ·{" "}
+            {proofStatus(r, new Date()).fresh}
           </span>
           <small>
             Evidence {r.id} · Expires {r.expires.toISOString()} · v{r.revision}

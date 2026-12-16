@@ -9,14 +9,14 @@ export async function metrics(c: Context, id: string) {
   } = await c.db.query<{
     active: number;
     draft: number;
-    review: number;
+
     expiring: number;
     declarations: number;
   }>(
     `select
 count(*) filter(where spec->>'status'='ACTIVE')::int active,
 count(*) filter(where spec->>'status'='DRAFT')::int draft,
-count(*) filter(where expires<=now() or observed<now()-interval '90 days')::int review,
+
 (select count(*)::int from evidence e join capability k on e.org=k.org and e.capability=k.id where k.org=$1 and k.profile=$2 and e.expires between now() and now()+interval '14 days') expiring,
 (select count(*)::int from availability_window where org=$1 and profile=$2) declarations
 from capability where org=$1 and profile=$2`,
@@ -27,4 +27,27 @@ from capability where org=$1 and profile=$2`,
     args,
   );
   return { counts, rows };
+}
+import { proofs } from "./vault";
+import { planning } from "./planning";
+import type { Profile } from "./portal";
+import { freshness, intervals, proofStatus } from "../../domain/evidence/freshness";
+export async function reviewDue(c: Context, p: Profile, now = new Date()) {
+  const { items, entries, windows } = await planning(c, p);
+  const evidence = await proofs(c, p);
+  const due = new Map<string, string>();
+  for (const i of items) if (freshness(i, now) !== "CURRENT") due.set(i.id, "Claim " + freshness(i, now));
+  for (const e of evidence)
+    if (proofStatus(e, now).fresh !== "CURRENT")
+      due.set(e.capability, "Evidence " + proofStatus(e, now).fresh);
+  for (const a of [...entries, ...windows])
+    if (
+      a.to >= now.toISOString().slice(0, 10) &&
+      freshness({ observed: new Date(a.observed), expires: null }, now, intervals.availability) !==
+        "CURRENT"
+    )
+      due.set(a.capability, "Reconfirm capacity or schedule");
+  return items
+    .filter((i) => due.has(i.id))
+    .map((i) => ({ id: i.id, name: i.process, reason: due.get(i.id) }));
 }

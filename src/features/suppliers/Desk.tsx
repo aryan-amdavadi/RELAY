@@ -13,7 +13,7 @@ import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
 import type { Context } from "@/server/services/access";
-import { metrics } from "@/server/services/metrics";
+import { metrics, reviewDue } from "@/server/services/metrics";
 const tabs = [
   ["overview", "Overview"],
   ["profile", "Business profile"],
@@ -57,6 +57,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
           </details>
         </section>
       );
+    const due = await reviewDue(c, p);
     const { counts, rows } = await metrics(c, p.id);
     return (
       <>
@@ -77,7 +78,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
               {Object.entries({
                 "Active capabilities": counts.active,
                 "Draft capabilities": counts.draft,
-                "Due for review": counts.review,
+                "Due for review": due.length,
                 "Evidence expiring in 14 days": counts.expiring,
               }).map(([name, count]) => (
                 <div key={name}>
@@ -91,6 +92,11 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
                 ? counts.declarations + " availability entries"
                 : "Availability unknown · No schedule declared."}
             </p>
+            {due.map((i) => (
+              <a href="/supplier?tab=capabilities" key={i.id}>
+                {i.name} · {i.reason} →
+              </a>
+            ))}
             {!counts.active && (
               <div className="notice">
                 Describe your first capability and review its limits before sharing.

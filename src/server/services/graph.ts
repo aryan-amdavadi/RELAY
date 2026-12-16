@@ -3,7 +3,7 @@ import { drizzle } from "drizzle-orm/node-postgres";
 import { and, eq } from "drizzle-orm";
 import { Graph, type Relation, type Vertex } from "../../domain/capability-graph/graph";
 import { list } from "../../domain/capabilities/schema";
-import { evidenceAt } from "../../domain/procurement/suppliers";
+import { proofStatus } from "../../domain/evidence/freshness";
 import { inventory } from "./resources";
 import type { Profile } from "./portal";
 import type { Context } from "./access";
@@ -64,12 +64,7 @@ export async function graph(c: Context, p: Profile, now = new Date()) {
     [org, p.id],
   );
   for (const r of rows) {
-    const state = evidenceAt(
-      r.revision === r.version && r.review !== "REVOKED" ? r.kind : "UNKNOWN",
-      r.observed,
-      r.expires,
-      now,
-    );
+    const { state } = proofStatus(r, now);
     g.link(
       r.capability,
       "SUPPORTED_BY",
