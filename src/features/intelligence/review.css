@@ -1,0 +1,49 @@
+.office .intel {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.office .intel summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.office .intel summary::marker {
+  color: #ba4616;
+}
+.office .intel fieldset,
+.office .intel .entry,
+.office .intel details[open] {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.office .intel fieldset {
+  border: 0;
+  padding: 0;
+  margin-top: 16px;
+}
+.office .intel label {
+  display: grid;
+  gap: 6px;
+  max-width: 100%;
+  font-size: 0.93rem;
+}
+.office .intel mark {
+  padding: 2px 5px;
+  background: #ffebdd;
+}
+.office .intel .entry {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+.office .intel input,
+.office .intel button {
+  max-width: 100%;
+  white-space: normal;
+}
+.office .intel small {
+  line-height: 1.5;
+}
+.office .intel .tools button {
+  min-height: 40px;
+}

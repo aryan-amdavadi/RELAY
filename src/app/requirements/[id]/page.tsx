@@ -1,3 +1,5 @@
+import { Buyer } from "@/features/intelligence/Buyer";
+import { intentDNA } from "@/server/intelligence/dna";
 import { privatePage } from "@/features/workspaces/Shell";
 import { SavedReview } from "@/features/workspaces/SavedReview";
 import { Command } from "@/features/workspaces/Controls";
@@ -80,8 +82,7 @@ export default async function Page({ params, searchParams }: Props) {
             <summary>Revision history · {r.revision}</summary>
             {past.rows.map((v) => (
               <p className="entry" key={v.number}>
-                Revision {v.number} · {v.origin} · {v.name ?? "Former member"} ·{" "}
-                {v.created.toISOString()}
+                Revision {v.number} · {v.origin} · {v.name ?? "Former member"} · {v.created.toISOString()}
               </p>
             ))}
             <form className="tools">
@@ -125,7 +126,16 @@ export default async function Page({ params, searchParams }: Props) {
           </details>
         )}
         {editable && !archived && intent && r.status !== "DRAFT" && (
-          <SavedReview scope={scope} intent={intent} version={r.version} />
+          <>
+            <Buyer
+              key={r.version}
+              scope={scope}
+              intent={intent}
+              version={r.version}
+              digest={intentDNA(intent).fingerprint}
+            />
+            <SavedReview scope={scope} intent={intent} version={r.version} />
+          </>
         )}
       </>
     );
