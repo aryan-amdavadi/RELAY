@@ -45,7 +45,7 @@ export async function poolFor(
   const publications = await hydrate(c, ids, t);
   ensure(publications.length === ids.length, 409);
   const all = sorted(publications.map((p) => candidate(p, b, t)));
-  return { all, truncated };
+  return { all, truncated, ids };
 }
 export function page(rows: Candidate[], filters: Filters, identity: string, cursor?: string) {
   const tag = fingerprint([identity, filters, rows.map((r) => r.ref)]);
