@@ -12,6 +12,7 @@ export const scopeSchema = z.object({
 
 export const requirementSchema = scopeSchema.extend({
   budgetPaise: positive,
+  unchecked: z.array(text).optional(),
   operator,
   days: positive,
 });

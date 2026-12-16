@@ -76,9 +76,10 @@ export function evaluateOffer(requirement: Requirement, offer: Offer) {
   } satisfies Record<string, Check>;
 
   const results = Object.values(checks);
+  const unchecked = req.unchecked ?? [];
   const verdict: Verdict = results.some(c => c.status === "fail") ? "INCOMPATIBLE"
-    : results.some(c => c.status === "unknown") ? "NEEDS_CONFIRMATION" : "FEASIBLE";
-  return { offer: quote, checks, verdict };
+    : unchecked.length || results.some(c => c.status === "unknown") ? "NEEDS_CONFIRMATION" : "FEASIBLE";
+  return { offer: quote, checks, verdict, unchecked };
 }
 
 export type Evaluation = ReturnType<typeof evaluateOffer>;
