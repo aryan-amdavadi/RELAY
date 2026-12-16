@@ -1,0 +1,22 @@
+import {it,expect,afterAll} from "vitest";
+import {fixture,run} from "./helpers";
+import {close} from "../../src/server/db";
+import {team} from "../../src/server/services/teams";
+import {write,detail} from "../../src/server/services/requirements";
+import {feed} from "../../src/server/services/summary";
+afterAll(close);
+it("isolates private activity and commits safe metadata atomically",async()=>{
+ const owner=await fixture(),member=await fixture();
+ await run(owner,c=>team(c,{type:"createOrg",name:"Test"}));
+ const id=await run(owner,c=>team(c,{type:"invite",email:member.email,role:"MEMBER"}));
+ await run(member,c=>team(c,{type:"accept",id}));
+ const create={type:"create",text:"Hidden test brief",private:true,request:crypto.randomUUID()};
+ const draft=await run(member,c=>write(c,create));
+ await expect(run(owner,c=>detail(c,draft))).rejects.toThrow();
+ expect((await run(owner,c=>feed(c))).some(x=>x.kind==="Requirement created")).toBe(false);
+ expect((await run(member,c=>feed(c))).some(x=>x.kind==="Requirement created")).toBe(true);
+ const logs=()=>run(owner,c=>c.db.query("select kind,resource from audit where org=$1 and kind='Requirement created'",[c.org]));
+ expect(JSON.stringify((await logs()).rows)).not.toContain(create.text);
+ await expect(run(member,async c=>{await write(c,{...create,request:crypto.randomUUID()});throw Error("Abort fixture");})).rejects.toThrow();
+ expect((await logs()).rowCount).toBe(1);
+});
