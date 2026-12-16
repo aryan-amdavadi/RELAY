@@ -292,3 +292,14 @@ it("isolates vector spaces and falls back on invalid or incompatible vectors", a
   ])
     expect(similarity(v, { ...v, ...delta })).toBeNull();
 });
+import { clarify } from "./ambiguity";
+it("prioritizes blockers and respects prior responses without waiving them", () => {
+  const i = buyerDraft({ ...brief, text: "premium boxes" }).intent;
+  const questions = clarify(i);
+  expect(questions).toHaveLength(3);
+  expect(questions[0].level).toBe("BLOCKING");
+  expect(
+    clarify({ ...i, deferred: [questions[0].field] }).some((q) => q.field === questions[0].field),
+  ).toBe(false);
+  expect(i.ready).toBe(false);
+});

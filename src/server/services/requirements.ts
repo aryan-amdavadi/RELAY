@@ -26,7 +26,12 @@ const input = z.discriminatedUnion("type", [
     field: z.enum(keys),
     value: z.string().trim().min(1).max(300),
   }),
-  z.strictObject({ type: z.literal("defer"), ...target, field: z.enum(keys) }),
+  z.strictObject({
+    type: z.literal("defer"),
+    ...target,
+    field: z.enum(keys),
+    reason: z.enum(["Unknown", "Not applicable", "Decide later"]).optional(),
+  }),
 ]);
 function parse(text: string, id: string, now: string) {
   try {
@@ -136,7 +141,7 @@ export async function write(c: Context, raw: unknown) {
       next.revision,
       c.uid,
       intentSchema.parse(next),
-      a.type,
+      a.type === "defer" && a.reason ? "defer · " + a.field + " · " + a.reason : a.type,
       changed,
       a.type === "restore" ? a.from : null,
       intentDNA(next),

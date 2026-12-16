@@ -102,3 +102,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. implement semantic retrieval infrastructure. PostgreSQL lexical and structured query ran on the test database. pg_available_extensions returned no vector extension.
 - 17. introduce optional embedding infrastructure. Single concept-set batches, local or synthetic only. In-memory vectors validated, external embedding and persistent vector search disabled.
 - 18. implement hybrid semantic candidate retrieval. Validated with the intelligence regression suite.
+- 19. introduce ambiguity intelligence. Validated with the intelligence regression suite.
