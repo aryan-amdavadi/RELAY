@@ -1,4 +1,5 @@
 import "server-only";
+import { intentDNA } from "../intelligence/dna";
 import { z } from "zod";
 import { compile } from "../../domain/intent/compiler";
 import { sourceSchema, intentSchema, type Intent } from "../../domain/intent/schemas";
@@ -128,7 +129,7 @@ export async function write(c: Context, raw: unknown) {
   const status = next.confirmed ? "CONFIRMED" : next.ready ? "READY_FOR_REVIEW" : "NEEDS_CLARIFICATION";
   const changed = before ? difference(before, next) : keys.filter((k) => next.fields[k].value);
   await c.db.query(
-    `insert into revision(org,brief,number,actor,snapshot,origin,changed,restored) values($1,$2,$3,$4,$5,$6,$7,$8)`,
+    `insert into revision(org,brief,number,actor,snapshot,origin,changed,restored,dna) values($1,$2,$3,$4,$5,$6,$7,$8,$9)`,
     [
       c.org,
       r.id,
@@ -138,6 +139,7 @@ export async function write(c: Context, raw: unknown) {
       a.type,
       changed,
       a.type === "restore" ? a.from : null,
+      intentDNA(next),
     ],
   );
   if (next.confirmed)

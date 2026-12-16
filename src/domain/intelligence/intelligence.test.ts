@@ -240,3 +240,12 @@ it("maps reviewed aliases without substituting adjacent processes", () => {
   ).toEqual(["foil-stamping", "personalization", "variable-data-printing"]);
   expect(concepts("uncoating")).toHaveLength(0);
 });
+import { intentDNA, fingerprint } from "../../server/intelligence/dna";
+it("fingerprints canonical fields independently of identity and update time", () => {
+  const { intent } = buyerDraft(brief);
+  expect(fingerprint({ a: 1, b: 2 })).toEqual(fingerprint({ b: 2, a: 1 }));
+  expect(intentDNA(intent).fingerprint).toBe(
+    intentDNA({ ...intent, id: "other", revision: 7 }).fingerprint,
+  );
+  expect(intentDNA(intent).fingerprint).not.toBe(intentDNA({ ...intent, confirmed: true }).fingerprint);
+});

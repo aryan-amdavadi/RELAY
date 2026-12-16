@@ -20,3 +20,26 @@ it("separates opt in, revocation and workspace policy", async () => {
   for (const x of ["fixture@example.test", "Aadhaar", "confidential", "account no", "API key"])
     expect(sensitive(x)).toBe(true);
 });
+import { write, detail } from "../../src/server/services/requirements";
+it("attaches private DNA to each saved revision", async () => {
+  const a = await fixture();
+  await run(a, async (c) => {
+    const text = "150 boxes under ₹45000";
+    const id = await write(c, { type: "create", text, request: crypto.randomUUID(), private: true });
+    for (const type of ["save", "correct"]) {
+      const { record } = await detail(c, id);
+      await write(c, {
+        type,
+        id,
+        version: record.version,
+        ...(type === "save" ? { text } : { field: "quantity", value: "200 boxes" }),
+      });
+    }
+    const { rows } = await c.db.query(
+      "select dna from revision where org=$1 and brief=$2 order by number",
+      [c.org, id],
+    );
+    expect(rows.map((r) => r.dna.revision)).toEqual([1, 2]);
+    expect(rows[0].dna.fingerprint).not.toBe(rows[1].dna.fingerprint);
+  });
+});
