@@ -1,3 +1,4 @@
+import { Supplier } from "../intelligence/Supplier";
 import { Compile } from "./Compile";
 import { compile } from "@/domain/capabilities/compiler";
 import { Form, type Field } from "./Form";
@@ -97,6 +98,7 @@ export function Capability({ ctx, items }: { ctx: PortalContext; items: Claims }
           <small>
             {r.min ?? "?"} – {r.max ?? "?"} {r.unit} · {r.spec.materials || "Materials unknown"}
           </small>
+          <Supplier ctx={ctx} id={r.id} version={r.version} spec={r.spec} />
           <details>
             <summary>Review or edit specification</summary>
             <Form

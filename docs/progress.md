@@ -105,3 +105,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 19. introduce ambiguity intelligence. Validated with the intelligence regression suite.
 - 20. implement counterfactual constraint exploration. Validated with the intelligence regression suite.
 - 21. build contextual procurement assistant. Validated with the intelligence regression suite.
+- 22. build contextual supplier assistant. Validated with the intelligence regression suite.
