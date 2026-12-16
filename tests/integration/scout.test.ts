@@ -145,3 +145,26 @@ it("keeps drafts out of supplier searches and opening distinct from acceptance",
     await cleanup();
   }
 });
+import { respond } from "../../src/server/scout/responses";
+it("resumes a private answer draft and deduplicates simultaneous submissions", async () => {
+  const { a, s, d, send, cleanup } = await prepared();
+  try {
+    await send();
+    const req = {
+      id: d.id,
+      version: 3,
+      operation: "save",
+      request: crypto.randomUUID(),
+      data: { answers: [{ id: "budget", state: "UNKNOWN" }] },
+    };
+    await run(s, (c) => respond(c, req));
+    const read = (side: string) => ({ id: d.id, side });
+    expect((await run(a, (c) => detail(c, read("buyer")))).draft).toBeNull();
+    expect((await run(s, (c) => detail(c, read("supplier")))).draft).toMatchObject(req.data);
+    const submit = () => run(s, (c) => respond(c, { ...req, version: 4, operation: "submit" }));
+    expect(await Promise.all([submit(), submit()])).toEqual([{ number: 1 }, { number: 1 }]);
+    expect((await run(a, (c) => detail(c, read("buyer")))).state).toBe("PARTIALLY_ANSWERED");
+  } finally {
+    await cleanup();
+  }
+});
