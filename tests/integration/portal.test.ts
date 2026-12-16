@@ -175,3 +175,26 @@ it("publishes only a saved approved revision, isolates edits and withdraws", asy
   await run(a, (c) => publication(c, 13, { action: "unpublish" }));
   expect((await run(a, profile))!.published).toBeNull();
 });
+import { discover } from "../../src/server/services/discovery";
+it("filters only approved projections and excludes withdrawn suppliers", async () => {
+  const a = await studio(),
+    b = await fixture(),
+    name = crypto.randomUUID();
+  await run(a, (c) => updateBusiness(c, 9, { action: "step", step: 0, data: { ...steps[0], name } }));
+  await run(a, (c) => saveClaim(c, 10, { data }));
+  await run(a, (c) => savePassport(c, 11, ["regions"]));
+  const find = (q = {}) => run(b, (c) => discover(c, { name, ...q }));
+  expect((await find()).results).toHaveLength(0);
+  await run(a, (c) => publication(c, 12, { action: "publish", approved: true }));
+  expect(
+    (await find({ region: "surat", quantity: "200", unit: "boxes", material: "paper" })).results,
+  ).toHaveLength(1);
+  expect((await find({ quantity: 1000, unit: "boxes" })).results).toHaveLength(0);
+  expect(
+    (await find({ availability: "Unknown", freshness: "CURRENT", support: "SUPPORTED" })).results,
+  ).toHaveLength(1);
+  expect((await find({ evidence: "INDEPENDENTLY_VERIFIED" })).results).toHaveLength(0);
+  expect(JSON.stringify(await find())).not.toContain("Private fixture");
+  await run(a, (c) => publication(c, 13, { action: "unpublish" }));
+  expect((await find()).results).toHaveLength(0);
+});

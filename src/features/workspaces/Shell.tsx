@@ -12,6 +12,7 @@ const navigation = [
   ["Overview", "/dashboard", LayoutGrid],
   ["New requirement", "/requirements/new", Plus],
   ["My requirements", "/requirements", Files],
+  ["Discover suppliers", "/suppliers", Users],
   ["Drafts", "/drafts", NotebookPen],
   ["Activity", "/activity", Activity],
   ["Team", "/team", Users],
