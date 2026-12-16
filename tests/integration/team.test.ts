@@ -16,3 +16,16 @@ it("onboards once and transfers ownership without losing the last owner",async()
   await run(a,c=>team(c,{type:"switch",id:home}));
   expect(await run(a,async c=>c.personal)).toBe(true);
 });
+it("denies unauthorized switches, escalations and removed members",async()=>{
+ const a=await fixture(),b=await fixture();
+ const org=await run(a,c=>team(c,{type:"createOrg",name:"Private"}));
+ await expect(run(b,c=>team(c,{type:"switch",id:org}))).rejects.toThrow();
+ const id=await run(a,c=>team(c,{type:"invite",email:b.email,role:"MEMBER"}));
+ await run(b,c=>team(c,{type:"accept",id}));
+ await expect(run(b,c=>team(c,{type:"rename",name:"Denied"}))).rejects.toThrow();
+ await run(a,c=>team(c,{type:"role",id:b.uid,role:"ADMIN"}));
+ await expect(run(b,c=>team(c,{type:"transfer",id:a.uid}))).rejects.toThrow();
+ await run(a,c=>team(c,{type:"remove",id:b.uid}));
+ expect(await run(b,async c=>c.personal)).toBe(true);
+ await expect(run({...b,sid:a.sid},async c=>c.org)).rejects.toThrow();
+});
