@@ -141,3 +141,16 @@ it("flags incompatible claims, changed totals and inconsistent delivery timing",
   expect(issues.some((x) => x.why.includes("Published"))).toBe(true);
   expect(issues.some((x) => x.why.includes("previous"))).toBe(true);
 });
+import { recheck } from "./recheck";
+it("uses scoped paise and never overwrites a confirmed buyer limit", () => {
+  const t = { asOf: c.asOf, timeZone: c.timeZone };
+  const before = JSON.stringify(b);
+  expect(recheck(b, [price], visible, complete, t, c.asOf).after).toBe("COMPATIBLE");
+  expect(recheck({ ...b, totalCeilingMinor: 4499900 }, [price], visible, complete, t, c.asOf).after).toBe(
+    "CONFLICT",
+  );
+  expect(
+    recheck(b, [price], visible, complete, { ...t, asOf: "2026-12-20T00:00:00Z" }, c.asOf).after,
+  ).toBe("NEEDS_CONFIRMATION");
+  expect(JSON.stringify(b)).toBe(before);
+});

@@ -168,3 +168,33 @@ it("resumes a private answer draft and deduplicates simultaneous submissions", a
     await cleanup();
   }
 });
+import { evaluateReply, withdraw } from "../../src/server/scout/evaluate";
+it("appends a scoped decision, then rejects withdrawn evidence", async () => {
+  const { a, s, d, send, cleanup } = await prepared();
+  try {
+    await send();
+    await run(s, (c) =>
+      respond(c, {
+        id: d.id,
+        version: 3,
+        operation: "submit",
+        request: crypto.randomUUID(),
+        data: { answers: [{ id: "capacity", state: "CONFIRMED_BY_SUPPLIER", value: "100" }] },
+      }),
+    );
+    const evaluate = (version: number) =>
+      run(a, (c) => evaluateReply(c, { id: d.id, version, response: 1, reviewed: true }));
+    expect((await evaluate(4)).after).toBe("CONFLICT");
+    await run(s, (c) => withdraw(c, { id: d.id, version: 4 }));
+    await expect(evaluate(5)).rejects.toThrow();
+    expect(
+      (
+        await run(a, (c) =>
+          c.db.query("select id from inquiry_event where inquiry=$1 and kind='REEVALUATED'", [d.id]),
+        )
+      ).rowCount,
+    ).toBe(1);
+  } finally {
+    await cleanup();
+  }
+});
