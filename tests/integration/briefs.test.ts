@@ -54,3 +54,15 @@ it("counts only the active workspace and lists real recent data",async()=>{
  expect(await run(other,c=>recent(c))).toHaveLength(0);
  expect((await run(other,c=>feed(c))).map(e=>e.kind)).toEqual(["Workspace created"]);
 });
+it("filters and paginates authorized results with stable order",async()=>{
+ const {library}=await import("../../src/server/services/library");
+ const a=await fixture();
+ const f={type:"list",page:1,sort:"updated",query:"Ahmedabad",status:"DRAFT",category:""};
+ await run(a,async c=>{
+   for(let i=0;i<11;i++)await write(c,create());
+   const first=await library(c,f),second=await library(c,{...f,page:2});
+   expect(first.more).toBe(true);
+   expect(new Set([...first.items,...second.items].map(x=>x.id)).size).toBe(11);
+   expect((await library(c,{...f,query:"Missing"})).items).toHaveLength(0);
+ });
+});

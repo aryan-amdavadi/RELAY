@@ -117,8 +117,8 @@ function Summary({ intent }: { intent: Intent }) {
   );
 }
 
-type Props = { history: Revision[]; update: (history: Revision[]) => void; back: () => void };
-export function Review({ history, update, back }: Props) {
+type Props = { persist?:(action:Parameters<typeof revise>[1])=>void; history: Revision[]; update: (history: Revision[]) => void; back: () => void };
+export function Review({ history, update, back, persist }: Props) {
   const intent = history.at(-1)!.snapshot;
   const editArea = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Key | null>(null);
@@ -133,7 +133,8 @@ export function Review({ history, update, back }: Props) {
   const category = intent.fields.category.value as Category;
   function act(action: Parameters<typeof revise>[1]) {
     try {
-      update(revise(history, action, new Date().toISOString()));
+      const changed=revise(history,action,new Date().toISOString());
+      if(persist)persist(action);else update(changed);
       setEditing(null);
       setActive(null);
       setPreview(false);
@@ -158,9 +159,9 @@ export function Review({ history, update, back }: Props) {
         <button onClick={back}>
           <ArrowLeft /> Back to composer
         </button>
-        <button aria-expanded={past} onClick={() => setPast(!past)}>
+        {!persist && <button aria-expanded={past} onClick={() => setPast(!past)}>
           <History /> History · {intent.revision}
-        </button>
+        </button>}
       </div>
       <h1>
         {intent.confirmed
@@ -178,7 +179,7 @@ export function Review({ history, update, back }: Props) {
           <b className="flex items-center gap-2">
             <ShieldAlert /> Review sensitive details
           </b>
-          Possible {intent.privacy.join(", ")}. Nothing has been sent. Check your text before sharing.
+          Possible {intent.privacy.join(", ")}. {persist?"Saved in your workspace.":"Nothing has been sent."} Check your text before sharing.
           <button className="ml-3" onClick={() => setDismissed(intent.revision)}>
             Dismiss warning
           </button>
@@ -192,7 +193,7 @@ export function Review({ history, update, back }: Props) {
       {reviewing ? (
         <div className="panel review-sheet">
           <h2>{intent.confirmed ? "Buyer confirmed" : "Check all details before confirming"}</h2>
-          <p className="muted">No supplier quotes are attached. Nothing is saved or sent.</p>
+          <p className="muted">No supplier quotes are attached. {persist?"Saved in this workspace. No messages sent.":"Nothing is saved or sent."}</p>
           <Summary intent={intent} />
           {projection && (
             <p className="muted">
