@@ -141,3 +141,20 @@ it("freezes a private passport and restricts buyer projection", async () => {
   expect(next.published).toBeNull();
   expect((await run(a, (c) => versions(c, next)))[0].view.regions).toEqual(["Surat"]);
 });
+import { connect, dependencies } from "../../src/server/services/workflows";
+it("stores dependencies, rejects cycles and foreign graph nodes", async () => {
+  const a = await studio(),
+    b = await studio();
+  const one = await run(a, (c) => saveClaim(c, 9, { data: { ...data, upstream: "Cut" } })),
+    two = await run(a, (c) =>
+      saveClaim(c, 10, { data: { ...data, name: "Cut", execution: "IN_HOUSE" } }),
+    );
+  const link = (user: typeof a, v: number, capability: string, target: string) =>
+    run(user, (c) => connect(c, v, { data: { capability, target, relation: "DEPENDS_ON" } }));
+  await link(a, 11, one, two);
+  await expect(link(a, 12, two, one)).rejects.toThrow();
+  await expect(link(b, 9, two, one)).rejects.toThrow();
+  const result = await run(a, async (c) => dependencies(c, (await profile(c))!));
+  expect(result.items.find((i) => i.id === one)?.missing).toEqual([]);
+  expect(result.edges).toHaveLength(1);
+});
