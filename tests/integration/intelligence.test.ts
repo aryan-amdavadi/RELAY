@@ -74,3 +74,32 @@ it("runs PostgreSQL lexical lookup with only approved revisions", async () => {
   const { rows } = await run(a, (c) => c.db.query(retrievalQuery("unlisted-" + crypto.randomUUID())));
   expect(rows).toHaveLength(0);
 });
+import { publication } from "../../src/server/services/publication";
+import { candidates } from "../../src/server/intelligence/search";
+it("finds approved aliases and removes withdrawn snapshots immediately", async () => {
+  const a = await studio(),
+    b = await fixture();
+  const name = "synthetic" + crypto.randomUUID().replaceAll("-", "");
+  await run(a, async (c) => {
+    await saveClaim(c, 9, {
+      action: "claim",
+      data: {
+        name,
+        unit: "boxes",
+        taxonomy: "variable-data-printing",
+        status: "ACTIVE",
+        visibility: "MARKETPLACE_VISIBLE",
+      },
+    });
+    await savePassport(c, 10, []);
+  });
+  const lookup = () => run(b, (c) => candidates(c, name));
+  expect(await lookup()).toHaveLength(0);
+  await run(a, (c) => publication(c, 11, { action: "publish", approved: true }));
+  expect(await lookup()).toHaveLength(1);
+  expect(
+    (await run(b, (c) => candidates(c, "VDP"))).some((x) => x.matched.includes("variable-data-printing")),
+  ).toBe(true);
+  await run(a, (c) => publication(c, 12, { action: "unpublish" }));
+  expect(await lookup()).toHaveLength(0);
+});

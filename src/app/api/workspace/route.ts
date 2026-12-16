@@ -1,3 +1,4 @@
+import { candidates } from "@/server/intelligence/search";
 import { supplierCommand } from "../../../server/services/portal";
 import { settings, erase } from "../../../server/services/settings";
 import { library } from "../../../server/services/library";
@@ -12,6 +13,7 @@ const payload = z.strictObject({
   action: z.looseObject({ type: z.string() }),
 });
 async function dispatch(c: Context, a: z.infer<typeof payload>["action"]) {
+  if (a.type === "semantic") return candidates(c, a.query);
   if (a.type === "supplier") return supplierCommand(c, a);
   if (a.type === "settings") return settings(c, a);
   if (a.type === "erase") return erase(c);

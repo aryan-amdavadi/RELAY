@@ -1,10 +1,11 @@
+import { Semantic } from "@/features/intelligence/Semantic";
 import { privatePage } from "@/features/workspaces/Shell";
 import { Summary } from "@/features/suppliers/Passport";
 import { discover, filters } from "@/server/services/discovery";
 import "../supplier/supplier.css";
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const raw = await searchParams;
-  return privatePage("Discover suppliers", async (c) => {
+  return privatePage("Discover suppliers", async (c, scope) => {
     const parsed = filters.safeParse(raw);
     if (!parsed.success)
       return (
@@ -24,6 +25,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     const url = (page: number) => "/suppliers?" + new URLSearchParams({ ...raw, page: String(page) });
     return (
       <div className="supply">
+        <Semantic scope={scope} />
         <section className="panel block-pad">
           <h2>Published capabilities</h2>
           <a href="/supplier-demo">Explore a separate fictional supplier network ↗</a>
