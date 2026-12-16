@@ -30,12 +30,13 @@ export function budget(b: Buyer, o: Option) {
   if (max == null) return result("UNKNOWN", "BUYER_BASIS");
   if (!same) return result("UNKNOWN", o.priceCurrency ? "CURRENCY_MISMATCH" : "PRICE_MISSING");
   const over = (n: number) => (b.ceilingOperator === "LT" ? n >= max : n > max);
+  if (!b.perUnit && o.priceBasisComplete && observed != null && o.floor != null && o.floor > observed)
+    return result("UNKNOWN", "CONTRADICTORY_TOTAL");
   if (!b.perUnit && o.floor != null && over(o.floor))
     return result("FAIL", "MANDATORY_FLOOR", o.floor, true);
   if (observed == null || (b.perUnit && o.unit !== b.unit)) return result("UNKNOWN", "PRICE_MISSING");
   if (!o.priceBasisComplete) return result("UNKNOWN", "CHARGES_OPEN");
-  if (!b.perUnit && o.floor != null && o.floor > observed)
-    return result("UNKNOWN", "CONTRADICTORY_TOTAL");
+
   return over(observed) ? result("FAIL", "OVER_BUDGET") : result("PASS", "WITHIN_BUDGET");
 }
 export function verification(b: Buyer, o: Option, c: Clock) {

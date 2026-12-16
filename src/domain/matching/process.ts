@@ -84,8 +84,17 @@ export function dependency(root: string, o: Option, limit = 24) {
 }
 export function extra(b: Buyer, o: Option): Check[] {
   return b.extra.map((e, n) => {
-    const excluded = o.excluded.some((x) => same(x, e.value));
-    const allowed = o.supported.some((x) => same(x, e.value));
+    const scoped = [
+      "method",
+      "customization",
+      "finishing",
+      "packaging",
+      "construction",
+      "color",
+      "material",
+    ].includes(e.field);
+    const excluded = scoped && o.excluded.some((x) => same(x, e.value));
+    const allowed = scoped && e.field !== "material" && o.supported.some((x) => same(x, e.value));
     // Capability to do something does not mean it is unavoidable.
     const verdict = e.excluded
       ? excluded

@@ -21,7 +21,7 @@ export function capacity(b: Buyer, o: Option) {
     check(
       "capacity",
       q + " " + b.unit + " for production window",
-      n == null ? "Unknown" : (o.lowerEstimate ? "at least " : "") + n + " " + b.unit,
+      n == null ? "Unknown" : (o.lowerEstimate ? "at least " : "") + n + " " + (o.capacityUnit ?? b.unit),
       v,
       r,
       {
@@ -32,6 +32,8 @@ export function capacity(b: Buyer, o: Option) {
     );
   if (n == null || !o.capacityCurrent)
     return result("UNKNOWN", n == null ? "CAPACITY_MISSING" : "CAPACITY_STALE");
+  if ((o.capacityUnit ?? b.unit) !== b.unit || b.extra.some((e) => e.field === "order scope"))
+    return result("UNKNOWN", "CAPACITY_SCOPE");
   if (n < q)
     return o.lowerEstimate || (b.maximum && b.range !== "ALL" && n >= b.quantity)
       ? result("UNKNOWN", "LOWER_ESTIMATE")

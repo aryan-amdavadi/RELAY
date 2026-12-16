@@ -21,6 +21,12 @@ export function quantity(b: Buyer, o: Option) {
       basis,
       reference: "min / max / unit",
     });
+  if (b.extra.some((e) => e.field === "order scope"))
+    return result(
+      "UNKNOWN",
+      "RANGE_INTENT",
+      "Confirm the amount for this product before applying order bounds",
+    );
   const scale =
     b.unit === o.unit && !b.packSize
       ? 1
@@ -28,9 +34,11 @@ export function quantity(b: Buyer, o: Option) {
         ? 1000
         : b.unit === "g" && o.unit === "kg"
           ? 0.001
-          : b.unit === "packs" && o.unit === "pieces"
-            ? b.packSize
-            : null;
+          : b.unit === "dozens" && o.unit === "pieces"
+            ? 12
+            : b.unit === "packs" && o.unit === "pieces"
+              ? b.packSize
+              : null;
   if (!scale) return result("UNKNOWN", "UNIT_MISMATCH");
   const from = b.quantity * scale,
     to = (b.maximum ?? b.quantity) * scale;

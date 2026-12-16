@@ -12,15 +12,19 @@ export function demand(i: Intent) {
     deadline = f.deadline.facts[0],
     locations = f.destination.facts.map((x) => x.value);
   ensure(q?.count && price && deadline && locations.length, 409);
+  const material = f.material.facts.find((a) => a.priority === "mandatory");
   const primary = new Set([
     q,
     price,
     deadline,
     ...f.destination.facts,
     ...f.product.facts,
-    ...f.material.facts.slice(0, 1),
+    ...(material ? [material] : []),
   ]);
-  const personal = f.personalization.value === "Yes";
+  const personal =
+    f.personalization.value === "Yes" &&
+    f.personalization.facts.length === 1 &&
+    f.personalization.facts[0].priority === "mandatory";
   const extra: Buyer["extra"] = Object.values(f).flatMap((x) =>
     x.facts
       .filter(
@@ -51,7 +55,7 @@ export function demand(i: Intent) {
     quantity: q.count.amount,
     unit: q.unit,
     packSize: q.count.packSize,
-    material: f.material.facts[0]?.value,
+    material: material?.value,
     personalization: personal ? "individual names" : undefined,
     destination: locations[0],
     additional: locations.slice(1),
@@ -90,9 +94,9 @@ export function candidate(p: Publication, b: Buyer, t: Clock) {
           : named && k.support === "SUPPORTED"
             ? "YES"
             : null,
-      minimum: k.min,
-      maximum: k.max,
-      unit: k.unit,
+      minimum: named ? k.min : null,
+      maximum: named ? k.max : null,
+      unit: named ? k.unit : null,
       materialSupport:
         !b.material || !named
           ? null

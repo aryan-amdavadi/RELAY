@@ -8,6 +8,8 @@ const reasons: Record<string, string> = {
   OUTSIDE_BOUNDS: "The requested quantity is outside the declared limits.",
   BATCH_MISMATCH: "The exact order would require rounding.",
   BATCH_UNKNOWN: "The bounds alone do not establish a permitted order multiple.",
+  RANGE_INTENT: "Confirm the exact quantity or range needed for this product.",
+  CAPACITY_SCOPE: "The capacity declaration is for a different unit or an unresolved order scope.",
   PRICE_MISSING: "A comparable delivered price is missing.",
   BUYER_BASIS: "Clarify the applicable price basis or operator.",
   CURRENCY_MISMATCH: "There is no authorized currency conversion.",

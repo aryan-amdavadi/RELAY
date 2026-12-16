@@ -307,3 +307,22 @@ it("rechecks midnight proof expiry on saved and fresh views, then omits suspende
     fetchMock.mockRestore();
   }
 });
+import { candidate } from "../../src/server/matching/map";
+import { projection } from "../fixtures/publications";
+import { resolve } from "../../src/server/matching/sources";
+it("keeps unrelated limits and preferred materials out of hard contradictions", async () => {
+  const { a, id } = await brief();
+  const i = await run(a, async (c) => (await confirmed(c, id, 2, 3, false)).intent);
+  i.fields.material.facts = [
+    { ...i.fields.product.facts[0], field: "material", value: "cotton", priority: "preferred" },
+  ];
+  const b = demand(i);
+  expect(b.material).toBeUndefined();
+  const view = projection("Fictional textiles", "shirts", "Stitching", "50", "cotton");
+  const t = { ...instant, asOf: view.updated };
+  const p = resolve({ view, version: 1, schema: 1, publication: "synthetic", profile: "synthetic" }, t);
+  const r = candidate(p, b, t);
+  expect(r.outcome).toBe("NEEDS_CONFIRMATION");
+  expect(r.checks.find((k) => k.dimension === "quantity")?.verdict).toBe("UNKNOWN");
+  expect(r.checks.find((k) => k.dimension === "material")?.mandatory).toBe(false);
+});

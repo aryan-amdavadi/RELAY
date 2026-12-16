@@ -87,6 +87,10 @@ export function joint(lines: { buyer: Buyer; option: Option }[], t: Clock) {
   for (const { buyer: b, option: o } of lines) {
     if (
       !o.pool ||
+      (o.capacityUnit ?? b.unit) !== b.unit ||
+      b.extra.some((e) => e.field === "order scope") ||
+      (o.expiry && Date.parse(o.expiry) <= Date.parse(t.asOf)) ||
+      (o.observed && Date.parse(o.observed) > Date.parse(t.asOf)) ||
       !o.capacityCurrent ||
       o.remainingForWindow == null ||
       o.lowerEstimate ||

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { registryVersion } from "../intelligence/concepts";
-export const versions = { engine: 1, rules: 1, registry: registryVersion };
+export const versions = { engine: 1, rules: 2, registry: registryVersion };
 const text = z.string().trim().min(1).max(1000);
 const amount = z.int().nonnegative();
 const day = z.iso.date();
@@ -71,6 +71,8 @@ export const option = z.strictObject({
   destinationServed: support,
   otherStops: z.array(support).default([]),
   remainingForWindow: amount.nullish(),
+  // Capacity supplied by a normalized adapter is already in buyer units.
+  capacityUnit: text.optional(),
   capacityCurrent: z.boolean().default(false),
   lowerEstimate: z.boolean().optional(),
   pool: text.optional(),

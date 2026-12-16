@@ -54,3 +54,33 @@ it("reruns at the new ceiling without changing the confirmed boundary", () => {
   );
   expect(lines).toEqual(["budget · PASS → FAIL · over budget"]);
 });
+it("cannot turn missing facts, disputed totals or unrelated support into new passes", () => {
+  const { b, o, c } = inputs({});
+  const t = { asOf: c.asOf, timeZone: c.timeZone };
+  const baseline = evaluate(b, o, t);
+  expect(evaluate(b, o, t)).toEqual(baseline);
+  for (const change of [
+    { maximum: null },
+    { materialSupport: null },
+    { remainingForWindow: null },
+    { capacityUnit: "unrelated" },
+    { latestArrival: null },
+    { floor: 4500001 },
+    { productSupport: null },
+    { packMultiple: null },
+  ])
+    expect(evaluate(b, { ...o, ...change }, t).outcome).toBe("NEEDS_CONFIRMATION");
+  const unresolved = { field: "artwork", value: "Yes", preference: false, excluded: false };
+  expect(evaluate({ ...b, extra: [unresolved] }, { ...o, supported: ["Yes"] }, t).outcome).toBe(
+    "NEEDS_CONFIRMATION",
+  );
+  expect(evaluate({ ...b, totalCeilingMinor: 4000000 }, o, t).outcome).toBe("CONFLICT");
+  expect(evaluate({ ...b, totalCeilingMinor: 3000000 }, o, t).outcome).toBe("CONFLICT");
+  expect(
+    evaluate(
+      { ...b, extra: [{ ...unresolved, field: "order scope" }] },
+      { ...o, maximum: 10 },
+      t,
+    ).checks.find((k) => k.dimension === "quantity")?.verdict,
+  ).toBe("UNKNOWN");
+});
