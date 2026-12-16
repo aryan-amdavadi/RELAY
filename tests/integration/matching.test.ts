@@ -99,3 +99,32 @@ it("recovers sparse approved rows, deduplicates and pages stably", async () => {
     await run(s, (c) => publication(c, 12, { action: "unpublish" }));
   }
 });
+import { metadata, record, toggle } from "../../src/server/matching/records";
+import { request } from "../../src/domain/matching/contracts";
+it("persists only scoped references, rolls back and cascades from confirmation", async () => {
+  const { a, id } = await brief(),
+    b = await fixture();
+  const x = request.parse({ id, revision: 2, version: 3, action: "save" });
+  const item = { ref: "a".repeat(64), publication: 11 };
+  const insert = async (c: Parameters<typeof toggle>[0]) => {
+    await toggle(c, x, item);
+    return record(c, x, metadata([], instant, false, x));
+  };
+  await expect(run(b, insert)).rejects.toThrow();
+  await expect(
+    run(a, async (c) => {
+      await insert(c);
+      throw Error("rollback");
+    }),
+  ).rejects.toThrow("rollback");
+  await run(a, async (c) => {
+    const count = async () =>
+      Number((await c.db.query("select count(*) n from shortlist where org=$1", [c.org])).rows[0].n);
+    expect(await count()).toBe(0);
+    expect(await insert(c)).toEqual(await insert(c));
+    expect(await count()).toBe(1);
+    await c.db.query("delete from requirement where org=$1 and id=$2", [c.org, id]);
+    expect(await count()).toBe(0);
+    expect((await c.db.query("select id from match_run where org=$1", [c.org])).rowCount).toBe(0);
+  });
+});

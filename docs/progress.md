@@ -129,3 +129,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 8. resolve coherent supplier options. Validated the supplied synthetic dataset and tested all applicable checks, alternative configurations and shared production.
 - 9. retrieve and order bounded candidate sets. Validated with the matching regression suite.
 - 10. explain decisions and prioritize open questions. Validated with the matching regression suite.
+- 11. persist matching runs and shortlists. Migration 0008 ties both tables to confirmed revisions. Tested empty installation, legacy and eight-migration upgrades, rollback, deletion and scoped uniqueness.

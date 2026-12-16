@@ -479,3 +479,40 @@ export const aiUsage = table(
     check("nonnegative_usage", sql`${t.reserved}>=0 and (${t.estimate} is null or ${t.estimate}>=0)`),
   ],
 );
+const matchingTarget = () => ({
+  ...parent(),
+  number: integer().notNull(),
+  actor: actor(),
+  created: stamp(),
+});
+const confirmedLink = (t: { org: AnyPgColumn; brief: AnyPgColumn; number: AnyPgColumn }) =>
+  foreignKey({
+    columns: [t.org, t.brief, t.number],
+    foreignColumns: [confirmations.org, confirmations.brief, confirmations.number],
+  }).onDelete("cascade");
+export const matchRuns = table(
+  "match_run",
+  {
+    id: id(),
+    ...matchingTarget(),
+    signature: str(),
+    cap: integer().notNull(),
+    state: str(),
+    report: jsonb().notNull(),
+  },
+  (t) => [
+    confirmedLink(t),
+    unique().on(t.org, t.brief, t.number, t.actor, t.signature),
+    index().on(t.org, t.brief, t.created),
+    check("match_cap", sql`${t.cap} in (50,150,500)`),
+  ],
+);
+export const shortlist = table(
+  "shortlist",
+  { ...matchingTarget(), supplier: str(), publication: integer().notNull() },
+  (t) => [
+    confirmedLink(t),
+    primaryKey({ columns: [t.org, t.brief, t.number, t.supplier] }),
+    check("shortlist_publication", sql`${t.publication}>0`),
+  ],
+);
