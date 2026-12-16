@@ -136,6 +136,7 @@ ALTER TABLE "capability_revision" ADD CONSTRAINT "capability_revision_org_capabi
 ALTER TABLE "supplier_review" ADD CONSTRAINT "supplier_review_org_organization_id_fk" FOREIGN KEY ("org") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "supplier_review" ADD CONSTRAINT "supplier_review_actor_user_id_fk" FOREIGN KEY ("actor") REFERENCES "public"."user"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "supplier_review" ADD CONSTRAINT "supplier_review_org_profile_supplier_org_id_fk" FOREIGN KEY ("org","profile") REFERENCES "public"."supplier"("org","id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "evidence" ADD CONSTRAINT "evidence_org_id_unique" UNIQUE("org","id");--> statement-breakpoint
 ALTER TABLE "supplier_review" ADD CONSTRAINT "supplier_review_org_proof_evidence_org_id_fk" FOREIGN KEY ("org","proof") REFERENCES "public"."evidence"("org","id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "supplier_review" ADD CONSTRAINT "supplier_review_org_capability_capability_org_id_fk" FOREIGN KEY ("org","capability") REFERENCES "public"."capability"("org","id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "facility" ADD CONSTRAINT "facility_org_organization_id_fk" FOREIGN KEY ("org") REFERENCES "public"."organization"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
@@ -169,5 +170,4 @@ CREATE INDEX "capacity_entry_org_capability_version_index" ON "capacity_entry" U
 CREATE INDEX "availability_window_org_capability_version_index" ON "availability_window" USING btree ("org","capability","version");--> statement-breakpoint
 CREATE UNIQUE INDEX "one_portal" ON "supplier" USING btree ("org") WHERE "supplier"."managed";--> statement-breakpoint
 ALTER TABLE "evidence" ADD CONSTRAINT "evidence_fileKey_unique" UNIQUE("fileKey");--> statement-breakpoint
-ALTER TABLE "evidence" ADD CONSTRAINT "evidence_org_id_unique" UNIQUE("org","id");--> statement-breakpoint
 ALTER TABLE "supplier" ADD CONSTRAINT "supplier_life" CHECK ("supplier"."lifecycle" in ('DRAFT','ACTIVE_PRIVATE','PUBLISHED','SUSPENDED','ARCHIVED'));
