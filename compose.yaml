@@ -1,0 +1,31 @@
+name: relay-local
+services:
+  development:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: relay_dev
+      POSTGRES_DB: relay_dev
+      POSTGRES_PASSWORD: ${RELAY_DEV_KEY:?Use pnpm db:up}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["development:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay_dev -d relay_dev"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+  test:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: relay_test
+      POSTGRES_DB: relay_test
+      POSTGRES_PASSWORD: ${RELAY_TEST_KEY:?Use pnpm db:up}
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: ["test:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U relay_test -d relay_test"]
+      interval: 2s
+      timeout: 4s
+      retries: 30
+volumes:
+  development:
+  test:

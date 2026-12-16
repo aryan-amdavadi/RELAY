@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "packageManager": "pnpm@11.18.0",
-  "engines": { "node": ">=22.18.0" },
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "dev": "next dev",
     "lint": "eslint . --max-warnings=0",
@@ -11,25 +13,39 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "db:up": "tsx scripts/database.ts up",
+    "db:down": "tsx scripts/database.ts down",
+    "db:check": "tsx scripts/database.ts check",
+    "db:migrate": "tsx scripts/database.ts migrate",
+    "db:keys": "tsx scripts/database.ts keys",
+    "db:generate": "drizzle-kit generate",
+    "test:integration": "RELAY_TARGET=test vitest run --config vitest.integration.mts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5",
+    "better-auth": "1.7.30",
+    "drizzle-orm": "0.45.4",
     "lucide-react": "^1.91.0",
     "next": "16.5.2",
+    "pg": "^8.23.1",
     "react": "^19",
     "react-dom": "^19",
+    "server-only": "^0.0.1",
     "zod": "^4"
   },
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "drizzle-kit": "0.31.11",
     "eslint": "^9",
     "eslint-config-next": "16.5.2",
     "tailwindcss": "^4",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.0",
     "vitest": "^4"
   }
