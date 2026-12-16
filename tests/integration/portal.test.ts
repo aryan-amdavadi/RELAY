@@ -48,3 +48,24 @@ it("appends capability revisions and restores without reactivating", async () =>
     spec: { status: "DRAFT" },
   });
 });
+import { inventory, registerAsset } from "../../src/server/services/resources";
+it("rejects foreign assets and preserves private unknown throughput", async () => {
+  const a = await studio(),
+    b = await studio();
+  const capability = await run(a, (c) => saveClaim(c, 9, { data }));
+  await run(a, (c) =>
+    registerAsset(c, 10, { action: "facility", data: { name: "Lab", kind: "Office", location: "Test" } }),
+  );
+  const read = () => run(a, async (c) => inventory(c, (await profile(c))!));
+  const asset = {
+    data: {
+      name: "Test",
+      kind: "Production machine",
+      facility: (await read()).locations[0].id,
+      capability,
+    },
+  };
+  await expect(run(b, (c) => registerAsset(c, 9, asset))).rejects.toThrow();
+  await run(a, (c) => registerAsset(c, 11, asset));
+  expect((await read()).resources[0].details.throughput).toBe("");
+});

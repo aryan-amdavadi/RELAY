@@ -1,5 +1,7 @@
 import { Capability } from "./Capability";
 import { claims } from "@/server/services/claims";
+import { Resources } from "./Resources";
+import { inventory } from "@/server/services/resources";
 import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
@@ -9,6 +11,7 @@ const tabs = [
   ["overview", "Overview"],
   ["profile", "Business profile"],
   ["capabilities", "Capabilities"],
+  ["resources", "Production resources"],
   ["activity", "Activity"],
   ["settings", "Settings"],
 ];
@@ -16,6 +19,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
   const tab = q.tab || "overview";
   async function panel() {
     if (tab === "capabilities") return <Capability ctx={ctx} items={await claims(c, p)} />;
+    if (tab === "resources") return <Resources ctx={ctx} stock={await inventory(c, p)} />;
     if (tab === "settings")
       return (
         <section className="panel block-pad">
