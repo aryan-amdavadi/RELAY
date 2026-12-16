@@ -82,3 +82,7 @@ Final local validation passed with Node 22.18.0, pnpm 11.18.0 and native Postgre
 The separate fictional network never writes to the catalog. Local reviewer decisions are simulations. The vault accepts restricted PNG scans only. Graph and calendar views are bounded. External messaging, commercial orders, automated discovery, ranking and external AI remain outside this phase. The local baseline is ready for the next development phase. Phase 05 has not started.
 
 Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies remain unverified. See [privacy and security](privacy-and-security.md) for the complete launch prerequisites. No push or deployment occurred.
+## Phase 05 · local intelligence
+
+1. Started at 9833ef2. Frozen install, native PostgreSQL dev and test checks, migrations, lint, typecheck, 117 unit, 39 integration and build passed. The first browser run passed 33/34. Prevented workspace selection before hydration and reran all checks including 34/34 browsers. Gate tests cover nonzero and missing commands.
+2. The existing intent and capability provider seams accept deterministic drafts and reject altered results. Keep those invariants. Use strict versioned task envelopes for separate suggestions. Build the private gateway and policy first, then review and reconciliation, versioned projections and retrieval, assisted workflows, accounting, evaluation and full regression. External calls stay disabled during implementation.
