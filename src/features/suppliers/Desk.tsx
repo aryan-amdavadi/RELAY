@@ -4,6 +4,8 @@ import { Resources } from "./Resources";
 import { inventory } from "@/server/services/resources";
 import { Explorer } from "./Explorer";
 import { graph, projection } from "@/server/services/graph";
+import { Production } from "./Planning";
+import { planning } from "@/server/services/planning";
 import { Form } from "./Form";
 import { complete, type PortalContext } from "@/domain/suppliers/profile";
 import type { Profile } from "@/server/services/portal";
@@ -15,6 +17,7 @@ const tabs = [
   ["capabilities", "Capabilities"],
   ["resources", "Production resources"],
   ["graph", "Capability Graph"],
+  ["capacity", "Capacity"],
   ["activity", "Activity"],
   ["settings", "Settings"],
 ];
@@ -32,6 +35,7 @@ export async function desk(c: Context, ctx: PortalContext, p: Profile, q: Record
         </>
       );
     }
+    if (tab === "capacity") return <Production ctx={ctx} plan={await planning(c, p)} />;
     if (tab === "settings")
       return (
         <section className="panel block-pad">

@@ -86,3 +86,24 @@ it("sends the explorer no business contact or dangling edges", async () => {
   expect(JSON.stringify(view)).not.toContain("Private fixture");
   expect(view.edges.every((e) => view.nodes.some((n) => n.id === e.to))).toBe(true);
 });
+import { addPlan, planning } from "../../src/server/services/planning";
+it("serializes simultaneous capacity edits", async () => {
+  const a = await studio(),
+    capability = await run(a, (c) => saveClaim(c, 9, { data }));
+  const write = () =>
+    run(a, (c) =>
+      addPlan(c, 10, {
+        capability,
+        from: "2026-01-01",
+        to: "2026-12-31",
+        quantity: 500,
+        unit: "boxes",
+        period: "working day",
+        kind: "Effective",
+      }),
+    );
+  expect(
+    (await Promise.allSettled([write(), write()])).filter((r) => r.status === "fulfilled"),
+  ).toHaveLength(1);
+  expect((await run(a, async (c) => planning(c, (await profile(c))!))).entries).toHaveLength(1);
+});

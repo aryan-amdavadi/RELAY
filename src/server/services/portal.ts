@@ -1,4 +1,5 @@
 import "server-only";
+import { addPlan } from "./planning";
 import { registerAsset } from "./resources";
 import { saveClaim } from "./claims";
 import { z } from "zod";
@@ -98,5 +99,6 @@ export async function supplierCommand(c: Context, raw: unknown) {
     .parse(raw);
   if (["claim", "restore"].includes(payload.action)) return saveClaim(c, version, payload);
   if (["facility", "resource"].includes(payload.action)) return registerAsset(c, version, payload);
+  if (payload.action === "plan") return addPlan(c, version, payload.data);
   return onboarding(c, version, payload);
 }
