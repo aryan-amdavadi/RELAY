@@ -85,3 +85,30 @@ it("validates all adapters through the same gateway with injected transport only
   ] as const)
     expect(await gateway(input, p, allow)).toMatchObject({ error });
 });
+import { route, type Conditions } from "./routing";
+import { defaults } from "./privacy";
+const conditions: Conditions = {
+  mode: "HYBRID",
+  settings: { ...defaults, tasks: [input.task] },
+  permitted: true,
+  configured: true,
+  budget: true,
+  safe: true,
+  complete: true,
+  ambiguous: false,
+};
+it("routes only useful and permitted work", () => {
+  expect(route(input, conditions).external).toBe(false);
+  const complex = { ...input, source: "Fragile gift boxes with split delivery" };
+  for (const mode of ["AI_ASSISTED", "HYBRID"] as const)
+    expect(route(complex, { ...conditions, mode }).external).toBe(true);
+  for (const override of [
+    { mode: "DETERMINISTIC" as const },
+    { permitted: false },
+    { configured: false },
+    { settings: defaults },
+    { safe: false },
+    { budget: false },
+  ])
+    expect(route(complex, { ...conditions, ...override }).external).toBe(false);
+});
