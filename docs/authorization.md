@@ -31,3 +31,9 @@ An ordinary membership never grants platform review rights. Internal summaries e
 ## Intelligence
 
 The authenticated intelligence endpoint accepts a saved editable brief or a manager-owned capability with the current version. It compares the approved preview to the stored description, refuses stale or archived resources and rechecks the locked workspace before each transmission. Provider and credentials come from server configuration. Managers control allowed tasks and inspect workspace totals. Members control their own consent and see only their own totals. Exports use the same scopes. All members can query current publications and run fixed lab examples. There is no lab upload or administration endpoint.
+
+## Matching
+
+Each POST requires a same-origin session. Actor and expected workspace must match the freshly locked server context. Current resource visibility gates reads, history and comparison. Creating a run or editing the revision's shared shortlist also requires the existing resource edit right. A private brief stays creator-only even for another workspace owner. The UI starts from an editable confirmed brief. Read-only members cannot initiate runs.
+
+The publication pointer conveys no buyer permission to supplier staff. Buyer mode uses the same published fields even for a supplier manager. The server checks eligibility before limits and again at hydration under share locks. It reconstructs visible results, filter choices, counts and shortlist membership on each request. History lists run references and times only. No matching export, shared result cache, new platform role or RLS policy. See [lifecycle limits](matching.md).

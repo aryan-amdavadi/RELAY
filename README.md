@@ -1,6 +1,6 @@
 # RELAY — From Intent to Fulfillment
 
-RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. Phase 03 adds persistent, authenticated personal and team workspaces. Phase 04 adds a supplier portal, private evidence and an authenticated catalog. Guests can still explore the original comparison without signing in.
+RELAY helps buyers compare supplier offers against a purchasing brief. Phase 02 turns supported procurement language into an editable local brief. The original fictional Ahmedabad comparison remains available. Phase 03 adds persistent, authenticated personal and team workspaces. Phase 04 adds a supplier portal, private evidence and an authenticated catalog. Phase 06 compares confirmed requirements with approved publications. Guests can still explore the original comparison without signing in.
 
 ## Run locally
 
@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm db:up
 pnpm db:migrate
 pnpm db:check
-pnpm dev --hostname 127.0.0.1
+RELAY_AI_ENABLED=false pnpm dev --hostname 127.0.0.1
 ```
 
 Open [the guest demo](http://127.0.0.1:3000) or [register](http://127.0.0.1:3000/sign-up). The app serves its own font and illustration. No environment file is required.
@@ -77,3 +77,7 @@ RELAY_WEBKIT=1 pnpm test:e2e
 ## Project notes
 
 Read [architecture](docs/architecture.md), [progress](docs/progress.md) and [roadmap](docs/roadmap.md). [AGENTS.md](AGENTS.md) contains development rules.
+
+## Find suppliers for a confirmed requirement
+
+Open a confirmed requirement in a workspace where you have edit access. Choose **Find suppliers** to review the current public catalog, inspect conflicts and unanswered questions, compare up to three options and save references for this revision. A catalog with no published suppliers will be empty. No messages are sent. See the [Phase 06 guide, synthetic demo and validation](docs/matching.md). Run `pnpm matching:eval` against the migrated local test database for the offline fixture exercise.

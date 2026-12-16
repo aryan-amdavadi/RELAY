@@ -22,3 +22,7 @@ Phase 04 adds an upgrade fixture, role escalation and revocation cases, graph co
 ## Phase 05
 
 Run `node --test scripts/checkpoint.test.mjs`, `pnpm intelligence:eval` and `pnpm test:security` with the standard suite. Ensure the evaluation prints the six synthetic cases and both retrieval summaries. The security command reruns selected tests, so do not add them to totals. Run `pnpm intelligence:bench` only with the migrated local test database. See [metrics](intelligence-evaluation.md), [benchmark](intelligence-performance.md) and [full results](phase-05.md). CI explicitly disables external models. No real credentials or browser traces are needed.
+
+## Phase 06
+
+See [matching validation](matching.md) for commands, benchmarks, the supplied corpus and independent cases. CI now also runs `pnpm matching:eval`. The security subset includes matching. Playwright uses one worker because publication and withdrawal change the shared eligibility set and must invalidate concurrent comparisons. Chromium desktop and mobile emulation check keyboard comparison, server error recovery, reload, a new production server process, test-only database withdrawal and rerun. A separate supplier test exercises withdrawal through the actual portal. WebKit runs the existing four-file subset including the matching entry point. Browser fixtures use only synthetic test data. Never run these fixtures against real workspaces.

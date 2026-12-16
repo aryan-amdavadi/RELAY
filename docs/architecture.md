@@ -72,7 +72,11 @@ One Next.js application, PostgreSQL and the existing session and workspace trans
 | src/server/storage and src/app/api/evidence | [Attachment storage](evidence-vault.md), validation and authorization |
 | src/demo/supplier-fixtures.ts and scripts/benchmark.ts | Separate fictional lab and rolled-back test measurements |
 
-Supplier records remain authoritative. Graph projections are derived per request. Buyer discovery reads the approved snapshot only. Claim support, publication, verification scope and current availability remain independent. No matching, coalition planning, external AI calls or commerce infrastructure is enabled.
+Supplier records remain authoritative. Graph projections are derived per request. Buyer discovery reads the approved snapshot only. Claim support, publication, verification scope and current availability remain independent. Phase 04 did not introduce matching, coalition planning, external AI calls or commerce infrastructure.
 ## Phase 05
 
 The [intelligence gateway](intelligence-gateway.md) adds a separate, review-only interpretation path and PostgreSQL lexical retrieval to the same application. The authority boundaries remain the private workspace transaction, immutable revisions and explicitly approved publication pointer. See [implementation and validation](phase-05.md).
+
+## Phase 06
+
+The confirmed requirement view mounts `src/features/matching`. Its POST handler at `/api/matching` reuses the workspace transaction. In `src/server/matching`, sources resolves the confirmed snapshot and authorized passports, pool retrieves and batches them, map projects applicable facts, service revalidates decisions and records stores references. `src/domain/matching` owns typed comparisons, aggregation, question selection and change explanations. It takes a clock explicitly. Neither AI nor semantic similarity decides a check. See the [field matrix and lifecycle](matching.md).
