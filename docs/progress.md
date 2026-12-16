@@ -152,3 +152,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 6. implement targeted inquiry question intelligence. Bounded supplier questions preserve IDs, evidence references, answer types, dependencies, separate production and arrival and explicit deferrals.
 - 7. implement structured inquiry builder and inquiry DNA. Canonical inquiry DNA uses existing sorted SHA-256 with revision, recipient and approval identity. Controlled wording edits cannot mutate confirmed terms.
 - 8. implement inquiry disclosure guardian. Recipient projections are server-generated from an allowlist. City, deadline, specifications and budget require affirmative choices. Attachments and contact fields excluded.
+- 9. implement immutable inquiry approval gateway. Atomic approval records bind actor, channel, participant, content and disclosure. Edits append a new draft and invalidate earlier approval. Live publication and authorization are rechecked.

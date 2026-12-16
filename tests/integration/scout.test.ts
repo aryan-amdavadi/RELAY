@@ -20,3 +20,37 @@ it("refuses disabled, stale, foreign and withdrawn recipients", async () => {
   }
   await expect(resolve()).rejects.toThrow();
 });
+import { approve, edit, revise } from "../../src/server/scout/approval";
+import type { Thread } from "../../src/server/scout/core";
+it("binds explicit approval to immutable content and invalidates it on edit", async () => {
+  const { a, x, cleanup } = await setup();
+  try {
+    const draft = await run(a, async (c) => {
+      const l = await live(c, x, new Date());
+      const {
+        rows: [r],
+      } = await c.db.query<Thread>(
+        "insert into inquiry(org,brief,number,actor,recipient,profile,publication,campaign,target) values($1,$2,2,$3,$4,$5,$6,'Test',$7) returning *",
+        [c.org, x.id, c.uid, l.recipient, l.profile, l.row.publication, x],
+      );
+      return revise(c, r, l, {});
+    });
+    const key = { id: draft.id, version: 1, digest: draft.digest };
+    await expect(run(a, (c) => approve(c, key))).rejects.toThrow();
+    const approved = await run(a, (c) => approve(c, { ...key, explicit: true }));
+    const next = await run(a, (c) =>
+      edit(c, { id: draft.id, version: approved.version, settings: { city: true } }),
+    );
+    expect(next.digest).not.toBe(draft.digest);
+    await expect(run(a, (c) => approve(c, { ...approved, version: next.version }))).rejects.toThrow();
+    expect(
+      (
+        await run(a, (c) =>
+          c.db.query("select revision from inquiry_approval where inquiry=$1", [draft.id]),
+        )
+      ).rows,
+    ).toEqual([{ revision: 1 }]);
+  } finally {
+    await cleanup();
+  }
+});

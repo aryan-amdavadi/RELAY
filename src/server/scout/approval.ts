@@ -1,0 +1,94 @@
+import { z } from "zod";
+import { build, options } from "../../domain/scout/builder";
+import { preview } from "../../domain/scout/disclosure";
+import { purposeAllowed } from "../../domain/scout/planning";
+import { ref } from "../../domain/matching/contracts";
+import { fingerprint } from "../intelligence/dna";
+import { ensure, type Context } from "../services/access";
+import { live, type Live } from "./live";
+import { type Thread, key, lock, snapshot, type Snapshot } from "./core";
+export const approval = key.extend({ digest: ref, explicit: z.literal(true) });
+export const edits = key.extend({ settings: options });
+export async function revise(c: Context, r: Thread, l: Live, raw: unknown, follow = false) {
+  const settings = options.parse(raw);
+  ensure(settings.purpose === "RESPONSE_FOLLOW_UP" ? follow : !follow, 422);
+  ensure(!settings.due || settings.due >= l.t.asOf.slice(0, 10), 422);
+  ensure(
+    l.recipient === r.recipient && l.profile === r.profile && l.row.publication === r.publication,
+    409,
+  );
+  ensure(purposeAllowed(settings.purpose, l.row.outcome, l.row.open), 422);
+  const plan = build(
+    {
+      id: r.id,
+      org: c.org,
+      recipient: l.recipient,
+      target: l.x,
+      revision: r.revision,
+      publication: l.row.publication,
+      created: l.t.asOf,
+      approval: crypto.randomUUID(),
+    },
+    settings,
+    l.b,
+    l.row.checks,
+    l.row.outcome,
+  );
+  const visible = preview(plan, l.b, l.row.checks, l.row.name);
+  const dna: Snapshot = { plan, visible, response: r.response, preference: l.preference };
+  const digest = fingerprint(dna);
+  await c.db.query(
+    "insert into inquiry_revision(inquiry,revision,actor,dna,digest,disclosure) values($1,$2,$3,$4,$5,$6)",
+    [r.id, r.revision, c.uid, dna, digest, fingerprint(visible)],
+  );
+  return { id: r.id, version: r.version, digest, ...dna };
+}
+export async function edit(c: Context, raw: unknown, now = new Date()) {
+  const x = edits.parse(raw),
+    r = await lock(c, x.id, "buyer", x.version);
+  ensure(["DRAFT", "APPROVED"].includes(r.state) && !r.sent, 409);
+  const l = await live(c, r.target, now);
+  await c.db.query(
+    "update inquiry set version=version+1,revision=revision+1,state='DRAFT',updated=now() where id=$1",
+    [r.id],
+  );
+  return revise(c, { ...r, revision: r.revision + 1, version: r.version + 1 }, l, x.settings);
+}
+export async function current(c: Context, r: Thread, digest: string, now: Date) {
+  const s = await snapshot(c, r),
+    l = await live(c, r.target, now),
+    p = s.dna.plan;
+  ensure(
+    l.profile === r.profile &&
+      s.digest === digest &&
+      fingerprint(p.target) === fingerprint(l.x) &&
+      r.response === s.dna.response &&
+      l.preference === s.dna.preference,
+    409,
+  );
+  ensure(!p.settings.due || p.settings.due >= l.t.asOf.slice(0, 10), 409);
+  return s;
+}
+export async function approve(c: Context, raw: unknown, now = new Date()) {
+  const x = approval.parse(raw),
+    r = await lock(c, x.id, "buyer", x.version);
+  ensure(r.state === "DRAFT", 409);
+  const s = await current(c, r, x.digest, now);
+  await c.db.query(
+    "insert into inquiry_approval(id,inquiry,revision,actor,digest,disclosure,recipient,channel) values($1,$2,$3,$4,$5,$6,$7,$8)",
+    [
+      s.dna.plan.approval,
+      r.id,
+      r.revision,
+      c.uid,
+      s.digest,
+      s.disclosure,
+      r.recipient,
+      s.dna.plan.channel,
+    ],
+  );
+  await c.db.query("update inquiry set state='APPROVED',version=version+1,updated=now() where id=$1", [
+    r.id,
+  ]);
+  return { ...x, version: x.version + 1 };
+}
