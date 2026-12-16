@@ -261,3 +261,13 @@ dialog::backdrop { background: #19160e66; }
   .review-row { font-size: 14px; }
 }
 .brief button:disabled { opacity: .55; cursor: default; }
+
+.jump { display: none; color: #973a15; font-size: 14px; font-weight: 600; }
+.intent progress { border: 0; border-radius: 20px; background: #e7ebe6; overflow: hidden; }
+.intent progress::-webkit-progress-bar { background: #e7ebe6; }
+.intent progress::-webkit-progress-value { background-color: var(--green); border-radius: 20px; }
+.intent .review-row[aria-pressed=true] { background: #fff7f0; }
+@media(max-width: 919px) {
+  .jump { display: inline-block; padding-block: 10px; }
+  #readiness { scroll-margin-top: 12px; }
+}

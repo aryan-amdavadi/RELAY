@@ -6,7 +6,9 @@ export default defineConfig({
   testDir: "./tests/e2e",
   use: { baseURL, trace: "off" },
   projects: [
-    ...(process.env.RELAY_WEBKIT ? [{name:"webkit",testMatch:"**/intent.spec.ts",use:{browserName:"webkit" as const}}] : []),
+    ...(process.env.RELAY_WEBKIT
+      ? [{ name: "webkit", testMatch: "**/intent.spec.ts", use: { browserName: "webkit" as const } }]
+      : []),
     { name: "desktop", use: { viewport: { width: 1440, height: 960 } } },
     { name: "mobile", use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
   ],
