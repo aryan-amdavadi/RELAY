@@ -1,4 +1,5 @@
 import "server-only";
+import { compile, description } from "../../domain/capabilities/compiler";
 import { z } from "zod";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { and, eq, desc } from "drizzle-orm";
@@ -38,7 +39,12 @@ export async function saveClaim(c: Context, version: number, a: Record<string, u
       );
     ensure(r);
     s = restore(r.snapshot);
-  } else s = spec.parse(a.data);
+  } else {
+    const source =
+      a.source === undefined ? old?.spec.source : compile(description.parse(a.source)).source;
+    if (a.source !== undefined) ensure(a.reviewed === true, 422);
+    s = spec.parse({ ...z.record(z.string(), z.string()).parse(a.data), source });
+  }
   const values = {
     org: c.org,
     profile: p.id,
@@ -63,16 +69,14 @@ export async function saveClaim(c: Context, version: number, a: Record<string, u
         .where(and(eq(table.id, old.id), eq(table.org, c.org)))
         .returning()
     : await db.insert(table).values(values).returning();
-  await db
-    .insert(history)
-    .values({
-      org: c.org,
-      profile: p.id,
-      capability: row.id,
-      version: row.version,
-      actor: c.uid,
-      snapshot: s,
-    });
+  await db.insert(history).values({
+    org: c.org,
+    profile: p.id,
+    capability: row.id,
+    version: row.version,
+    actor: c.uid,
+    snapshot: s,
+  });
   await advance(
     c,
     p,

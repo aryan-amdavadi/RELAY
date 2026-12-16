@@ -17,6 +17,7 @@ export const size = z
 const choice = z.enum(["UNKNOWN", "SUPPORTED", "UNSUPPORTED", "CONDITIONAL"]).default("UNKNOWN");
 export const spec = z
   .strictObject({
+    source: z.string().max(4000).default(""),
     name: label,
     taxonomy: z.enum(["custom", ...taxonomy.map((t) => t.id)]).default("custom"),
     description: note,

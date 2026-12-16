@@ -1,3 +1,5 @@
+import { Compile } from "./Compile";
+import { compile } from "@/domain/capabilities/compiler";
 import { Form, type Field } from "./Form";
 import type { Claims } from "@/server/services/claims";
 import { taxonomy, units, materials } from "@/domain/capabilities/taxonomy";
@@ -56,6 +58,7 @@ export const editor: Field[] = [
 export function Capability({ ctx, items }: { ctx: PortalContext; items: Claims }) {
   return (
     <>
+      <Compile ctx={ctx} editor={editor} />
       <section className="panel block-pad">
         <h2>Capabilities</h2>
         <p>
@@ -73,6 +76,17 @@ export function Capability({ ctx, items }: { ctx: PortalContext; items: Claims }
       </section>
       {items.map((r) => (
         <section className="panel block-pad" key={r.id}>
+          {r.spec.source && (
+            <details>
+              <summary>Original source and extraction</summary>
+              <p>{r.spec.source}</p>
+              {compile(r.spec.source).facts.map((f) => (
+                <p key={f.field + f.start + f.value}>
+                  {f.field} · {f.start}–{f.end} · {f.text}
+                </p>
+              ))}
+            </details>
+          )}
           <h3>
             {r.process} · v{r.version}
           </h3>
