@@ -1,4 +1,5 @@
 "use client";
+import { useReady } from "../suppliers/useReady";
 import { useState, useRef, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import { perform, message, type Scope } from "./client";
@@ -31,9 +32,7 @@ export function Command({
         try {
           const data = Object.fromEntries(new FormData(e.currentTarget));
           const result = await perform<{ record?: { id: string } }>(scope, { ...action, ...data });
-          location.assign(
-            go === "detail" ? "/requirements/" + result.record!.id : (go ?? location.href),
-          );
+          location.assign(go === "detail" ? "/requirements/" + result.record!.id : (go ?? location.href));
         } catch (e) {
           setError(message(e));
           setBusy(false);
@@ -103,15 +102,12 @@ export function Toolbar({
     window.addEventListener("pageshow", revisit);
     return () => window.removeEventListener("pageshow", revisit);
   }, []);
+  const ready = useReady();
   const drawer = useRef<HTMLDialogElement>(null);
   const [error, setError] = useState("");
   return (
     <div className="workspace-top">
-      <button
-        className="drawer"
-        aria-label="Open navigation"
-        onClick={() => drawer.current?.showModal()}
-      >
+      <button className="drawer" aria-label="Open navigation" onClick={() => drawer.current?.showModal()}>
         <Menu />
       </button>
       <dialog ref={drawer}>
@@ -124,6 +120,7 @@ export function Toolbar({
       </dialog>
       <select
         aria-label="Active workspace"
+        disabled={!ready}
         value={scope.org}
         onChange={async (e) => {
           if (!canLeave()) {

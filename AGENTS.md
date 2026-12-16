@@ -49,3 +49,4 @@ Guest text must stay in memory. Authenticated storage is allowed only inside the
 - Keep fictional suppliers isolated. Never use real evidence for tests. Keep evidence bytes, temporary files and secrets outside commits and public assets.
 - Distinguish support, evidence, freshness, lifecycle and declared availability. Missing limits and availability are unknown. Never infer reliability, availability or verification from unrelated claims.
 - Verify both legacy upgrades and empty installation. Run supplier and buyer journeys together. Benchmark only on synthetic test data.
+Use the [fail-closed validation gate](docs/git-workflow.md) before checkpoint staging. Run mandatory checks as separate argv jobs. Stop on any failure and inspect suite counts before reporting results.

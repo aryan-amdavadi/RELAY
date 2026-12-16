@@ -8,6 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
+    "checkpoint": "node scripts/checkpoint.mjs",
     "lint": "eslint . --max-warnings=0",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
