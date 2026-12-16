@@ -103,3 +103,27 @@ it("requires all charges and validity without correcting submitted amounts", () 
   expect(arithmetic(offer, "2026-12-17").expired).toBe(true);
   expect(quote.safeParse({ ...offer, total: 2.5 }).success).toBe(false);
 });
+import { response } from "./answers";
+import { resolution, inScope } from "./resolution";
+const visible = preview(plan, b, [price], "A");
+const complete = response.parse({
+  answers: [{ id: "budget", state: "CONFIRMED_BY_SUPPLIER", value: "4500000" }],
+  quote: offer,
+});
+it("scopes evidence to the question, unit, currency and validity", () => {
+  expect(resolution(visible, complete, today).unresolved).toEqual([]);
+  expect(resolution(visible, complete, "2026-12-17").unresolved).toEqual(["budget"]);
+  expect(inScope(visible, { ...complete, quote: { ...offer, currency: "USD" } })).toBe(false);
+  expect(inScope(visible, { ...complete, answers: [{ ...complete.answers[0], id: "other" }] })).toBe(
+    false,
+  );
+  const answer = {
+    ...complete.answers[0],
+    state: "CONDITIONAL" as const,
+    condition: "After artwork approval",
+  };
+  expect(resolution(visible, { ...complete, answers: [answer] }, today).claims[0]).toMatchObject({
+    resolved: false,
+    original: { condition: answer.condition },
+  });
+});

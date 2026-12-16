@@ -2,7 +2,8 @@ import { z } from "zod";
 import { ensure, type Context } from "../services/access";
 import { key, lock, snapshot } from "./core";
 import { terminal } from "../../domain/scout/lifecycle";
-import { response, validate } from "../../domain/scout/answers";
+import { inScope } from "../../domain/scout/resolution";
+import { response } from "../../domain/scout/answers";
 import { fingerprint } from "../intelligence/dna";
 export const reply = key.extend({
   operation: z.enum(["save", "submit"]),
@@ -33,7 +34,7 @@ export async function respond(c: Context, raw: unknown, now = new Date()) {
     409,
   );
   const { dna } = await snapshot(c, r, r.sent);
-  ensure(validate(dna.visible, x.data), 422);
+  ensure(inScope(dna.visible, x.data), 422);
   if (save) {
     await c.db.query("update inquiry set draft=$2,version=version+1 where id=$1", [r.id, x.data]);
     return { version: r.version + 1 };
