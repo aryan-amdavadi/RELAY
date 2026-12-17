@@ -252,3 +252,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 21. Added the synthetic specification runner, independent holdouts, 24 exhaustive allocation oracles, monotonicity and ordering checks. CI includes coalition evaluation.
 
 - 22. Extended security selection and restart journeys to include membership revocation, withdrawal contention, bounded requests, keyboard comparison, unsent drafts and forced refresh. Reauthorized each comparison, retained a single-supplier reference in clipped displays and added per-assignment revision differences. Bounded restart operations after an intermittent mobile timeout.
+
+- 23. Measured bounded search and 10k retrieval, compared three offers and retained substring search alongside an indexed exact-ID filter with the same visibility rules. Prioritized whole-supplier baselines before split traversal and retained provable partial budget failures.

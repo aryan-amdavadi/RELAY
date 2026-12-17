@@ -112,7 +112,14 @@ export function costs(g: Graph, parts: Part[], edges: Edge[], now: string, fees:
     high = sum("high"),
     limit = g.budget;
   if (limit === null) issues.push(problem("Order", "Budget unresolved"));
-  else if (low !== null && overCeiling(low, limit, g.operator))
+  // An omitted allocation cannot reduce another allocation's established minimum.
+  else if (
+    overCeiling(
+      low ?? checked(trace.reduce((total, row) => total + BigInt(row.low ?? 0), 0n)),
+      limit,
+      g.operator,
+    )
+  )
     issues.push(problem("Order", "Budget exceeded", true));
   return { low, high, trace, issues };
 }

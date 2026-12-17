@@ -92,3 +92,22 @@ it("refuses unknown yield and unconfirmed conditions", () => {
   pool[1].conditional = true;
   expect(run().status).toBe("unresolved");
 });
+
+it("keeps whole-supplier baselines visible before large split branches without duplicate results", () => {
+  const g = sampleGraph(),
+    options = g.tasks.flatMap((t) => ["A", "B"].map((s) => sample(t, s)));
+  const { results, coverage } = search(g, options, "lab", instant, { plans: 2 });
+  expect(coverage.complete).toBe(false);
+  expect(comparePlans(results, "Cost").baseline).toHaveLength(2);
+  for (const t of g.tasks) t.split = false;
+  const full = search(g, options, "lab", instant);
+  expect(full.coverage.complete).toBe(true);
+  expect(full.results).toHaveLength(4);
+  expect(new Set(full.results.map((p) => p.key)).size).toBe(4);
+});
+it("retains a proven budget failure when another nonnegative lot is unknown", () => {
+  const { g, pool, run } = fixture();
+  g.budget = 1200;
+  pool[1].quote = null;
+  expect(run().status).toBe("conflict");
+});

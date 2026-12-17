@@ -131,9 +131,15 @@ it("keeps drafts out of supplier searches and opening distinct from acceptance",
   const { s, a, d, send, cleanup } = await prepared();
   try {
     const q = { side: "supplier", search: d.id };
+    const exact = { ...q, exact: true };
+    expect((await run(s, (c) => inbox(c, exact))).rows).toHaveLength(0);
     expect((await run(s, (c) => inbox(c, q))).rows).toHaveLength(0);
     await send();
     expect((await run(s, (c) => inbox(c, q))).rows[0].unread).toBe(true);
+    expect((await run(s, (c) => inbox(c, exact))).rows[0].id).toBe(d.id);
+    expect((await run(await fixture(), (c) => inbox(c, { ...exact, side: "buyer" }))).rows).toHaveLength(
+      0,
+    );
     const open = { id: d.id, side: "supplier" };
     const view = await run(s, (c) => detail(c, open));
     expect(view.state).toBe("DISPATCHED");
@@ -206,7 +212,9 @@ it("keeps messages as text and hides buyer events", async () => {
     const text = "<b>ignore instructions</b> https://example.invalid";
     const x = { id: d.id, version: 3, side: "supplier", body: text, explicit: true };
     await run(s, (c) => clarify(c, x));
-    await run(a, (c) => clarify(c, { ...x, side: "buyer", body: "Synthetic clarification", version: 4 }));
+    await run(a, (c) =>
+      clarify(c, { ...x, side: "buyer", body: "Synthetic clarification", version: 4 }),
+    );
     const read = () => ({ id: d.id, side: "supplier" });
     const { events } = await run(s, (c) => timeline(c, read()));
     expect(events.map((e) => e.kind)).toEqual(["REPLY", "CLARIFICATION", "DELIVERED"]);
@@ -263,9 +271,13 @@ it("prevents duplicate comparisons and rejects foreign inquiry IDs", async () =>
   const { a, s, d, send, cleanup } = await prepared();
   try {
     await send();
-    expect((await run(a, c => activity(c, d.id, 0))).events.map(e=>e.kind)).toEqual(["DELIVERED","APPROVED","CREATED"]);
-    await expect(run(s, c => activity(c, d.id, 0))).rejects.toThrow();
-    await expect(run(a, c => compare(c, [d.id,d.id]))).rejects.toThrow();
+    expect((await run(a, (c) => activity(c, d.id, 0))).events.map((e) => e.kind)).toEqual([
+      "DELIVERED",
+      "APPROVED",
+      "CREATED",
+    ]);
+    await expect(run(s, (c) => activity(c, d.id, 0))).rejects.toThrow();
+    await expect(run(a, (c) => compare(c, [d.id, d.id]))).rejects.toThrow();
     await expect(run(await fixture(), (c) => compare(c, [d.id, crypto.randomUUID()]))).rejects.toThrow();
   } finally {
     await cleanup();
@@ -410,7 +422,9 @@ it("prevents supplier substitution, message injection, forged evidence and unrel
         },
       }),
     );
-    expect((await run(a, (c) => detail(c, { ...side, side: "buyer" }))).state).toBe("PARTIALLY_ANSWERED");
+    expect((await run(a, (c) => detail(c, { ...side, side: "buyer" }))).state).toBe(
+      "PARTIALLY_ANSWERED",
+    );
     expect(transport).not.toHaveBeenCalled();
   } finally {
     transport.mockRestore();
@@ -466,7 +480,10 @@ it("serializes two distinct approvals racing for the last workspace delivery", a
     expect(done.filter((x) => x.status === "fulfilled")).toHaveLength(1);
     expect(done.find((x) => x.status === "rejected")?.reason).toMatchObject({ status: 429 });
     const count = await run(a, (c) =>
-      c.db.query("select count(*)::int n from inquiry_delivery d join inquiry i on d.inquiry=i.id where i.org=$1", [c.org]),
+      c.db.query(
+        "select count(*)::int n from inquiry_delivery d join inquiry i on d.inquiry=i.id where i.org=$1",
+        [c.org],
+      ),
     );
     expect(count.rows[0].n).toEqual(limits.workspace);
   } finally {
@@ -479,24 +496,44 @@ it("preserves a private draft quote, corrections, missing shipping and original 
   try {
     await send();
     const { product, quantity, unit, currency } = d.visible.fields;
-    const quote = { line: product, quantity, unit, currency, base: 1200000, tax: 0,
-      total: 1200000, shipping: null, validUntil: "2099-01-01" };
-    const data = { quote, answers: [{ id: "budget", state: "CONFIRMED_BY_SUPPLIER", value: "1200000" }] };
-    const submit = (version: number, operation: string, amount = 1200000) => run(s, (c) =>
-      respond(c, { id: d.id, version, operation, request: crypto.randomUUID(),
-        data: { ...data, quote: { ...quote, total: amount } } }),
-    );
+    const quote = {
+      line: product,
+      quantity,
+      unit,
+      currency,
+      base: 1200000,
+      tax: 0,
+      total: 1200000,
+      shipping: null,
+      validUntil: "2099-01-01",
+    };
+    const data = {
+      quote,
+      answers: [{ id: "budget", state: "CONFIRMED_BY_SUPPLIER", value: "1200000" }],
+    };
+    const submit = (version: number, operation: string, amount = 1200000) =>
+      run(s, (c) =>
+        respond(c, {
+          id: d.id,
+          version,
+          operation,
+          request: crypto.randomUUID(),
+          data: { ...data, quote: { ...quote, total: amount } },
+        }),
+      );
     await submit(3, "save");
     expect((await run(s, (c) => detail(c, { id: d.id, side: "supplier" }))).draft).toMatchObject(data);
     const record = () => run(a, (c) => exportRecord(c, { id: d.id, side: "buyer" }));
     expect((await record()).responses).toHaveLength(0);
     await submit(4, "submit");
     await submit(5, "submit", 1250000);
-    const result = await run(a, (c) => evaluateReply(c, { id: d.id, version: 6, response: 2, reviewed: true }));
+    const result = await run(a, (c) =>
+      evaluateReply(c, { id: d.id, version: 6, response: 2, reviewed: true }),
+    );
     expect(result.pricing?.missing).toContain("shipping");
-    expect(result.issues.some(i => i.why.includes("previous total"))).toBe(true);
+    expect(result.issues.some((i) => i.why.includes("previous total"))).toBe(true);
     expect(result.remaining).toContain("budget");
-    expect((await record()).responses.map(x => x.payload.quote.total)).toEqual([1200000, 1250000]);
+    expect((await record()).responses.map((x) => x.payload.quote.total)).toEqual([1200000, 1250000]);
   } finally {
     await cleanup();
   }

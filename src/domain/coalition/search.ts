@@ -10,7 +10,7 @@ import {
   type Fee,
   type Issue,
 } from "./model";
-import { allocate, conservation } from "./allocate";
+import { allocate, conservation, lots } from "./allocate";
 import { included, compatibility } from "./candidates";
 import { topology } from "./graph";
 import { links } from "./edges";
@@ -92,7 +92,11 @@ export function search(
   const options = pool
     .filter(included)
     .map((o) => option.parse(o))
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort(
+      (a, b) =>
+        Number(b.participation === "declared" && b.fresh) -
+          Number(a.participation === "declared" && a.fresh) || a.id.localeCompare(b.id),
+    );
   unique(options.map((o) => o.id));
   if (options.some((o) => o.scope !== scope)) throw Error("Private evidence outside scope");
   let clipped = false,
@@ -112,6 +116,26 @@ export function search(
     else if (results.length >= cap.plans) reason = "plan limit";
     return !!reason;
   }
+  // Try an intact single-source option before splits consume the branch budget.
+  const baselines = new Set<string>();
+  const identity = (parts: Part[]) => JSON.stringify(parts.map((p) => p.candidate.id));
+  if (order.length > 1) {
+    for (const supplier of new Set(groups[0].map((o) => o.supplier))) {
+      if (stop()) break;
+      const whole: Part[] = [];
+      for (const [i, t] of order.entries()) {
+        const count = need.get(t.id)!;
+        const candidate = groups[i].find((o) => o.supplier === supplier && lots(o, count));
+        if (!candidate) break;
+        whole.push({ candidate, count });
+      }
+      if (whole.length === order.length) {
+        states++;
+        baselines.add(identity(whole));
+        results.push(evaluate(g, whole, scope, now));
+      }
+    }
+  }
   function visit(i: number, parts: Part[]) {
     const task = order[i];
     for (const next of allocate(task, need.get(task.id)!, groups[i])) {
@@ -122,12 +146,13 @@ export function search(
         continue;
       }
       const choice = parts.concat(next);
-      if (i + 1 === order.length) results.push(evaluate(g, choice, scope, now));
-      else visit(i + 1, choice);
+      if (i + 1 === order.length) {
+        if (!baselines.has(identity(choice))) results.push(evaluate(g, choice, scope, now));
+      } else visit(i + 1, choice);
       if (reason) return;
     }
   }
-  visit(0, []);
+  if (!reason) visit(0, []);
   if (!reason && clipped) reason = "candidate limit";
   return {
     results,

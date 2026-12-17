@@ -19,6 +19,7 @@ export default async function Page({
     side?: string;
     page?: string;
     search?: string;
+    exact?: string;
     status?: string;
   }>;
 }) {
@@ -29,7 +30,13 @@ export default async function Page({
     if (p.offers && side === "buyer")
       return <OfferReview scope={scope} brief={p.offers} only={p.only} />;
     const page = Number(p.page ?? 0);
-    const list = await inbox(c, { side, page, search: p.search, status: p.status });
+    const list = await inbox(c, {
+      side,
+      page,
+      search: p.search,
+      exact: p.exact === "1",
+      status: p.status,
+    });
     const data = p.id ? await view(c, { id: p.id, side }) : null;
     return (
       <Desk
@@ -47,6 +54,7 @@ export default async function Page({
         page={page}
         list={list}
         data={data}
+        exact={p.exact === "1"}
         search={p.search ?? ""}
         status={p.status ?? ""}
       />

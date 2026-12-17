@@ -7,6 +7,7 @@ export const side = z.enum(["buyer", "supplier"]);
 export const query = z.strictObject({
   side,
   page: z.int().min(0).max(10000).default(0),
+  exact: z.boolean().default(false),
   search: z.string().trim().max(80).default(""),
   status: z
     .enum([
@@ -58,9 +59,9 @@ export async function inbox(c: Context, raw: unknown) {
  i.deadline,i.sent>0 delivered,i.active answered,not $3 and i.draft is not null "hasDraft",case when $3 then i.brief end brief,case when $3 then i.number end number,i.updated
  ${joins} join inquiry_revision v on v.inquiry=i.id and v.revision=case when $3 then i.revision else i.sent end
  where ${buyer ? buyerScope : supplierScope + " and $2::text is not null"}) t
- where ($4='' or state=$4 or ($4='RESPONSE_DRAFT' and "hasDraft")) and (strpos(lower(name||' '||campaign||' '||id),lower($5))>0)
+ where ($4='' or state=$4 or ($4='RESPONSE_DRAFT' and "hasDraft")) and ${x.exact ? "id=$5" : "(strpos(lower(name||' '||campaign||' '||id),lower($5))>0)"}
  order by updated desc,id limit 11 offset $6`,
-    [c.org, c.uid, buyer, x.status, x.search, x.page * 10],
+    [c.org, c.uid, buyer, x.status, x.exact ? x.search.toLowerCase() : x.search, x.page * 10],
   );
   return { rows: rows.slice(0, 10), more: rows.length > 10 };
 }

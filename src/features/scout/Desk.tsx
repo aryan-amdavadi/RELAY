@@ -21,6 +21,7 @@ type Props = {
   supplier: boolean;
   side: "supplier" | "buyer";
   page: number;
+  exact?: boolean;
   search?: string;
   status?: string;
   list: Awaited<ReturnType<typeof inbox>>;
@@ -37,6 +38,7 @@ export function Desk({
   page,
   list,
   data: d,
+  exact = false,
   search = "",
   status = "",
 }: Props) {
@@ -87,7 +89,10 @@ export function Desk({
     lock.current = false;
   };
   const end = d && terminal(d.state);
-  const link = (n: number) => root + "&" + new URLSearchParams({ page: String(n), search, status });
+  const link = (n: number) =>
+    root +
+    "&" +
+    new URLSearchParams({ page: String(n), search, status, ...(exact ? { exact: "1" } : {}) });
   return (
     <div className="scout">
       <div className="tools">
@@ -322,6 +327,10 @@ export function Desk({
                 <label>
                   Search inquiries
                   <input name="search" defaultValue={search} maxLength={80} />
+                </label>
+                <label>
+                  <input type="checkbox" name="exact" value="1" defaultChecked={exact} />
+                  Exact inquiry ID only
                 </label>
                 <label>
                   Status

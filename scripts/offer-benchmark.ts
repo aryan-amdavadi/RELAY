@@ -162,11 +162,12 @@ void isolated(async (c) => {
       assert.equal((await measure("hydrate3", () => c.db.query(selectSQL, params))).rowCount, 3);
       assert.equal((await measure("compare3", () => report(c, { brief, ids }))).rows.length, 3);
       assert.equal((await measure("compareScope", () => report(c, { brief }))).rows.length, 3);
-      for (const search of ["", ids[0]]) {
-        const key = search ? "selective" : "broad";
+      for (const key of ["broad", "selective", "exact"]) {
+        const search = key === "broad" ? "" : ids[0];
         capture = true;
         assert.equal(
-          (await measure(key, () => inbox(c, { side: "buyer", search }))).rows.length,
+          (await measure(key, () => inbox(c, { side: "buyer", search, exact: key === "exact" }))).rows
+            .length,
           search ? 1 : 10,
         );
         capture = false;
