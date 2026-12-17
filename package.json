@@ -11,6 +11,7 @@
     "test:security":"node scripts/checkpoint.mjs node_modules/.bin/vitest run intelligence matching scout :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts intelligence visibility supplier-security matching scout",
     "intelligence:bench":"RELAY_TARGET=test node --conditions=react-server --import tsx scripts/intelligence-benchmark.ts",
     "matching:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/matching-benchmark.ts",
+    "scout:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-benchmark.ts",
     "scout:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-eval.ts",
     "matching:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/matching-eval.ts",
     "intelligence:eval":"tsx scripts/intelligence-eval.ts",
