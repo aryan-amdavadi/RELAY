@@ -238,3 +238,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 14. Resolved approved publications, matching scope, participation, confirmed buyer version and current Phase 08 offers inside the workspace transaction.
 
 - 15. Added immutable evaluated snapshots, version races, authorized revalidation, archival, refresh and revision differences. Stale bodies stay private.
+
+- 16. Added authenticated private planning, accessible recipe review, coverage, supplier filtering and explicit search.

@@ -1,0 +1,43 @@
+.coalition {
+  display: grid;
+  gap: 20px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+.coalition header {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.coalition ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 0;
+  list-style-position: inside;
+}
+.coalition li {
+  border-left: 3px solid var(--green);
+  background: #f4f7f3;
+  padding: 16px;
+  min-width: 0;
+  flex: 1 1 185px;
+}
+.coalition :focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.coalition summary,
+.coalition button {
+  cursor: pointer;
+}
+.coalition .tools label {
+  min-width: 0;
+  max-width: 100%;
+}
+.coalition input,
+.coalition button,
+.coalition select {
+  max-width: 100%;
+  white-space: normal;
+}
