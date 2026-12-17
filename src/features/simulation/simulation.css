@@ -1,0 +1,52 @@
+.simulation {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  color: #193a34;
+}
+.simulation .grid10 {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.simulation label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+}
+.simulation :is(button, select, input) {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+}
+.simulation :focus-visible {
+  outline: 3px solid #008367;
+  outline-offset: 3px;
+}
+.simulation :is(h2, h3, h4, p) {
+  margin: 0 0 0.65rem;
+}
+.simulation summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.simulation fieldset {
+  border: 1px solid #bfd1cb;
+  border-radius: 14px;
+  min-width: 0;
+  padding: 1rem;
+}
+.simulation .tools {
+  margin-top: 0.8rem;
+}
+.simulation .metric {
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  font-size: 1.3rem;
+}
+.simulation .issue {
+  background: #fff3d7;
+  padding: 1rem;
+  border-radius: 10px;
+}
