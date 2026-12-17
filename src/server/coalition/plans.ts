@@ -18,7 +18,7 @@ const review = proposal.extend({
   confirmed: z.literal(true),
 });
 const assignment = z.strictObject({ id: label, count: units });
-const snapshot = draft.extend({
+export const snapshot = draft.extend({
   recipe,
   stamp: digest,
   settings: filters,

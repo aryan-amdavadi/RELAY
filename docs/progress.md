@@ -262,3 +262,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 01. Verified 96f2a8c, baseline gate, validator failure sentinel and source coverage. [Simulation guide](simulation.md) records schedule semantics and benchmark methodology.
 
 - 02. Defined bounded versioned contracts and canonical inputs for fingerprints. Unknown time, capacity and cost remain explicit.
+
+- 03. Resolved only current reviewed selections inside the locked workspace and revalidated publications, responses, confirmation and retrieval limits.
