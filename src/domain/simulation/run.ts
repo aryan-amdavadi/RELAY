@@ -49,7 +49,10 @@ export function batch(m: Model, raw: unknown, stop: Cancel = () => false) {
     }
     const r = execute(source, s, { traceLimit: 0 }, stop);
     if (r.status === "CANCELLED") interrupted = true;
-    members.push({ weight: s.weight, result: "time" in r ? r : null });
+    if ("time" in r) {
+      const { status, time, budget, short, arrivalH, completionH } = r;
+      members.push({ weight: s.weight, result: { status, time, budget, short, arrivalH, completionH } });
+    } else members.push({ weight: s.weight, result: null });
   }
   return aggregate(members);
 }

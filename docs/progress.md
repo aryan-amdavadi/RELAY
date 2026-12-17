@@ -306,3 +306,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22a. Corrected departure selection after calendar closures, restart uncertainty, component ratios, units and integer split allocation. Verified odd split joins and shortages.
 
 - 22b. Made joint task edits available in the buyer form, printed scenario details and evidence gaps, and tested real three-selection reauthorization and withdrawal.
+
+- 23. Measured isolated hydration, serialization, full protected requests, CPU replay and aggregate batches. Retained only aggregate inputs per trial and repeated the unchanged Phase 08 query benchmark.
