@@ -270,3 +270,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Added half-open working windows, unioned outages, queue causality, restart and pause policies, local dates, overnight and DST checks.
 
 - 06. Introduced the synthetic Ahmedabad graph, exact cutoff boarding and transfer acceptance checks. An hour of inspection delay misses hour 192 and moves arrival to 336.
+
+- 07. Accounted for consumed lots, usable output, approved recovery, residual stock and scrap. Short shipments retain their own arrival only.

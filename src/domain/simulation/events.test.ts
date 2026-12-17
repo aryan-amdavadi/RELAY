@@ -91,3 +91,30 @@ it("keeps local pickup slots distinct from elapsed time", () => {
   m.tasks.at(-1)!.acceptance = "UNKNOWN";
   expect(schedule(m).arrivalH).toBeNull();
 });
+
+import { flow } from "./flow";
+it("counts scrap once, only permits authorized rework and separates short delivery time", () => {
+  const b = { ...sample, rejectedUnits: 3, recoveredUnits: 2, reworkH: 12 };
+  expect(flow(gift(b)).usable).toBe(149);
+  expect(schedule(gift(b)).arrivalH).toBe(252);
+  expect(() => gift({ ...b, recoveredUnits: 4 })).toThrow();
+  const { m } = example(false, true);
+  expect(flow(m).usable).toBe(150);
+  m.singleArrival = true;
+  expect(flow(m).quantity).toBe("UNKNOWN");
+});
+it("consumes both components without creating excess assemblies", () => {
+  const m = gift();
+  const make = m.tasks.find((t) => t.id === "make0")!;
+  m.tasks.push({ ...make, id: "lid" });
+  const join = m.tasks.find((t) => t.id === "blanks")!;
+  join.kind = "assembly";
+  join.after.push("lid");
+  join.inputs = [
+    { from: "lid", count: 150 },
+    { from: "make0", count: 150 },
+  ];
+  expect(flow(m).usable).toBe(150);
+  join.inputs[0].count++;
+  expect(() => flow(m)).toThrow(/overdraw/);
+});

@@ -35,10 +35,25 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
       const id = alias(a.id),
         o = parts.find((p) => p.candidate.id === a.id)!.candidate,
         v = o.terms;
-      const after: string[] = [];
+      const after: string[] = [],
+        inputs: { from: string; count: number }[] = [];
       for (const e of plan.edges.filter((e) => e.to === a.id)) {
         const key = alias(e.from) + "-" + id;
         after.push(key);
+        // Apportion each predecessor lot once by cumulative output. Join barriers
+        // still include all transfers when the integer share for one lot is zero.
+        const group = plan.assignments.filter((p) => p.task === a.task);
+        const total = group.reduce((n, p) => n + p.count, 0),
+          before = group.slice(0, group.indexOf(a)).reduce((n, p) => n + p.count, 0);
+        const lot = plan.assignments.find((p) => p.id === e.from)!.count;
+        const share =
+          Math.floor((lot * (before + a.count)) / total) - Math.floor((lot * before) / total);
+        if (share) inputs.push({ from: key, count: share });
+        else {
+          after.pop();
+          after.push(alias(e.from));
+          continue;
+        }
         tasks.push({
           id: key,
           stage: "handoff",
@@ -46,7 +61,8 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
           source: key,
           rank: rank * 3,
           after: [alias(e.from)],
-          units: plan.assignments.find((p) => p.id === e.from)!.count,
+          units: share || 1,
+          inputs: share ? [{ from: alias(e.from), count: share }] : [],
           resource: key,
           ...duration(e.days),
           acceptance:
@@ -64,6 +80,7 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
         source: id,
         kind: t.process === "Inspect" ? "inspection" : t.process === "Assemble" ? "assembly" : "work",
         after,
+        inputs,
         units: a.count,
         resource: token(v.resource, "machine"),
         facility: token(v.facility, "site"),

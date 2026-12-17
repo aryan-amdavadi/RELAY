@@ -172,14 +172,30 @@ export function gift(raw: unknown = sample) {
         resource: "pack",
         after: ["printed"],
         duration: b.inspectionH,
+        reject: b.rejectedUnits,
+        recover: b.recoveredUnits,
+        reworkCap: b.rejectedUnits,
       },
+      ...(b.recoveredUnits
+        ? [
+            {
+              ...base,
+              id: "recover",
+              stage: "rework",
+              kind: "rework",
+              resource: "pack",
+              after: ["inspect"],
+              duration: b.reworkH,
+            },
+          ]
+        : []),
       {
         ...base,
         id: "deliver",
         stage: "delivery",
         kind: "delivery",
         resource: "courier",
-        after: ["inspect"],
+        after: [b.recoveredUnits ? "recover" : "inspect"],
         pickup: b.pickupPeriodH,
         duration: b.deliveryH,
         destination: "Ahmedabad",
