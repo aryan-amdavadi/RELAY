@@ -152,3 +152,16 @@ it("reports actual freight gaps and refreshes expiry under an injected clock", a
     await cleanup();
   }
 });
+it("exports a fresh revision comparison without exposing raw buyer or seller records", async () => {
+  const { a, x, quote, reply, cleanup } = await delivered();
+  try {
+    await reply(3, { ...quote, terms: { ...quote.terms, extras: [] } });
+    await reply(4, { ...quote, unitPrice: 26001, terms: { ...quote.terms, extras: [] } });
+    const { exportOffers } = await import("../../src/server/pricing/report");
+    const r = await run(a, (c) => exportOffers(c, { brief: x.id }));
+    expect(r.rows[0].change).toMatchObject({ changed: ["base"], difference: 150, percent: "0.00%" });
+    expect(JSON.stringify(r)).not.toMatch(/"payload"|"draft"|"email"|"actor"|"uid"/);
+  } finally {
+    await cleanup();
+  }
+});

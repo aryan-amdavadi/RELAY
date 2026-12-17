@@ -13,10 +13,11 @@ import { view, compare } from "../../../server/scout/desk";
 import { mark } from "../../../server/scout/notices";
 import { settings, block } from "../../../server/scout/preferences";
 import { exportRecord } from "../../../server/scout/export";
-import { report } from "../../../server/pricing/report";
+import { exportOffers, report } from "../../../server/pricing/report";
 import { commercial } from "../../../server/pricing/draft";
 import { reevaluate } from "../../../server/pricing/reevaluate";
 const commands = {
+  exportOffers,
   report,
   commercial,
   reevaluate,

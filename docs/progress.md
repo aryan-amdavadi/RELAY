@@ -196,3 +196,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 15. Append buyer-only idempotent matching decisions and preserve original confirmation under concurrent reruns and quote corrections.
 - 16. Mounted private offer review on actual responses with trace, expiry, blockers and cost disclosures. Added scoped failure and refresh paths.
 - 17. Whole-scope price ordering, three-card paging, private options and tied price explanations from the confirmed requirement.
+- 18. Added buyer-only prior revision changes, safe percentage handling and fresh JSON and print review.

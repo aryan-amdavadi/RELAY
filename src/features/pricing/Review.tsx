@@ -98,6 +98,25 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
           <small>Arithmetic only. Other facts must stay equal.</small>
         </section>
       )}
+      {r.change && (
+        <details>
+          <summary>What changed?</summary>
+          <p>Prior submission on this inquiry revision · recalculated at review time</p>
+          <p>{r.change.changed.join(", ") || "No price input changes"}</p>
+          <p>
+            {r.change.from.join(" · ")} → {r.change.to.join(" · ")}
+          </p>
+          <p>
+            {r.change.difference === null
+              ? "Price difference unavailable"
+              : (r.change.difference < 0 ? "−" : "+") +
+                money(Math.abs(r.change.difference)) +
+                " · " +
+                (r.change.percent ?? "Percentage unavailable")}
+          </p>
+          <pre>{JSON.stringify(r.change.prior, null, 2)}</pre>
+        </details>
+      )}
       <details>
         <summary>Calculation trace</summary>
         <p>Supplier total · {money(q.total)}</p>
@@ -177,6 +196,20 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
     [error, fail] = useState("");
   const [selected, choose] = useState<string[]>([]),
     [page, jump] = useState(0);
+  const [printing, printAll] = useState(false);
+  useEffect(() => {
+    if (!printing) return;
+    const finish = () => printAll(false);
+    window.addEventListener("afterprint", finish);
+    const frame = requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLDetailsElement>(".pricing details").forEach((e) => (e.open = true));
+      window.print();
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("afterprint", finish);
+    };
+  }, [printing]);
   const heading = useRef<HTMLHeadingElement>(null);
   function navigate(n: number) {
     jump(n);
@@ -243,6 +276,43 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
         <p role="status">Checking current terms…</p>
       ) : (
         <>
+          <div className="tools">
+            {["Export comparison JSON", "Print breakdown"].map((title, i) => (
+              <button
+                key={title}
+                className="outline"
+                onClick={async () => {
+                  const request = ++generation.current;
+                  try {
+                    const current = await call<Report>(scope, "exportOffers", {
+                      brief,
+                      ids: only ? [only] : undefined,
+                      selected,
+                    });
+                    if (request !== generation.current) return;
+                    set(current);
+                    if (i) {
+                      printAll(true);
+                      return;
+                    }
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(current, null, 2)], { type: "application/json" }),
+                    );
+                    a.download = "nonbinding-offers.json";
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                  } catch (e) {
+                    if (request !== generation.current) return;
+                    set(undefined);
+                    fail((e as Error).message);
+                  }
+                }}
+              >
+                {title}
+              </button>
+            ))}
+          </div>
           <p>
             As of {data.now} · {data.rows.length} offers evaluated{" "}
             {data.truncated
@@ -275,7 +345,7 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
           </div>
           {!data.rows.length && <p>No current quotations. Review the submitted responses in Scout.</p>}
           <div className="priceGrid">
-            {data.rows.slice(page * 3, page * 3 + 3).map((r) => (
+            {(printing ? data.rows : data.rows.slice(page * 3, page * 3 + 3)).map((r) => (
               <Card key={r.source.response} row={r} scope={scope} refresh={refresh} />
             ))}
           </div>

@@ -220,3 +220,11 @@ it("does not rank an offer missing a selected option", () => {
     assess(example({ selected: ["sleeve"] }, { extras: [extra("sleeve", 1, "OPTIONAL")] })).lower,
   ).toBe(4350001);
 });
+import { changes } from "./changes";
+it("explains changes only on a comparable basis without dividing by zero", () => {
+  const next = example({ unitMinor: 29001 });
+  expect(changes(example(), next).difference).toBe(150);
+  expect(changes(example({ unitMinor: 0 }), next).percent).toBeNull();
+  expect(changes(example({ scope: "other" }), next).difference).toBeNull();
+  expect(changes(example({ currency: "USD" }), next).difference).toBeNull();
+});

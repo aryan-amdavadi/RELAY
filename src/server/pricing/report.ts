@@ -1,6 +1,7 @@
 import { compare, group } from "../../domain/pricing/compare";
 import { thresholds } from "../../domain/pricing/threshold";
 import { questions } from "../../domain/pricing/questions";
+import { changes } from "../../domain/pricing/changes";
 import { versions } from "../../domain/pricing/contracts";
 import type { Context } from "../services/access";
 import { project } from "./project";
@@ -18,6 +19,7 @@ export async function report(c: Context, raw: unknown, clock = () => new Date())
       .map((c) => c.key);
     const { source, name, lockVersion, quote, conditions } = r;
     return {
+      change: r.previousInput ? changes(r.previousInput, r.input) : null,
       rank,
       headroom,
       options,
@@ -49,3 +51,10 @@ export async function report(c: Context, raw: unknown, clock = () => new Date())
   return { versions, now, cap, truncated, rows, nonbinding: true };
 }
 export type Report = Awaited<ReturnType<typeof report>>;
+export async function exportOffers(c: Context, raw: unknown) {
+  await c.db.query("insert into audit(org,actor,kind) values($1,$2,'Offer comparison export')", [
+    c.org,
+    c.uid,
+  ]);
+  return report(c, raw);
+}
