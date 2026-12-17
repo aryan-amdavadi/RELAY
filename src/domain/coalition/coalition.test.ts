@@ -90,3 +90,13 @@ it("requires explicit movement even under one supplier", () => {
   p[1].candidate.terms.facility = "A";
   expect(links(sampleGraph(), p).edges[0].remote).toBe(false);
 });
+
+import { allocate, conservation } from "./allocate";
+it("enumerates each split once, enforcing both minimum and lot", () => {
+  const t = sampleGraph(false).tasks[0],
+    options = ["A", "B"].map((s) => sample(t, s));
+  expect([...allocate(t, 5, options)].filter(Boolean)).toHaveLength(6);
+  options[1].terms.lot = 10;
+  options[0].terms.minimum = 60;
+  for (const p of allocate(t, 150, options)) if (p) expect(conservation(t, 150, p)).toEqual([]);
+});

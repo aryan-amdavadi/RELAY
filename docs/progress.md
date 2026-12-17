@@ -220,3 +220,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Separated approved product discovery from facility, process, specification, quality, yield and participation evidence.
 
 - 06. Modeled cross-facility custody and acceptance with separate evidence for time, fee and responsibility.
+
+- 07. Enumerated bounded whole and two-way integer allocations, with MOQ, lot, interchangeability and conservation checks.
