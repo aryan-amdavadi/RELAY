@@ -300,3 +300,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 20. Adapted all supplied assertions to actual engine, aggregation and database checks. Added independent hourly oracle, cross-zone and shipment holdouts.
 
 - 21. Added role-race, cancellation rollback, foreign request and revoked projection checks to the overlapping security suites. No private shared cache.
+
+- 22. Extended all four production restart journeys with a keyboard replay, saved comparison, causal pickup walkthrough, JSON download, print invocation and withdrawal. Print calls are intercepted and mobile is emulated.
