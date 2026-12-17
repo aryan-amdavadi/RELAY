@@ -248,3 +248,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 19. Bound unsent, recipient-specific Scout drafts to saved revisions and rechecked approvals, response quantities, declarations and withdrawal. Up to five tasks per draft operation.
 
 - 20. Added an isolated fictional lab with serial, split, missing transfer and shared machine scenarios. No storage or messaging.
+
+- 21. Added the synthetic specification runner, independent holdouts, 24 exhaustive allocation oracles, monotonicity and ordering checks. CI includes coalition evaluation.

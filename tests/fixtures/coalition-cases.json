@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 1,
+  "synthetic": true,
+  "defaults": {
+    "currency": "INR",
+    "budgetPaise": 4500000,
+    "quantity": 150,
+    "deadlineDays": 12,
+    "allUnspecifiedMandatoryFacts": "supported by current scoped synthetic evidence",
+    "baselineCostPaise": 4200000,
+    "baselineDurationDays": 10
+  },
+  "instructions": "Each case is an independent scenario specification; construct typed fixtures from the described variation. Expected outcomes are proposed acceptance requirements, not executed tests. Add exact arithmetic assertions and independent holdouts.",
+  "cases": [
+    {
+      "id": 1,
+      "name": "serial-valid",
+      "variation": "150 units; all scoped charges 4200000 paise; 10 days",
+      "expected": "eligible"
+    },
+    {
+      "id": 2,
+      "name": "budget-boundary",
+      "variation": "4500000 paise inclusive",
+      "expected": "eligible"
+    },
+    {
+      "id": 3,
+      "name": "one-paise-over",
+      "variation": "4500001 paise",
+      "expected": "conflict"
+    },
+    {
+      "id": 4,
+      "name": "unknown-transfer-cost",
+      "variation": "mandatory transfer cost unknown",
+      "expected": "unresolved"
+    },
+    {
+      "id": 5,
+      "name": "unknown-transfer-time",
+      "variation": "mandatory transfer duration unknown",
+      "expected": "unresolved"
+    },
+    {
+      "id": 6,
+      "name": "deadline-over",
+      "variation": "arrival day 13; deadline day 12",
+      "expected": "conflict"
+    },
+    {
+      "id": 7,
+      "name": "deadline-equal",
+      "variation": "arrival day 12 inclusive",
+      "expected": "eligible"
+    },
+    {
+      "id": 8,
+      "name": "cycle",
+      "variation": "A depends on B and B on A",
+      "expected": "invalid"
+    },
+    {
+      "id": 9,
+      "name": "missing-predecessor",
+      "variation": "edge references missing task",
+      "expected": "invalid"
+    },
+    {
+      "id": 10,
+      "name": "quantity-short",
+      "variation": "149 finished units for 150",
+      "expected": "conflict"
+    },
+    {
+      "id": 11,
+      "name": "split-valid",
+      "variation": "75+75 interchangeable units; each MOQ 50",
+      "expected": "eligible"
+    },
+    {
+      "id": 12,
+      "name": "split-moq",
+      "variation": "75+75; second MOQ 100",
+      "expected": "conflict"
+    },
+    {
+      "id": 13,
+      "name": "split-lot",
+      "variation": "75 units with lot increment 10",
+      "expected": "conflict"
+    },
+    {
+      "id": 14,
+      "name": "fractional-box",
+      "variation": "75.5 indivisible boxes",
+      "expected": "invalid"
+    },
+    {
+      "id": 15,
+      "name": "yield-loss",
+      "variation": "150 input, 149 output, demand 150",
+      "expected": "conflict"
+    },
+    {
+      "id": 16,
+      "name": "assembly-ratio",
+      "variation": "150 lids and 149 bases for 150 boxes",
+      "expected": "conflict"
+    },
+    {
+      "id": 17,
+      "name": "shared-machine",
+      "variation": "overlapping allocations 80+80 against shared capacity 150",
+      "expected": "conflict"
+    },
+    {
+      "id": 18,
+      "name": "shared-machine-unknown",
+      "variation": "resource overlap material but unknown",
+      "expected": "unresolved"
+    },
+    {
+      "id": 19,
+      "name": "parallel-independent",
+      "variation": "two independent resources, each 75 units",
+      "expected": "eligible"
+    },
+    {
+      "id": 20,
+      "name": "third-party-input",
+      "variation": "acceptance of third-party blanks unknown",
+      "expected": "unresolved"
+    },
+    {
+      "id": 21,
+      "name": "material-mismatch",
+      "variation": "printing process incompatible with substrate",
+      "expected": "conflict"
+    },
+    {
+      "id": 22,
+      "name": "facility-scope",
+      "variation": "box capability and printing at distinct facilities with no handoff evidence",
+      "expected": "unresolved"
+    },
+    {
+      "id": 23,
+      "name": "expired-quote",
+      "variation": "price evidence expired",
+      "expected": "unresolved"
+    },
+    {
+      "id": 24,
+      "name": "withdrawn-supplier",
+      "variation": "publication withdrawn",
+      "expected": "excluded"
+    },
+    {
+      "id": 25,
+      "name": "partial-quote-scope",
+      "variation": "150-unit quote used for 75 without applicable tier",
+      "expected": "unresolved"
+    },
+    {
+      "id": 26,
+      "name": "unknown-tax",
+      "variation": "mandatory tax not established",
+      "expected": "unresolved"
+    },
+    {
+      "id": 27,
+      "name": "fixed-charge",
+      "variation": "one explicit shared setup charge counted once",
+      "expected": "eligible"
+    },
+    {
+      "id": 28,
+      "name": "distinct-charge",
+      "variation": "two distinct setup charges both counted",
+      "expected": "eligible"
+    },
+    {
+      "id": 29,
+      "name": "conditional-discount",
+      "variation": "discount prerequisite unknown and budget depends on discount",
+      "expected": "unresolved"
+    },
+    {
+      "id": 30,
+      "name": "currency-mismatch",
+      "variation": "no authorized conversion",
+      "expected": "unresolved"
+    },
+    {
+      "id": 31,
+      "name": "stale-requirement",
+      "variation": "confirmed revision changed",
+      "expected": "stale"
+    },
+    {
+      "id": 32,
+      "name": "cross-tenant",
+      "variation": "unrelated workspace requests private plan",
+      "expected": "denied"
+    },
+    {
+      "id": 33,
+      "name": "forged-evidence",
+      "variation": "private response from unrelated inquiry",
+      "expected": "denied"
+    },
+    {
+      "id": 34,
+      "name": "truncated-search",
+      "variation": "cap reached before exhaustive search; no global claim",
+      "expected": "incomplete"
+    },
+    {
+      "id": 35,
+      "name": "pareto",
+      "variation": "A cost 4200000 time 10; B cost 4400000 time 8; both nondominated",
+      "expected": "comparison"
+    },
+    {
+      "id": 36,
+      "name": "dominated",
+      "variation": "A cost 4200000 time 10; B cost 4400000 time 11; equal other dimensions; B dominated",
+      "expected": "comparison"
+    },
+    {
+      "id": 37,
+      "name": "single-supplier",
+      "variation": "single supplier eligible at same cost/time and fewer handoffs; preserve baseline",
+      "expected": "comparison"
+    },
+    {
+      "id": 38,
+      "name": "tie",
+      "variation": "equal objective vectors; stable tie, no fabricated preference",
+      "expected": "comparison"
+    },
+    {
+      "id": 39,
+      "name": "private-budget",
+      "variation": "supplier draft excludes buyer ceiling and competitor quotes",
+      "expected": "privacy"
+    },
+    {
+      "id": 40,
+      "name": "no-auto-send",
+      "variation": "optimization and draft creation dispatch nothing",
+      "expected": "privacy"
+    }
+  ]
+}

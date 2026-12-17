@@ -41,6 +41,7 @@ jobs:
       - run: pnpm matching:eval
       - run: pnpm scout:eval
       - run: pnpm offers:eval
+      - run: pnpm coalition:eval
       - run: pnpm test:security
       - run: pnpm build
       - name: Exercise buyer and supplier journeys with isolated attachment storage

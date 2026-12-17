@@ -13,6 +13,7 @@
     "matching:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/matching-benchmark.ts",
     "offers:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/offer-benchmark.ts",
     "scout:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-benchmark.ts",
+    "coalition:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/coalition-eval.ts",
     "offers:eval":"RELAY_AI_ENABLED=false node --import tsx scripts/offer-eval.ts",
     "scout:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-eval.ts",
     "matching:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/matching-eval.ts",
