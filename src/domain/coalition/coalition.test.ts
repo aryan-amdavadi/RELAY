@@ -109,3 +109,16 @@ it("accounts for shared pools across suppliers and contiguous days", () => {
   expect(slot([0, 2, 3, 4], 0, 2)).toEqual({ start: 2, end: 4 });
   expect(slot([0, 2], 0, 2)).toBeNull();
 });
+
+import { instant } from "./sample";
+import { costs } from "./cost";
+it("counts transfer, explicit shared fees and deposits independently", () => {
+  const g = sampleGraph(),
+    p = pair();
+  p[1].candidate.terms.handoff!.amount = 200;
+  const f = { identity: "setup", scope: "all", amount: 300, currency: "INR", source: "statement" };
+  expect(costs(g, p, links(g, p).edges, instant, [f, f]).low).toBe(4200500);
+  p[0].count = 75;
+  expect(costs(g, p, [], instant).high).toBeNull();
+  expect(costs(g, p, [], "2028-01-01T00:00:00Z").low).toBeNull();
+});

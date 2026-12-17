@@ -1,6 +1,6 @@
 import { offer, access, type Offer } from "./contracts";
 import { analyze, issue, withheld, type Decision } from "./analyze";
-export function timing(x: Offer) {
+export function timing(x: Pick<Offer, "terms" | "now" | "expiry" | "responseEnd">) {
   const now = Date.parse(x.now),
     t = x.terms;
   const stop = (day: string, zone: "UTC" | "Asia/Kolkata") =>

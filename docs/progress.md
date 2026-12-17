@@ -224,3 +224,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 07. Enumerated bounded whole and two-way integer allocations, with MOQ, lot, interchangeability and conservation checks.
 
 - 08. Aggregated net planning-window capacity by shared pool and required explicit contiguous calendar slots.
+
+- 09. Reused the Phase 08 calculator and validity rules per allocation. Kept explicit shared identities, deposits and unknown mandatory transfers separate.
