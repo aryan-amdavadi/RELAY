@@ -308,3 +308,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22b. Made joint task edits available in the buyer form, printed scenario details and evidence gaps, and tested real three-selection reauthorization and withdrawal.
 
 - 23. Measured isolated hydration, serialization, full protected requests, CPU replay and aggregate batches. Retained only aggregate inputs per trial and repeated the unchanged Phase 08 query benchmark.
+
+- 24. Completed the integrated offline gate at 22c4091. Passed 286 unit, 113 integration and 39 browser tests, 243 overlapping security checks and all six evaluations. Recorded controls, benchmarks, remaining limitations and handoff in [the guide](simulation.md).

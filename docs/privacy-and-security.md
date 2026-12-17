@@ -32,3 +32,7 @@ Only an authorized buyer can view cost reasoning or export a comparison. The sel
 ## Coalition access
 
 All plans belong to the buyer workspace and inherit confirmed-brief access. A participant sees only an individually approved, internally delivered task projection. The scoped response is read under a lock with the matching delivery, publication and confirmation. No shared cache or external provider is involved. Revocation invalidates access at the next server check. Downloaded files and already displayed material cannot be recalled. See [the authorization and retention limits](coalition.md).
+
+## Private fulfillment analysis
+
+Keep scenario names and changes tenant-private. No guest import, shared trace cache or supplier-by-supplier disclosure of budget, headroom, alternatives or stress data. The POST is same-origin and no-store. Downloads require fresh authorization and create a local copy beyond subsequent revocation. Refresh or close stale tabs. The fictional lab uses local controls only. See [limits](simulation.md).

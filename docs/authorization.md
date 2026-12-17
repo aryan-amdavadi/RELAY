@@ -46,3 +46,7 @@ Only recipient managers of managed, published or active private organizations se
 ## Coalition planning
 
 The buyer identity and expected workspace are resolved on each operation. Brief readers may preview, open or export authorized current results. Review, search, comparison, revision, scoped draft, refresh and archive require current edit authority. Supplier managers see only internal task deliveries under Scout recipient controls. They cannot open buyer plans through a task ID. The [planning guide](coalition.md) describes revalidation and historical access.
+
+## Simulation access
+
+Every operation resolves the current confirmed brief and reviewed selection under the expected membership, including export, history and comparison. Saves and unsent drafts require edit authority. Recheck scope, active publications, applicable responses, stamps and role before returning results. A fingerprint alone never conveys access. Reject stale comparisons as a unit. See [simulation](simulation.md).

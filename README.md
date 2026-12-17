@@ -94,3 +94,7 @@ Open a confirmed requirement and choose **Compare delivered quotations**, or cho
 ## Coalition planning
 
 From a confirmed requirement choose **Plan with multiple suppliers**. Review the task graph, compare supported and incomplete alternatives, and save a private revision before preparing unsent inquiries. Explore fictional examples at `/coalition-lab`. See [Phase 09 setup, assumptions, validation and limits](docs/coalition.md).
+
+## Phase 10 · Fulfillment simulation
+
+On a confirmed brief, open a reviewed saved plan and choose **Simulate fulfillment**. Compare disruptions, replay a saved private revision or open `/simulation-lab` for a fictional missed pickup. Results are advisory and never reserve capacity. Apply the local migration before private use. See [simulation setup, controls, evidence and limitations](docs/simulation.md). Run `pnpm simulation:eval` and `pnpm simulation:bench` with the test database available.

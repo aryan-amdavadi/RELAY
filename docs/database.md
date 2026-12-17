@@ -48,3 +48,7 @@ Migration 0010 adds a partial unique index on inquiry and decision key for buyer
 ## Coalition migration
 
 Migration 0011 adds coalition_plan with a composite reference to the confirmed brief and a unique revision within each tenant, brief and confirmation number. Application writes append reviewed or archived records. Snapshot digests detect accidental drift. There is no database prohibition on privileged updates. Existing inquiries receive scope `whole`. Scoped inquiries include an opaque assignment binding in their uniqueness key. Disposable tests apply the full chain twice and upgrade installations through Phase 08, preserving the old quotation and scope. See [retention and limits](coalition.md).
+
+## 0012 · Simulation revisions
+
+The thirteenth migration adds `simulation_run` with an organization-scoped request key, parent plan foreign key and unique revision per plan. Parent and organization deletion cascade, while actor deletion clears attribution. Apply migrations to the intended database only after backup. Automated checks use relay_test and disposable fresh and upgrade databases. No owner reset. See [retention and retry behavior](simulation.md).

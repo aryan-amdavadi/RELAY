@@ -37,3 +37,7 @@ Use the [offer validation commands](offer-intelligence.md). The supplied synthet
 ## Coalition validation
 
 Use `pnpm coalition:eval` against the local test database after migrations. The synthetic dataset maps named variations to typed inputs, then checks expectations after evaluation. The independent holdouts in `src/domain/coalition/holdouts.test.ts` include direct integer enumeration. Security checks include the new unit and PostgreSQL projections. Set RELAY_WEBKIT and RELAY_FIREFOX to 1 for the optional restart projects. `pnpm coalition:bench`, `pnpm matching:bench` and `pnpm offers:bench` exercise the bounded engine and synthetic database fixtures. See [measured limits](coalition.md).
+
+## Fulfillment simulation
+
+Run `pnpm simulation:eval` against the isolated test database. The fixture copy is `tests/fixtures/simulation-cases.json`. Independent oracle checks live under `src/domain/simulation`. PostgreSQL authorization and race tests are also in `pnpm test:security`. After building, use `RELAY_WEBKIT=1 RELAY_FIREFOX=1 pnpm test:e2e` for the supported browser matrix. Use `pnpm simulation:bench` and `pnpm offers:bench` separately for timings. See [validation details](simulation.md).

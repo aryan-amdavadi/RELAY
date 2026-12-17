@@ -18,3 +18,7 @@ Automated discovery, outreach, negotiation and multi-provider fulfillment remain
 ## Phase 09 · Coalition planning
 
 The [coalition workspace](coalition.md) evaluates bounded combinations and handles scoped evidence. Plans remain nonbinding. Production readiness, broader search and physical accessibility validation remain open. Further phase work needs separate authorization.
+
+## Phase 10 handoff
+
+[Simulation](simulation.md) supplies reauthorizable review references, assumptions, scoped bottlenecks and gaps. Future work must revalidate live rights and evidence and retain search limitations. Alternative discovery, negotiations and autonomous recovery remain outside this phase. Production operations, access review and calibration remain open.

@@ -93,3 +93,7 @@ See [Offer intelligence](offer-intelligence.md). The Scout POST boundary resolve
 ## Coalition planning
 
 See [the Phase 09 implementation guide](coalition.md). The private page delegates to a no-store POST handler. In one workspace transaction, the coalition service projects the current confirmed revision, published capability seeds, Scout policies and authorized task evidence. Pure TypeScript builds the DAG, propagates integer demand, checks scope, schedules work, evaluates pricing and compares bounded alternatives. Saving appends a new snapshot. The client cannot supply prices or declarations to the planner. The isolated lab uses its own fixed fixtures.
+
+## Phase 10 · Fulfillment simulation
+
+The [simulation engine](simulation.md) projects scoped Phase 09 allocations and Phase 08 delivered prices into a pure TypeScript event model. Deterministic calendar, flow, sensitivity and aggregation functions sit under `src/domain/simulation`. Protected source resolution, comparison, transactional history and exports live under `src/server/simulation`. The buyer route uses one bounded same-origin POST. The isolated synthetic lab runs locally with versioned finite sampling. There is no scheduler daemon, outbound adapter or replacement search.
