@@ -304,3 +304,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22. Extended all four production restart journeys with a keyboard replay, saved comparison, causal pickup walkthrough, JSON download, print invocation and withdrawal. Print calls are intercepted and mobile is emulated.
 
 - 22a. Corrected departure selection after calendar closures, restart uncertainty, component ratios, units and integer split allocation. Verified odd split joins and shortages.
+
+- 22b. Made joint task edits available in the buyer form, printed scenario details and evidence gaps, and tested real three-selection reauthorization and withdrawal.

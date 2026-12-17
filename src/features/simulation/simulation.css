@@ -119,3 +119,24 @@
     font-size: 9pt;
   }
 }
+
+.simulation .paper-only {
+  display: none;
+}
+@media print {
+  .simulation .paper-only {
+    display: block;
+  }
+  .simulation .scroll {
+    max-width: 100%;
+    overflow: hidden;
+  }
+  .simulation table {
+    width: 100%;
+    table-layout: fixed;
+  }
+  .simulation th,
+  .simulation td {
+    overflow-wrap: anywhere;
+  }
+}

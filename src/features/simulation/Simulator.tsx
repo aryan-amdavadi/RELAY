@@ -106,6 +106,12 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
               Search {m.sourceSearch} · {report.search.evaluated} of {report.search.limits.plans} plan
               limit. Working-day precision. Sub-day changes may shift work to the next declared day.
             </p>
+            <p>
+              Deadline {m.deadlineOp === "LT" ? "before" : "by"} {m.deadlineH ?? "unknown"} h · budget{" "}
+              {m.budgetOp === "LT" ? "under" : "up to"} {m.ceilingPaise ?? "unknown"} {m.currency} minor
+              units. {report.version.engine} · {report.version.comparison} · {report.version.rounding}
+            </p>
+            {report.savedAt && <p>Saved at {report.savedAt}. Results recomputed with current access.</p>}
             <details>
               <summary>Source facts and working hours</summary>
               {m.tasks.map((t) => (
@@ -133,16 +139,23 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
                 outage: f.get("end") ? [n("begin"), n("end")] : undefined,
                 target: f.get("target"),
               };
+              const previous = report.cases.at(-1)!;
+              const join = f.has("join");
+              const others = join ? previous.changes.filter((x) => x.task !== task) : [];
               const entry = {
                 name: f.get("name"),
                 weight: n("weight"),
-                changes: [change],
+                changes: [...others, change],
                 added: [n("amount"), f.get("open") ? null : n("amount")],
                 reject: n("loss"),
               };
               void request("run", {
                 stamp: report.stamp,
-                cases: f.has("append") ? [...report.cases, entry] : [entry],
+                cases: f.has("append")
+                  ? [...report.cases, entry]
+                  : join
+                    ? [...report.cases.slice(0, -1), entry]
+                    : [entry],
                 probe: task,
               });
             }}
@@ -151,6 +164,11 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
             <label>
               <input type="checkbox" name="append" disabled={report.cases.length >= 8} />
               Add to evaluated set · up to eight
+            </label>
+            <label>
+              <input name="join" type="checkbox" />
+              Keep other task changes from the last scenario. This form sets the new case totals for cost
+              and rejects. Add to set to keep the prior case too.
             </label>
             <fieldset disabled={busy} className="grid10">
               <label>
@@ -328,6 +346,10 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
                 .map(([k, n]) => k + " " + n)
                 .join(" · ")}
             </p>
+            <div className="paper-only">
+              <h4>Evaluated assumptions</h4>
+              <pre>{JSON.stringify(report.cases, null, 2)}</pre>
+            </div>
             <details>
               <summary>Evaluated assumptions</summary>
               <pre>{JSON.stringify(report.cases, null, 2)}</pre>

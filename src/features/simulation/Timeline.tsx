@@ -131,6 +131,22 @@ export function Timeline({
           </table>
         </div>
       </details>
+      <div className="paper-only">
+        <p>
+          Source scope {m.sourceSearch} · {m.zone} · {m.start}
+        </p>
+        {r.issues.map((i, k) => (
+          <p key={k}>
+            {i.reason} · {i.check}
+          </p>
+        ))}
+        {m.charges.map((c) => (
+          <p key={c.id}>
+            {c.source} · {c.bounds.map(money).join(" – ")} · Advance {money(c.advance)} · Refundable{" "}
+            {money(c.refundable)}
+          </p>
+        ))}
+      </div>
       <details>
         <summary>Charges and unresolved facts</summary>
         {m.charges.map((c) => (

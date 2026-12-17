@@ -170,3 +170,57 @@ it("serializes racing requests, rolls back late cancellation and suppresses stal
   for (const op of ["run", "export", "view", "draft"])
     await expect(call({ ...save, operation: op, revision: 1 })).rejects.toThrow();
 });
+
+import { setup } from "./scout-fixtures";
+it("rechecks three existing choices and suppresses comparison after a publication is withdrawn", async () => {
+  const first = await setup(),
+    second = await setup(),
+    third = await reviewed();
+  const { a, call, ref } = third;
+  const open = (body: object) => run(a, (c) => simulate(c, { ...ref, ...body }));
+  let removed = false;
+  try {
+    for (const supplier of [first, second]) {
+      const { source } = await call({ operation: "preview" });
+      const settings = {
+        confirmed: true,
+        stamp: source!.stamp,
+        filters: { suppliers: [supplier.x.ref] },
+      };
+      const { result } = await call({ operation: "search", ...settings });
+      const p = result!.plans[0];
+      await call({
+        ...settings,
+        operation: "save",
+        head: ref.head,
+        choice: p.choice,
+        selection: p.assignments.map(({ id, count }) => ({ id, count })),
+      });
+      ref.head++;
+    }
+    const { stamp, comparison } = await open({ operation: "open" });
+    expect(comparison.choices).toHaveLength(2);
+    const replay = {
+      operation: "export",
+      stamp,
+      compare: comparison.choices.map((x) => x.key),
+      cases: [
+        { changes: [{ task: "lot1", delay: 24 }] },
+        { changes: [{ task: "lot1", target: "resource", outage: [1, 2] }] },
+      ],
+    };
+    const r = await open(replay);
+    expect(r.record?.comparison).toHaveLength(2);
+    for (const alt of r.comparison.columns) {
+      expect(alt.runs[0]?.status).toBe("UNRESOLVED");
+      expect(alt.runs[1]).toBeNull();
+    }
+    await first.cleanup();
+    removed = true;
+    await expect(open(replay)).rejects.toThrow();
+  } finally {
+    if (!removed) await first.cleanup();
+    await second.cleanup();
+    await third.cleanup();
+  }
+});

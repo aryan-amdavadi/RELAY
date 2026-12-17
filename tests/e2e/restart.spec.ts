@@ -151,6 +151,15 @@ test("PostgreSQL draft and session survive a production server restart", async (
           expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
             true,
           );
+          await page.getByLabel(/Add to evaluated set/).uncheck();
+          await page.getByLabel(/Keep other task changes/).check();
+          await page.getByLabel("Task to change").selectOption({ index: 1 });
+          await page.getByLabel(/Release delay/).fill("48");
+          const completed = page.waitForResponse(
+            (r) => r.url().endsWith("/api/simulation") && r.request().method() === "POST",
+          );
+          await keyboard("Run simulation");
+          expect((await completed).ok()).toBe(true);
           await keyboard("Save evaluated scenarios");
           await expect(page.getByText("Saved simulation 1")).toBeVisible();
           const download = page.waitForEvent("download");
@@ -162,6 +171,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
           expect(record.version.engine).toBe("events-1");
           expect(record.head).toBe(1);
           expect(record.cases[1].changes[0].delay).toBe(24);
+          expect(record.cases[1].changes[1].delay).toBe(48);
           expect(record.summary.evaluated).toBe(2);
           for (const forbidden of [...ids, ...names, "@example.test", '"org"', '"uid"'])
             expect(content.includes(forbidden)).toBe(false);
@@ -175,6 +185,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.emulateMedia({ media: "print" });
           await expect(page.locator(".simulation form").first()).toBeHidden();
           await expect(evaluated).toBeVisible();
+          await expect(page.getByRole("heading", { name: "Evaluated assumptions" })).toBeVisible();
           await page.emulateMedia({ media: "screen" });
           await page.goto(url + "/simulation-lab");
           const missed = page.getByText(
