@@ -102,6 +102,7 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
         <h2>Build a production plan</h2>
         <p>No orders, bookings or reservations. Review a proposed recipe against the confirmed brief.</p>
         <button onClick={() => request("preview")}>Reload brief</button>
+        <a href="/coalition-lab">Explore fictional examples</a>
       </header>
       {head > 0 && (
         <div className="tools">

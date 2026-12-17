@@ -246,3 +246,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Added bounded side-by-side comparison, whole-order references, save, revision differences, refresh, archive and authorized export.
 
 - 19. Bound unsent, recipient-specific Scout drafts to saved revisions and rechecked approvals, response quantities, declarations and withdrawal. Up to five tasks per draft operation.
+
+- 20. Added an isolated fictional lab with serial, split, missing transfer and shared machine scenarios. No storage or messaging.
