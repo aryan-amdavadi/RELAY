@@ -68,3 +68,21 @@ it("retains structured supplier drafts and submitted corrections without replaci
     await cleanup();
   }
 });
+import { project } from "../../src/server/pricing/project";
+it("authorizes before projecting and refreshes submission fingerprints", async () => {
+  const { a, s, id, x, quote, reply, cleanup } = await delivered();
+  const q = { brief: x.id, ids: [id] };
+  try {
+    await expect(run(a, (c) => project(c, q))).rejects.toThrow();
+    await reply(3);
+    const read = () => run(a, (c) => project(c, q));
+    const first = (await read()).entries[0];
+    expect(first.input.terms.extras[0].amount).toBeNull();
+    await expect(run(s, (c) => project(c, q))).rejects.toThrow();
+    await reply(4, { ...quote, unitPrice: 27500 });
+    expect((await read()).entries[0].source.digest).not.toBe(first.source.digest);
+  } finally {
+    await cleanup();
+  }
+  expect((await run(a, (c) => project(c, { brief: x.id }))).entries).toEqual([]);
+});

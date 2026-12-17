@@ -183,3 +183,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 02. Defined strict v1 terms and scoped input contracts. Absent legacy fields remain unknown.
 - 03. Structured pricing uses the existing immutable JSONB response, preserving historical nulls. Migration 0010 adds one partial unique index for buyer evaluation identity. Validate legacy rows, rollback and duplicate prevention only on the test target.
 - 04. Extended Response Studio with structured amounts, inclusions, adjustments, dates, bands and consent to delivered scope. Preserved submitted originals and immutable corrections.
+- 05. Derive current private Offer DNA from locked buyer, submission and publication records. Stable references invalidate corrected responses, without caching.
