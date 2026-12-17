@@ -37,18 +37,24 @@ type RecordRow = Row &
     state: string;
     deadline: Date | null;
   };
-export const selectSQL = `select i.id thread,i.version "lockVersion",i.profile,i.recipient,i.state,i.deadline,pp.id publication,pp.version,pp.schema,pp."publicView" as view,
-f.settings,f.version "settingsVersion",v.dna,v.digest,v.disclosure,a.id,a.number,a.revision,a.created,a.payload,prev.created "priorCreated",prev.payload prior
+export const selectSQL = `select i.id thread,i.version "lockVersion",i.profile,i.recipient,i.state,i.deadline,catalog.*,v.dna,v.digest,v.disclosure,a.id,a.number,a.revision,a.created,a.payload,prev.created "priorCreated",prev.payload prior
 from inquiry i join requirement r on r.org=i.org and r.id=i.brief
 join inquiry_delivery d on d.inquiry=i.id and d.recipient=i.recipient and d.revision=i.sent
 join inquiry_revision v on v.inquiry=i.id and v.revision=d.revision
 join inquiry_response a on a.inquiry=i.id and a.revision=i.sent and a.number=i.response
 left join inquiry_response prev on prev.inquiry=i.id and prev.number=a.number-1 and prev.revision=a.revision and not exists(select 1 from inquiry_event e where e.inquiry=i.id and e.kind='WITHDRAWN' and e.body->>'response'=prev.number::text)
-join supplier s on s.id=i.profile and s.org=i.recipient and s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and s.published=i.publication
-join scout_settings f on f.org=i.recipient join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
+join lateral (
+select pp.id publication,pp.version,pp.schema,pp."publicView" as view,f.settings,f.version "settingsVersion"
+from supplier s
+join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
+join scout_settings f on f.org=s.org
+where s.id=i.profile and s.org=i.recipient and s.managed and s.lifecycle='PUBLISHED'
+and s."optIn" and not s.private and s.published=i.publication
+for share of s,pp,f nowait
+) catalog on true
 where i.org=$1 and (r.creator=$2 or not r.private) and i.brief=$3 and i.number=$4 and i.active and not i.blocked
 and i.state not in ('CANCELLED','DECLINED','CLOSED') and a.payload->'quote' is not null
-and ($7::text is null or i.id>$7) and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,s,pp,a,v,f nowait`;
+and ($7::text is null or i.id>$7) and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,a,v nowait`;
 export async function project(c: Context, raw: unknown, clock = () => new Date()) {
   const x = selection.parse(raw),
     r = await resource(c, x.brief);
