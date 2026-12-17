@@ -134,3 +134,33 @@ it("includes handoffs and last-mile time on the critical path", () => {
   p[0].candidate.terms.setup = 3;
   expect(timeline(g, p, e).issues[0].kind).toBe("conflict");
 });
+
+import { evaluate, search } from "./search";
+it("matches a direct small integer allocation oracle and reports truncation", () => {
+  const g = sampleGraph(false);
+  g.quantity = 6;
+  const pool = ["x", "y"].map((s) => sample(g.tasks[0], s, 100, 3));
+  const plans = search(g, pool, "lab", instant);
+  expect(plans.coverage.complete).toBe(true);
+  const direct = Array.from({ length: 7 }, (_, i) =>
+    evaluate(
+      g,
+      pool.map((candidate, j) => ({ candidate, count: j ? 6 - i : i })).filter((p) => p.count),
+      "lab",
+      instant,
+    ),
+  );
+  expect(plans.results.map((p) => p.key).sort()).toEqual(direct.map((p) => p.key).sort());
+  expect(search(g, pool, "lab", instant, { states: 1 }).coverage.complete).toBe(false);
+  expect(
+    search(
+      g,
+      pool,
+      "lab",
+      instant,
+      {},
+      () => 0,
+      () => true,
+    ).coverage.termination,
+  ).toBe("cancelled");
+});
