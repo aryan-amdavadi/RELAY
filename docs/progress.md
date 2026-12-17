@@ -240,3 +240,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 15. Added immutable evaluated snapshots, version races, authorized revalidation, archival, refresh and revision differences. Stale bodies stay private.
 
 - 16. Added authenticated private planning, accessible recipe review, coverage, supplier filtering and explicit search.
+
+- 17. Rendered actual allocations, charge provenance, deposit exposure, time bounds, custody and evidence gaps.

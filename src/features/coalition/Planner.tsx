@@ -4,6 +4,7 @@ import type { Scope } from "../workspaces/client";
 import type { Response } from "../../server/coalition/plans";
 import type { Recipe } from "../../domain/coalition/decompose";
 import { priorities, type Priority } from "../../domain/coalition/frontier";
+import { Inspector } from "./Inspector";
 import "./coalition.css";
 export function Planner({ scope, id }: { scope: Scope; id: string }) {
   const [src, set] = useState<Response["source"]>(),
@@ -254,6 +255,14 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
               Search plans
             </button>
           </section>
+          {result?.plans.map((p) => (
+            <details key={p.choice}>
+              <summary>
+                {p.status} · {p.suppliers} suppliers
+              </summary>
+              <Inspector plan={p} currency={src.graph.currency} />
+            </details>
+          ))}
           {result && (
             <p role="status">
               {result.coverage.evaluated} plans evaluated · {result.coverage.termination}

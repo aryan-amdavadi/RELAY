@@ -41,3 +41,18 @@
   max-width: 100%;
   white-space: normal;
 }
+
+.coalition details[open] {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.coalition summary {
+  color: var(--green);
+  font-weight: 650;
+}
+.coalition .entry {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
