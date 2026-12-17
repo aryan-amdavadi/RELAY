@@ -50,3 +50,37 @@
   padding: 1rem;
   border-radius: 10px;
 }
+
+.simulation .track {
+  height: 0.45rem;
+  background: #e3ede8;
+  border-radius: 8px;
+  margin: 0.3rem 0 0.75rem;
+}
+.simulation .track span {
+  display: block;
+  height: 100%;
+  background: #16755f;
+  border-radius: 8px;
+}
+.simulation .scroll {
+  overflow: auto;
+  max-width: 100%;
+}
+.simulation td,
+.simulation th {
+  padding: 0.45rem;
+  white-space: nowrap;
+  border-bottom: 1px solid #dedede;
+  text-align: left;
+}
+.simulation .grid10 > * {
+  min-width: 0;
+}
+.simulation pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.simulation details {
+  margin: 1rem 0;
+}

@@ -3,6 +3,7 @@ import { useCallback, useState, useEffect, useRef } from "react";
 import type { Scope } from "../workspaces/client";
 import type { Reference } from "../../server/simulation/source";
 import type { Report } from "../../server/simulation/service";
+import { Timeline } from "./Timeline";
 import "./simulation.css";
 export function Simulator({ scope, source }: { scope: Scope; source: Reference }) {
   const [report, set] = useState<Report>(),
@@ -69,7 +70,8 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
           Compare the reviewed plan with a hypothetical change. Supplier evidence and buyer requirements
           stay unchanged.
         </p>
-        <a href={"/coalitions?brief=" + source.id}>Back to planning</a>
+        <a href={"/coalitions?brief=" + source.id}>Back to planning</a>{" "}
+        <a href="/simulation-lab">Explore the synthetic lab</a>
         <div className="tools">
           <button disabled={busy} onClick={() => request("refresh")}>
             Refresh source
@@ -207,14 +209,34 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
               Run simulation
             </button>
           </form>
-          <section>
-            <h3>Unchanged baseline · {report.baseline.status}</h3>
+          <div className="grid10">
+            <Timeline title="Unchanged baseline" m={m} result={report.baseline} />
             {report.runs.map((r, i) => (
-              <p key={i}>
-                {report.cases[i].name} · {r.status}
-              </p>
+              <div key={i}>
+                <Timeline title={report.cases[i].name} m={m} result={r} />
+                {report.changes[i] && (
+                  <p>
+                    First binding change {report.changes[i]?.first ?? "none"} · arrival change{" "}
+                    {report.changes[i]?.arrivalDelta ?? "unknown"} h · path{" "}
+                    {report.changes[i]?.switched ? "changed" : "unchanged"} · affected tasks{" "}
+                    {report.changes[i]?.changed.map((t) => t.id).join(", ") || "none"}
+                  </p>
+                )}
+              </div>
             ))}
-          </section>
+          </div>
+          {report.probe && (
+            <section>
+              <h3>Single change sensitivity</h3>
+              <p>
+                Release range 0–{report.probe.cap} h in {report.probe.step} h steps. Latest passing
+                sample {report.probe.lastPassing ?? "none"} h. Immediate precedence float{" "}
+                {report.probe.float ?? "unknown"} h. First observed impact{" "}
+                {report.probe.firstImpact ?? "unknown"} h. Budget tolerance{" "}
+                {report.probe.freight ?? "unknown"} minor units.
+              </p>
+            </section>
+          )}
           <button
             disabled={busy || !report.summary.complete}
             onClick={() =>

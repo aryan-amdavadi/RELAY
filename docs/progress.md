@@ -290,3 +290,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 15. Added synchronous transactional replay, optimistic revision checks, idempotency and current-source checks before return. Cancelled work cannot save.
 
 - 16. Added private Simulate fulfillment route, bounded same-origin POST, baseline, explicit disruption controls, refresh, cancellation and versioned save.
+
+- 17. Added causal timelines, text tables, explicit assumption and sensitivity details and the isolated synthetic pickup and sampling laboratory.
