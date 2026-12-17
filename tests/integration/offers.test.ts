@@ -86,3 +86,27 @@ it("authorizes before projecting and refreshes submission fingerprints", async (
   }
   expect((await run(a, (c) => project(c, { brief: x.id }))).entries).toEqual([]);
 });
+import { commercial } from "../../src/server/pricing/draft";
+it("drafts only scoped commercial questions, without any new delivery or private threshold", async () => {
+  const { a, s, id, x, reply, cleanup } = await delivered();
+  try {
+    await reply(3);
+    const row = (await run(a, (c) => project(c, { brief: x.id }))).entries[0];
+    const cmd = { brief: x.id, id, version: 4, digest: row.source.digest };
+    await expect(run(s, (c) => commercial(c, cmd))).rejects.toThrow();
+    await run(a, (c) => commercial(c, cmd));
+    const buyer = await run(a, (c) => view(c, { id, side: "buyer" }));
+    expect(buyer.state).toBe("DRAFT");
+    expect(buyer.visible.questions.map((q) => q.prompt)).toContain(
+      "What is the total freight charge to deliver all 150 boxes to Ahmedabad?",
+    );
+    expect(JSON.stringify(buyer.visible)).not.toMatch(/4500000|600000|4350000/);
+    expect((await run(s, (c) => view(c, { id, side: "supplier" }))).visible.revision).toBe(1);
+    expect(
+      (await run(a, (c) => c.db.query("select id from inquiry_delivery where inquiry=$1", [id])))
+        .rowCount,
+    ).toBe(1);
+  } finally {
+    await cleanup();
+  }
+});

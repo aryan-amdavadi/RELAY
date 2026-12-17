@@ -10,6 +10,7 @@ import { live, type Live } from "./live";
 import { type Thread, key, lock, snapshot, type Snapshot } from "./core";
 export const approval = key.extend({ digest: ref, explicit: z.literal(true) });
 export const edits = key.extend({ settings: options });
+import type { questions } from "../../domain/pricing/questions";
 export async function revise(
   c: Context,
   r: Thread,
@@ -17,6 +18,7 @@ export async function revise(
   raw: unknown,
   follow = false,
   prompts: Record<string, string> = {},
+  commercial?: ReturnType<typeof questions>,
 ) {
   const settings = options.parse(raw);
   ensure(settings.purpose === "RESPONSE_FOLLOW_UP" ? follow : !follow, 422);
@@ -47,7 +49,46 @@ export async function revise(
     422,
   );
   const visible = preview(plan, l.b, l.row.checks, l.row.name);
-  if (follow) {
+  if (commercial) {
+    ensure(follow && commercial.length > 0 && commercial.length <= 24, 422);
+    plan.asks = commercial.map((q, i) => ({
+      id: "commercial_" + i,
+      ids: [q.source],
+      category: "commercial",
+      prompt: q.prompt,
+      supplier: l.row.ref,
+      reason: [q.code],
+      reference: [q.source],
+      kind: q.money ? "MONEY" : "TEXT",
+      priority: i + 1,
+      required: true,
+      source: "RULES_V1",
+      status: "OPEN",
+    }));
+    visible.questions = plan.asks.map(({ id, category, prompt, kind, required }) => ({
+      id,
+      category,
+      prompt,
+      kind,
+      required,
+    }));
+    plan.open = plan.covered = plan.asks.length;
+    plan.matrix = plan.asks.map((a) => ({
+      id: a.ids[0] + " · " + a.id,
+      status: "COVERED",
+      question: a.id,
+      reason: a.reason[0],
+    }));
+    visible.fields = {
+      product: visible.fields.product,
+      quantity: visible.fields.quantity,
+      unit: visible.fields.unit,
+      currency: visible.fields.currency,
+      packSize: visible.fields.packSize,
+      ...(visible.fields.destinations ? { destinations: visible.fields.destinations } : {}),
+    };
+    visible.commercial = [];
+  } else if (follow) {
     ensure(visible.questions.length, 422);
     for (const q of visible.questions) if (prompts[q.id]) q.prompt = prompts[q.id] + " " + q.prompt;
   }

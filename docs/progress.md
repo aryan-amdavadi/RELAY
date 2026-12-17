@@ -192,3 +192,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Recheck half-open expiry, supplier day boundaries, visibility and separate delivery obligations using an injected clock.
 - 12. Group only identical confirmed scopes and rank exact eligible totals with stable ties. Hidden offers are omitted.
 - 13. Compute private combined headroom, strict budget limit and one-paise price distinctions when the remainder is fixed.
+- 14. Added buyer-only commercial draft generation through Scout with templated disclosure and no dispatch. Tested the exact freight request and isolation.

@@ -3,12 +3,20 @@ import { ensure, type Context } from "../services/access";
 import { inspect } from "./evaluate";
 import { limits } from "../../domain/scout/lifecycle";
 import { revise } from "./approval";
-export async function follow(c: Context, raw: unknown, now = new Date()) {
+import type { questions } from "../../domain/pricing/questions";
+export async function follow(
+  c: Context,
+  raw: unknown,
+  now = new Date(),
+  commercial?: ReturnType<typeof questions>,
+) {
   const x = key.parse(raw),
     r = await lock(c, x.id, "buyer", x.version);
   ensure(!r.draft, 409);
   const { result, l, item } = await inspect(c, r, now);
-  const count = await c.db.query("select count(*)::int n from inquiry_delivery where inquiry=$1", [r.id]);
+  const count = await c.db.query("select count(*)::int n from inquiry_delivery where inquiry=$1", [
+    r.id,
+  ]);
   ensure(count.rows[0].n <= limits.followups, 429);
   const s = await snapshot(c, r);
   const prompts: Record<string, string> = {};
@@ -38,5 +46,6 @@ export async function follow(c: Context, raw: unknown, now = new Date()) {
     { ...s.dna.plan.settings, purpose: "RESPONSE_FOLLOW_UP", due: null, edits: {} },
     true,
     prompts,
+    commercial,
   );
 }
