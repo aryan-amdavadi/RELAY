@@ -97,3 +97,23 @@ it("rejects fabricated comparison keys and keeps different scenarios side by sid
     await cleanup();
   }
 });
+
+import { detail } from "../../src/server/scout/inbox";
+it("exports only normalized aliases and prepares unsent clarification without revealing stress or budget", async () => {
+  const { ref, a, s, x, cleanup } = await reviewed();
+  try {
+    const { stamp } = await run(a, (c) => simulate(c, { ...ref, operation: "open" }));
+    const data = { ...ref, stamp, cases: [{ name: "Private delay" }] };
+    const report = await run(a, (c) => simulate(c, { ...data, operation: "export" }));
+    expect(JSON.stringify(report.record)).not.toContain(x.ref);
+    expect(JSON.stringify(report.record)).not.toMatch(/recipient|contact|@example|inquiry|actor|orgId/i);
+    const draft = await run(a, (c) => simulate(c, { ...data, operation: "draft" }));
+    const id = draft.threads[0];
+    const view = await run(a, (c) => detail(c, { id, side: "buyer" }));
+    expect(view.delivered).toBe(false);
+    expect(JSON.stringify(view.visible)).not.toMatch(/Private delay|4500000|budget/i);
+    await expect(run(s, (c) => detail(c, { id, side: "supplier" }))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

@@ -260,6 +260,51 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
           </button>
           <section className="panel block-pad">
             <h3>Evaluated set</h3>
+            <div className="tools">
+              {["Download JSON", "Print decision record"].map((label, i) => (
+                <button
+                  key={label}
+                  disabled={busy}
+                  onClick={async () => {
+                    const r = await request("export", {
+                      stamp: report.stamp,
+                      cases: report.cases,
+                      compare: report.comparison.columns.map((c) => c.key),
+                    });
+                    if (!r?.record) return;
+                    if (i === 1) {
+                      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+                      return;
+                    }
+                    const a = document.createElement("a");
+                    a.download = "fulfillment-review.json";
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(r.record, null, 2)], { type: "application/json" }),
+                    );
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+              {m.issues.length > 0 && (
+                <button
+                  disabled={busy}
+                  onClick={() => request("draft", { stamp: report.stamp, cases: report.cases })}
+                >
+                  Prepare unsent Scout questions
+                </button>
+              )}
+            </div>
+            {report.threads.map((id, i) => (
+              <p key={id}>
+                <a href={"/inquiries?side=buyer&id=" + id}>Review unsent inquiry {i + 1}</a>
+              </p>
+            ))}
+            <p>
+              Each task inquiry requires its own disclosure review and approval. No automatic sending.
+            </p>
             <p>
               {report.summary.evaluated} / {report.summary.total} evaluated ·{" "}
               {report.summary.coveredWeight} / {report.summary.totalWeight} weight. Selected scenarios

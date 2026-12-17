@@ -294,3 +294,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 17. Added causal timelines, text tables, explicit assumption and sensitivity details and the isolated synthetic pickup and sampling laboratory.
 
 - 18. Added same-clock rechecks of previously reviewed allocations and scoped whole-order windows, saved scenario history and weighted comparisons. Unmapped stresses stay separate.
+
+- 19. Added fresh authorization on JSON and print actions, normalized provenance and explicit unsent task drafts through Scout. Tested non-delivery and disclosure boundaries.

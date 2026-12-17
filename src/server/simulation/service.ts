@@ -1,4 +1,5 @@
 import "server-only";
+import { inquire } from "../coalition/inquiries";
 import { z } from "zod";
 import { comparisons } from "./compare";
 import { reference, resolve } from "./source";
@@ -12,7 +13,7 @@ import { explain, sensitivity } from "../../domain/simulation/sensitivity";
 const list = z.array(scenario).min(1).max(8);
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 export const command = reference.extend({
-  operation: z.enum(["open", "run", "save", "view", "refresh"]),
+  operation: z.enum(["open", "run", "save", "view", "refresh", "export", "draft"]),
   stamp: hash.optional(),
   revision: z.int().nonnegative().optional(),
   request: z.uuid().optional(),
@@ -26,7 +27,7 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
     id = x.id,
     head = x.head;
   const key = { id, head },
-    edit = op === "save";
+    edit = op === "save" || op === "draft";
   const start = performance.now(),
     stop = () => cancel() || performance.now() - start > 6000;
   const source = await resolve(c, key, edit);
@@ -59,7 +60,7 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
   const again = await resolve(c, key, edit);
   ensure(again.stamp === stamp && !stop(), 409);
   let current = Number(saved?.revision ?? 0);
-  if (edit) {
+  if (op === "save") {
     ensure(summary.complete && x.request && x.revision !== undefined, 422);
     const duplicate = rows.find((r) => r.request === x.request);
     if (duplicate) {
@@ -81,9 +82,46 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
     }
   }
   ensure(!stop(), 409);
+  const threads: string[] = [];
+  if (op === "draft") {
+    ensure(source.plan.issues.length > 0 && source.parts.length <= 5, 422);
+    threads.push(...(await inquire(c, again.src, again.parts, again.digest)));
+  }
+  let record;
+  if (op === "export") {
+    await c.db.query("insert into audit(org,actor,kind) values($1,$2,'Simulation export')", [
+      c.org,
+      c.uid,
+    ]);
+    record = {
+      version,
+      signature,
+      asOf,
+      head,
+      revision,
+      search,
+      source: m,
+      baseline,
+      cases,
+      runs,
+      changes,
+      summary,
+      probe,
+      comparison: comparison.columns.map(({ source, label, baseline, runs }) => ({
+        source,
+        label,
+        baseline,
+        runs,
+      })),
+      notice: "Advisory only. No capacity reserved.",
+    };
+  }
+  ensure(!stop(), 409);
   const history = rows.map((r) => Number(r.revision));
   if (current > latest) history.unshift(current);
   return {
+    threads,
+    record,
     comparison,
     version,
     stamp,

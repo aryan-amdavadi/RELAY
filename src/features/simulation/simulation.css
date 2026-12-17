@@ -84,3 +84,38 @@
 .simulation details {
   margin: 1rem 0;
 }
+
+@media print {
+  .simulation :is(button, form, a, .tools),
+  body:has(.simulation) :is(nav, aside) {
+    display: none !important;
+  }
+  .simulation,
+  .simulation .grid10 {
+    display: block !important;
+    color: #000;
+    background: white;
+  }
+  .simulation section {
+    break-inside: auto;
+    box-shadow: none;
+  }
+  .simulation .track span {
+    print-color-adjust: exact;
+  }
+  .simulation .scroll {
+    overflow: visible;
+  }
+  .simulation td,
+  .simulation th {
+    white-space: normal;
+    padding: 1px;
+    font-size: 7pt;
+  }
+  .simulation .panel {
+    margin-bottom: 12pt;
+  }
+  .simulation pre {
+    font-size: 9pt;
+  }
+}
