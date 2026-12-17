@@ -206,3 +206,7 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22a. Scoped the publication and policy joins with a locked lateral query. At 10,000 synthetic records median three-offer comparison fell from 117.008 to 28.023 ms. Selective inbox search still scans the workspace.
 
 - 23. Documented Phase 08, the integrated run and remaining launch limits. Passed 234 unit, 99 PostgreSQL and 39 browser tests with 179 overlapping security checks, both migration paths, earlier evaluations, 52 quotations, eight groups and ten holdout cases. No real delivery, AI, push or deployment. See [offer guide](offer-intelligence.md).
+
+## Phase 09 · Coalition planning
+
+- 01. Verified Phase 08 at dbc3f51. All 372 tests and the earlier evaluations passed, including selective inbox profiling. See [plan](coalition.md).
