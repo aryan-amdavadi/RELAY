@@ -1,0 +1,1286 @@
+{
+  "schema": "relay.phase10.simulation.v1",
+  "synthetic": true,
+  "rules": [
+    "Each case independently replaces the named top-level fields in base. Do not merge cases. Run the adapter against actual application code. Supply only inputs to the engine. Expect is an assertion subset. Names and IDs are test labels, never domain input.",
+    "Hours are elapsed integer offsets after start. The test calendar is continuously open except for explicit closures. Intervals are [start,end). No work is consumed at an endpoint twice. The synthetic maker is preemptible and resumes after the UNION of its closures. Other tasks have continuous resources. All lots are transferred whole.",
+    "Manufacture for makeH available hours from releaseH, then transport for firstTransferH. Artwork is independently ready at artReadyH. Personalization waits for BOTH, then runs printH hours, followed by secondTransferH, inspectionH and deliveryH. An optional pickupPeriodH imposes departures at h=0,P,2P,... after inspection. Exact readiness at cutoff boards that departure. No elapsed-hour rule may silently replace an actual working calendar.",
+    "Optional splitLot replaces makeH with two explicitly approved 75-piece lots, each with its own setup already priced, duration given by hours. Distinct resources run together, identical resources serialize A then B. They merge before the first transfer. No closures in split cases. A null resource ID is unknown, not proof of independence.",
+    "Base charges are final non-overlapping paise, including taxes, two priced transfers and final delivery. addedCostPaise=[low,high] is the total mandatory incremental charge for this scenario only. Null high is unbounded. No other rebates, penalties or costs. No live tax or exchange assumptions.",
+    "Usable units = inputUnits - rejectedUnits + recoveredUnits. Only rejected units can be recovered. An explicitly priced, preauthorized recovery step takes reworkH once after inspection before final dispatch. These tests do not infer yield or generate new units. Record final arrival even if the shipped lot is short. Missing units fail the exact quantity check.",
+    "arrivalH null means no supported point time. Check deadline, cost and quantity independently. A mandatory FAIL gives CONFLICT even when another check is UNKNOWN. Any other UNKNOWN gives UNRESOLVED. Otherwise report WITHIN_MODEL. A bounded price can pass a ceiling without becoming an exact price. slackH = deadlineH - arrivalH even when the comparator is strict.",
+    "Authoritative access, staleness, malformed input and execution boundaries take precedence over a commercial result. For control cases the expected status is internal. Never expose hidden details or old supported verdicts. A current source with capped Phase 09 search can still be simulated, but must preserve that scope.",
+    "Ensembles are explicitly supplied synthetic joint states. Weight is an integer share of the scenario set, NOT an empirical frequency or delivery probability. Report mass for WITHIN_MODEL, CONFLICT and UNRESOLVED without dropping unknowns. For a complete set of arrival times, weighted nearest-rank pX is the least time whose cumulative mass reaches X percent. Withhold arrival quantiles if any arrival is missing."
+  ],
+  "base": {
+    "start": "2026-12-17T09:00:00+05:30",
+    "zone": "Asia/Kolkata",
+    "money": "INR",
+    "ceilingPaise": 4500000,
+    "budgetOp": "LTE",
+    "deadlineH": 288,
+    "deadlineOp": "LTE",
+    "demand": 150,
+    "inputUnits": 150,
+    "rejectedUnits": 0,
+    "recoveredUnits": 0,
+    "reworkH": 0,
+    "releaseH": 0,
+    "makeH": 96,
+    "closures": [],
+    "splitLot": null,
+    "firstTransferH": 12,
+    "artReadyH": 72,
+    "printH": 48,
+    "secondTransferH": 12,
+    "inspectionH": 24,
+    "pickupPeriodH": null,
+    "deliveryH": 48,
+    "chargePaise": {
+      "manufacture": 2400000,
+      "firstTransfer": 100000,
+      "personalization": 825000,
+      "secondTransfer": 100000,
+      "inspection": 450000,
+      "delivery": 325000
+    },
+    "addedCostPaise": [
+      0,
+      0
+    ],
+    "sourceSearch": "EXHAUSTIVE",
+    "access": true,
+    "publicationVisible": true,
+    "revisionCurrent": true,
+    "quoteCurrent": true,
+    "capacityCurrent": true,
+    "cancelled": false,
+    "eventLimit": 500
+  },
+  "cases": [
+    {
+      "id": "S01",
+      "name": "Undisturbed plan",
+      "replace": {},
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S02",
+      "name": "Two days of production delay use all slack",
+      "replace": {
+        "releaseH": 48
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 288,
+        "slackH": 0,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S03",
+      "name": "One more hour misses arrival",
+      "replace": {
+        "releaseH": 49
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 289,
+        "slackH": -1,
+        "time": "FAIL",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S04",
+      "name": "Deadline excludes exact equality",
+      "replace": {
+        "deadlineH": 240,
+        "deadlineOp": "LT"
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 240,
+        "slackH": 0,
+        "time": "FAIL",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S05",
+      "name": "A 24-hour artwork delay is absorbed",
+      "replace": {
+        "artReadyH": 96
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S06",
+      "name": "Both prerequisites ready together",
+      "replace": {
+        "artReadyH": 108
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S07",
+      "name": "Artwork becomes critical by one hour",
+      "replace": {
+        "artReadyH": 109
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 241,
+        "slackH": 47,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S08",
+      "name": "Independent delays overlap rather than add",
+      "replace": {
+        "releaseH": 24,
+        "artReadyH": 132
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S09",
+      "name": "Artwork approval arrives too late",
+      "replace": {
+        "artReadyH": 168
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 300,
+        "slackH": -12,
+        "time": "FAIL",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S10",
+      "name": "One full-day closure",
+      "replace": {
+        "closures": [
+          [
+            24,
+            48
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S11",
+      "name": "Overlapping closures counted once",
+      "replace": {
+        "closures": [
+          [
+            24,
+            48
+          ],
+          [
+            36,
+            60
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 276,
+        "slackH": 12,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S12",
+      "name": "Reversing outage order changes nothing",
+      "replace": {
+        "closures": [
+          [
+            36,
+            60
+          ],
+          [
+            24,
+            48
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 276,
+        "slackH": 12,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S13",
+      "name": "Adjacent outages",
+      "replace": {
+        "closures": [
+          [
+            12,
+            24
+          ],
+          [
+            24,
+            36
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S14",
+      "name": "Closure starts at exact completion",
+      "replace": {
+        "closures": [
+          [
+            96,
+            120
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S15",
+      "name": "Closure before release",
+      "replace": {
+        "closures": [
+          [
+            0,
+            24
+          ]
+        ],
+        "releaseH": 24
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S16",
+      "name": "Resumption enters another outage",
+      "replace": {
+        "closures": [
+          [
+            10,
+            34
+          ],
+          [
+            100,
+            112
+          ]
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 276,
+        "slackH": 12,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S17",
+      "name": "Ready exactly at daily departure",
+      "replace": {
+        "pickupPeriodH": 24
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S18",
+      "name": "One hour loses a daily departure",
+      "replace": {
+        "pickupPeriodH": 24,
+        "inspectionH": 25
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S19",
+      "name": "One hour loses a 96-hour departure",
+      "replace": {
+        "pickupPeriodH": 96,
+        "inspectionH": 25
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 336,
+        "slackH": -48,
+        "time": "FAIL",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S20",
+      "name": "Parallel 75-piece lots join at the slower branch",
+      "replace": {
+        "splitLot": {
+          "hours": [
+            60,
+            96
+          ],
+          "resources": [
+            "mill1",
+            "mill2"
+          ]
+        }
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S21",
+      "name": "Shared machine serializes the two lots",
+      "replace": {
+        "splitLot": {
+          "hours": [
+            60,
+            96
+          ],
+          "resources": [
+            "mill1",
+            "mill1"
+          ]
+        }
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 300,
+        "slackH": -12,
+        "time": "FAIL",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S22",
+      "name": "Unconfirmed equipment overlap",
+      "replace": {
+        "splitLot": {
+          "hours": [
+            60,
+            96
+          ],
+          "resources": [
+            "mill1",
+            null
+          ]
+        }
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": null,
+        "slackH": null,
+        "time": "UNKNOWN",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S23",
+      "name": "No first handoff duration",
+      "replace": {
+        "firstTransferH": null
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": null,
+        "slackH": null,
+        "time": "UNKNOWN",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S24",
+      "name": "Dispatch time alone never establishes arrival",
+      "replace": {
+        "deliveryH": null
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": null,
+        "slackH": null,
+        "time": "UNKNOWN",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S25",
+      "name": "One unusable unit",
+      "replace": {
+        "rejectedUnits": 1
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 149,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S26",
+      "name": "Approved rework restores the exact order",
+      "replace": {
+        "rejectedUnits": 1,
+        "recoveredUnits": 1,
+        "reworkH": 24,
+        "addedCostPaise": [
+          75000,
+          75000
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 264,
+        "slackH": 24,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4275000,
+          4275000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S27",
+      "name": "Partial recovery still short",
+      "replace": {
+        "rejectedUnits": 3,
+        "recoveredUnits": 2,
+        "reworkH": 12,
+        "addedCostPaise": [
+          50000,
+          50000
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 252,
+        "slackH": 36,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 149,
+        "costBoundsPaise": [
+          4250000,
+          4250000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S28",
+      "name": "Inclusive cost boundary",
+      "replace": {
+        "addedCostPaise": [
+          300000,
+          300000
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4500000,
+          4500000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S29",
+      "name": "Strict budget excludes equality",
+      "replace": {
+        "budgetOp": "LT",
+        "addedCostPaise": [
+          300000,
+          300000
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "FAIL",
+        "usable": 150,
+        "costBoundsPaise": [
+          4500000,
+          4500000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S30",
+      "name": "One paise over",
+      "replace": {
+        "addedCostPaise": [
+          300001,
+          300001
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "FAIL",
+        "usable": 150,
+        "costBoundsPaise": [
+          4500001,
+          4500001
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S31",
+      "name": "Bounded fee fits throughout",
+      "replace": {
+        "addedCostPaise": [
+          50000,
+          300000
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4250000,
+          4500000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S32",
+      "name": "Fee crosses the ceiling",
+      "replace": {
+        "addedCostPaise": [
+          50000,
+          300001
+        ]
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "UNKNOWN",
+        "usable": 150,
+        "costBoundsPaise": [
+          4250000,
+          4500001
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S33",
+      "name": "Open mandatory fee",
+      "replace": {
+        "addedCostPaise": [
+          0,
+          null
+        ]
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "UNKNOWN",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          null
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S34",
+      "name": "Unbounded fee with a proven excessive floor",
+      "replace": {
+        "addedCostPaise": [
+          300001,
+          null
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "FAIL",
+        "usable": 150,
+        "costBoundsPaise": [
+          4500001,
+          null
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S35",
+      "name": "Late and price unresolved",
+      "replace": {
+        "deliveryH": 97,
+        "addedCostPaise": [
+          0,
+          null
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": 289,
+        "slackH": -1,
+        "time": "FAIL",
+        "budget": "UNKNOWN",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          null
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S36",
+      "name": "No ETA and over budget",
+      "replace": {
+        "deliveryH": null,
+        "addedCostPaise": [
+          310000,
+          310000
+        ]
+      },
+      "expect": {
+        "status": "CONFLICT",
+        "arrivalH": null,
+        "slackH": null,
+        "time": "UNKNOWN",
+        "budget": "FAIL",
+        "usable": 150,
+        "costBoundsPaise": [
+          4510000,
+          4510000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S37",
+      "name": "Exact money and time boundaries together",
+      "replace": {
+        "releaseH": 48,
+        "addedCostPaise": [
+          300000,
+          300000
+        ]
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 288,
+        "slackH": 0,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4500000,
+          4500000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S38",
+      "name": "Capped source remains capped",
+      "replace": {
+        "sourceSearch": "PLAN_LIMIT"
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "PLAN_LIMIT"
+      }
+    },
+    {
+      "id": "S39",
+      "name": "Same instant with UTC start",
+      "replace": {
+        "start": "2026-12-17T03:30:00Z"
+      },
+      "expect": {
+        "status": "WITHIN_MODEL",
+        "arrivalH": 240,
+        "slackH": 48,
+        "time": "PASS",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S40",
+      "name": "Capacity no longer supported for the window",
+      "replace": {
+        "capacityCurrent": false
+      },
+      "expect": {
+        "status": "UNRESOLVED",
+        "arrivalH": null,
+        "slackH": null,
+        "time": "UNKNOWN",
+        "budget": "PASS",
+        "usable": 150,
+        "costBoundsPaise": [
+          4200000,
+          4200000
+        ],
+        "sourceSearch": "EXHAUSTIVE"
+      }
+    },
+    {
+      "id": "S41",
+      "name": "Missing workspace permission",
+      "replace": {
+        "access": false
+      },
+      "expect": {
+        "status": "DENIED"
+      }
+    },
+    {
+      "id": "S42",
+      "name": "Access denial hides supplier status",
+      "replace": {
+        "access": false,
+        "publicationVisible": false
+      },
+      "expect": {
+        "status": "DENIED"
+      }
+    },
+    {
+      "id": "S43",
+      "name": "Source withdrawn between preview and run",
+      "replace": {
+        "publicationVisible": false
+      },
+      "expect": {
+        "status": "SOURCE_UNAVAILABLE"
+      }
+    },
+    {
+      "id": "S44",
+      "name": "Requirement revision changed",
+      "replace": {
+        "revisionCurrent": false
+      },
+      "expect": {
+        "status": "STALE"
+      }
+    },
+    {
+      "id": "S45",
+      "name": "Price expired before run",
+      "replace": {
+        "quoteCurrent": false
+      },
+      "expect": {
+        "status": "STALE"
+      }
+    },
+    {
+      "id": "S46",
+      "name": "Pre-cancelled evaluation",
+      "replace": {
+        "cancelled": true
+      },
+      "expect": {
+        "status": "CANCELLED"
+      }
+    },
+    {
+      "id": "S47",
+      "name": "One event cannot complete all stages",
+      "replace": {
+        "eventLimit": 1
+      },
+      "expect": {
+        "status": "INCOMPLETE"
+      }
+    },
+    {
+      "id": "S48",
+      "name": "Negative duration",
+      "replace": {
+        "printH": -1
+      },
+      "expect": {
+        "status": "INVALID"
+      }
+    },
+    {
+      "id": "S49",
+      "name": "Impossible recovery",
+      "replace": {
+        "rejectedUnits": 1,
+        "recoveredUnits": 2,
+        "reworkH": 2
+      },
+      "expect": {
+        "status": "INVALID"
+      }
+    },
+    {
+      "id": "S50",
+      "name": "Inverted cost bounds",
+      "replace": {
+        "addedCostPaise": [
+          4000,
+          3000
+        ]
+      },
+      "expect": {
+        "status": "INVALID"
+      }
+    },
+    {
+      "id": "S51",
+      "name": "Inverted downtime interval",
+      "replace": {
+        "closures": [
+          [
+            40,
+            30
+          ]
+        ]
+      },
+      "expect": {
+        "status": "INVALID"
+      }
+    },
+    {
+      "id": "S52",
+      "name": "Fractional indivisible input",
+      "replace": {
+        "inputUnits": 149.5
+      },
+      "expect": {
+        "status": "INVALID"
+      }
+    }
+  ],
+  "ensembles": [
+    {
+      "id": "E01",
+      "name": "One joint disruption per scenario",
+      "members": [
+        {
+          "case": "S01",
+          "weight": 6
+        },
+        {
+          "case": "S02",
+          "weight": 3
+        },
+        {
+          "case": "S03",
+          "weight": 1
+        }
+      ],
+      "expect": {
+        "totalWeight": 10,
+        "weightByStatus": {
+          "WITHIN_MODEL": 9,
+          "CONFLICT": 1,
+          "UNRESOLVED": 0
+        },
+        "p50H": 240,
+        "p95H": 289
+      }
+    },
+    {
+      "id": "E02",
+      "name": "Preserve unresolved arrival mass",
+      "members": [
+        {
+          "case": "S01",
+          "weight": 6
+        },
+        {
+          "case": "S03",
+          "weight": 1
+        },
+        {
+          "case": "S24",
+          "weight": 3
+        }
+      ],
+      "expect": {
+        "totalWeight": 10,
+        "weightByStatus": {
+          "WITHIN_MODEL": 6,
+          "CONFLICT": 1,
+          "UNRESOLVED": 3
+        },
+        "p50H": null,
+        "p95H": null
+      }
+    },
+    {
+      "id": "E03",
+      "name": "Known times despite uncertain prices",
+      "members": [
+        {
+          "case": "S28",
+          "weight": 1
+        },
+        {
+          "case": "S30",
+          "weight": 1
+        },
+        {
+          "case": "S33",
+          "weight": 2
+        }
+      ],
+      "expect": {
+        "totalWeight": 4,
+        "weightByStatus": {
+          "WITHIN_MODEL": 1,
+          "CONFLICT": 1,
+          "UNRESOLVED": 2
+        },
+        "p50H": 240,
+        "p95H": 240
+      }
+    },
+    {
+      "id": "E04",
+      "name": "A five percent tail beyond p95 still fails",
+      "members": [
+        {
+          "case": "S01",
+          "weight": 95
+        },
+        {
+          "case": "S19",
+          "weight": 5
+        }
+      ],
+      "expect": {
+        "totalWeight": 100,
+        "weightByStatus": {
+          "WITHIN_MODEL": 95,
+          "CONFLICT": 5,
+          "UNRESOLVED": 0
+        },
+        "p50H": 240,
+        "p95H": 240
+      }
+    },
+    {
+      "id": "E05",
+      "name": "Tie at the median",
+      "members": [
+        {
+          "case": "S18",
+          "weight": 1
+        },
+        {
+          "case": "S01",
+          "weight": 1
+        }
+      ],
+      "expect": {
+        "totalWeight": 2,
+        "weightByStatus": {
+          "WITHIN_MODEL": 2,
+          "CONFLICT": 0,
+          "UNRESOLVED": 0
+        },
+        "p50H": 240,
+        "p95H": 264
+      }
+    },
+    {
+      "id": "E06",
+      "name": "Stress can fail for more than one reason",
+      "members": [
+        {
+          "case": "S25",
+          "weight": 1
+        },
+        {
+          "case": "S35",
+          "weight": 2
+        },
+        {
+          "case": "S36",
+          "weight": 3
+        },
+        {
+          "case": "S32",
+          "weight": 4
+        }
+      ],
+      "expect": {
+        "totalWeight": 10,
+        "weightByStatus": {
+          "WITHIN_MODEL": 0,
+          "CONFLICT": 6,
+          "UNRESOLVED": 4
+        },
+        "p50H": null,
+        "p95H": null
+      }
+    }
+  ]
+}

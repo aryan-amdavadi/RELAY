@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { ensure, type Context } from "../services/access";
+import { Denied, ensure, type Context } from "../services/access";
 import { resource } from "../services/authorization";
 import { preferences } from "../services/settings";
 import { context, verify } from "../coalition/context";
@@ -9,6 +9,11 @@ import { evaluate } from "../../domain/coalition/search";
 import { fingerprint } from "../intelligence/dna";
 import { units } from "../../domain/coalition/model";
 import { version } from "../../domain/simulation/model";
+export class Unavailable extends Denied {
+  constructor() {
+    super(409);
+  }
+}
 export const reference = z.strictObject({ id: z.uuid(), head: units });
 export type Reference = z.infer<typeof reference>;
 export async function resolve(c: Context, raw: unknown, edit = false, now = new Date()) {
@@ -29,6 +34,8 @@ export async function resolve(c: Context, raw: unknown, edit = false, now = new 
   );
   const saved = snapshot.parse(row.body);
   const src = await context(c, { id: ref.id, recipe: saved.recipe }, edit, now);
+  if (saved.selection.some((a) => !src.options.some((o) => o.id === a.id && o.active)))
+    throw new Unavailable();
   verify(src, saved.stamp);
   ensure(
     saved.scope === src.scope &&

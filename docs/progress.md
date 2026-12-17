@@ -296,3 +296,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Added same-clock rechecks of previously reviewed allocations and scoped whole-order windows, saved scenario history and weighted comparisons. Unmapped stresses stay separate.
 
 - 19. Added fresh authorization on JSON and print actions, normalized provenance and explicit unsent task drafts through Scout. Tested non-delivery and disclosure boundaries.
+
+- 20. Adapted all supplied assertions to actual engine, aggregation and database checks. Added independent hourly oracle, cross-zone and shipment holdouts.

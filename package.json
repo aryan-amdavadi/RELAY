@@ -14,6 +14,7 @@
     "coalition:bench":"RELAY_AI_ENABLED=false node --import tsx scripts/coalition-benchmark.ts",
     "offers:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/offer-benchmark.ts",
     "scout:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-benchmark.ts",
+    "simulation:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/simulation-eval.ts",
     "coalition:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/coalition-eval.ts",
     "offers:eval":"RELAY_AI_ENABLED=false node --import tsx scripts/offer-eval.ts",
     "scout:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/scout-eval.ts",
