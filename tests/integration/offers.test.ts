@@ -110,3 +110,31 @@ it("drafts only scoped commercial questions, without any new delivery or private
     await cleanup();
   }
 });
+import { reevaluate } from "../../src/server/pricing/reevaluate";
+it("rechecks current evidence once per result and preserves original confirmation", async () => {
+  const { a, x, id, quote, reply, cleanup } = await delivered();
+  try {
+    await reply(3, { ...quote, terms: { ...quote.terms, extras: [] } });
+    const read = async () => (await run(a, (c) => project(c, { brief: x.id }))).entries[0];
+    const old = await read();
+    const apply = (r: typeof old) =>
+      run(a, (c) => reevaluate(c, { id, brief: x.id, version: r.lockVersion, digest: r.source.digest }));
+    const [one, two] = await Promise.all([apply(old), apply(old)]);
+    expect(one).toEqual(two);
+    expect(one.changed).toContainEqual({ id: "budget", verdict: "PASS" });
+    await reply(4, { ...quote, unitPrice: 31000 });
+    await expect(apply(old)).rejects.toThrow();
+    const current = await read();
+    expect(current.source.scope).toBe(old.source.scope);
+    expect((await apply(current)).after).toBe("CONFLICT");
+    expect(
+      (
+        await run(a, (c) =>
+          c.db.query("select id from inquiry_event where inquiry=$1 and kind='OFFER_RECHECK'", [id]),
+        )
+      ).rowCount,
+    ).toBe(2);
+  } finally {
+    await cleanup();
+  }
+});
