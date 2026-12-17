@@ -52,7 +52,7 @@ where s.id=i.profile and s.org=i.recipient and s.managed and s.lifecycle='PUBLIS
 and s."optIn" and not s.private and s.published=i.publication
 for share of s,pp,f nowait
 ) catalog on true
-where i.org=$1 and (r.creator=$2 or not r.private) and i.brief=$3 and i.number=$4 and i.active and not i.blocked
+where i.scope='whole' and i.org=$1 and (r.creator=$2 or not r.private) and i.brief=$3 and i.number=$4 and i.active and not i.blocked
 and i.state not in ('CANCELLED','DECLINED','CLOSED') and a.payload->'quote' is not null
 and ($7::text is null or i.id>$7) and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,a,v nowait`;
 export async function project(c: Context, raw: unknown, clock = () => new Date()) {
