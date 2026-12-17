@@ -44,20 +44,19 @@ join supplier s on s.id=i.profile and s.org=i.recipient and s.managed and s.life
 join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
 where i.org=$1 and (r.creator=$2 or not r.private) and i.brief=$3 and i.number=$4 and i.active and not i.blocked
 and i.state not in ('CANCELLED','DECLINED','CLOSED') and a.payload->'quote' is not null
-and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,s,pp,a,v`;
+and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,s,pp,a,v nowait`;
 export async function project(c: Context, raw: unknown, clock = () => new Date()) {
   const x = selection.parse(raw),
     r = await resource(c, x.brief);
   const { intent, dna } = await confirmed(c, x.brief, r.revision, r.version, false);
   const b = demand(intent);
-  const { rows } = await c.db.query<RecordRow>(selectSQL, [
-    c.org,
-    c.uid,
-    x.brief,
-    r.revision,
-    x.ids ?? null,
-    cap + 1,
-  ]);
+  const { rows } = await c.db
+    .query<RecordRow>(selectSQL, [c.org, c.uid, x.brief, r.revision, x.ids ?? null, cap + 1])
+    .catch((error: unknown) => {
+      if (error && typeof error === "object" && "code" in error && error.code === "55P03")
+        ensure(false, 409);
+      throw error;
+    });
   if (x.ids) ensure(rows.length === x.ids.length && new Set(x.ids).size === x.ids.length, 404);
   const now = clock().toISOString(),
     t = { asOf: now, timeZone: "Asia/Kolkata" };

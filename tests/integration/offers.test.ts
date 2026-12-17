@@ -165,3 +165,87 @@ it("exports a fresh revision comparison without exposing raw buyer or seller rec
     await cleanup();
   }
 });
+import { fixture } from "./helpers";
+import { exportOffers } from "../../src/server/pricing/report";
+import { lock } from "../../src/server/scout/core";
+import { withdraw } from "../../src/server/scout/evaluate";
+import { notices } from "../../src/server/scout/notices";
+import { studio } from "./portal";
+it("withholds buyer exports from foreign buyers, the seller and unrelated suppliers and serializes withdrawal", async () => {
+  const { a, s, id, x, reply, cleanup } = await delivered();
+  const other = await fixture(),
+    foreign = await studio(),
+    query = { brief: x.id, ids: [id] };
+  try {
+    await reply(3);
+    for (const actor of [other, s, foreign]) {
+      await expect(run(actor, (c) => report(c, query))).rejects.toThrow();
+      await expect(run(actor, (c) => exportOffers(c, query))).rejects.toThrow();
+    }
+    const record = await run(a, (c) => exportOffers(c, query));
+    expect(JSON.stringify(record)).not.toMatch(/"actor"|"org"|"request"|"email"/);
+    expect(JSON.stringify(await run(s, (c) => notices(c)))).not.toMatch(/4500000|3900000|600000/);
+    const locked = Promise.withResolvers<void>(),
+      release = Promise.withResolvers<void>();
+    const write = run(s, async (c) => {
+      await lock(c, id, "supplier", 4);
+      locked.resolve();
+      await release.promise;
+      await withdraw(c, { id, version: 4 });
+    });
+    const read = async () => {
+      try {
+        await Promise.race([locked.promise, write]);
+        return await run(a, (c) => exportOffers(c, query));
+      } finally {
+        release.resolve();
+      }
+    };
+    const results = await Promise.allSettled([write, read()]);
+    expect(results[1]).toMatchObject({ status: "rejected", reason: { status: 409 } });
+    if (results[0].status === "rejected")
+      throw Error(
+        "Withdrawal failed " + (results[0].reason.code ?? results[0].reason.status ?? "unknown"),
+      );
+    expect(results[0].status).toBe("fulfilled");
+    await expect(run(a, (c) => exportOffers(c, query))).rejects.toThrow();
+    expect((await run(a, (c) => report(c, { brief: x.id }))).rows).toEqual([]);
+  } finally {
+    await cleanup();
+  }
+});
+it("drops unpublished offers from counts and rechecks the session before export", async () => {
+  const { a, id, x, reply, cleanup } = await delivered();
+  await reply(3);
+  const query = { brief: x.id, ids: [id] };
+  expect((await run(a, (c) => exportOffers(c, query))).rows).toHaveLength(1);
+  await cleanup();
+  expect((await run(a, (c) => exportOffers(c, { brief: x.id }))).rows).toEqual([]);
+  await expect(run(a, (c) => exportOffers(c, query))).rejects.toThrow();
+  await run(a, (c) => c.db.query('delete from session where id=$1 and "userId"=$2', [a.sid, a.uid]));
+  await expect(run(a, (c) => exportOffers(c, { brief: x.id }))).rejects.toThrow();
+});
+import { workspace } from "../../src/server/services/access";
+import { switchTo, team } from "../../src/server/services/teams";
+it("keeps a dual-role buyer scoped to the active workspace and checks revoked membership afresh", async () => {
+  const { a, s, x, id, reply, cleanup } = await delivered();
+  try {
+    await reply(3);
+    const home = await run(a, async (c) => c.org),
+      seller = await run(s, async (c) => c.org);
+    const query = { brief: x.id, ids: [id] };
+    await run(s, (c) =>
+      c.db.query("insert into membership(org,uid,role) values ($1,$2,'ADMIN')", [seller, a.uid]),
+    );
+    await run(a, (c) => switchTo(c, seller));
+    await expect(workspace(a, home, (c) => exportOffers(c, query))).rejects.toThrow();
+    await expect(run(a, (c) => report(c, query))).rejects.toThrow();
+    const own = await run(a, (c) => view(c, { id, side: "supplier" }));
+    expect(JSON.stringify(own)).not.toMatch(/4500000|600000|headroom|OFFER_RECHECK/);
+    await run(s, (c) => team(c, { type: "remove", id: a.uid }));
+    await expect(workspace(a, seller, (c) => view(c, { id, side: "supplier" }))).rejects.toThrow();
+    expect((await workspace(a, home, (c) => exportOffers(c, query))).rows).toHaveLength(1);
+  } finally {
+    await cleanup();
+  }
+});
