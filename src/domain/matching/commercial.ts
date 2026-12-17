@@ -7,6 +7,9 @@ export function money(n: number | null | undefined, currency?: string | null) {
       ? rupees(n)
       : (currency ?? "Unknown currency") + " " + n + " minor units";
 }
+export function overCeiling(n: number, max: number, op: "LT" | "LTE") {
+  return op === "LT" ? n >= max : n > max;
+}
 export function budget(b: Buyer, o: Option) {
   const max = b.totalCeilingMinor,
     same = o.priceCurrency === b.currency;
@@ -29,7 +32,7 @@ export function budget(b: Buyer, o: Option) {
     );
   if (max == null) return result("UNKNOWN", "BUYER_BASIS");
   if (!same) return result("UNKNOWN", o.priceCurrency ? "CURRENCY_MISMATCH" : "PRICE_MISSING");
-  const over = (n: number) => (b.ceilingOperator === "LT" ? n >= max : n > max);
+  const over = (n: number) => overCeiling(n, max, b.ceilingOperator);
   if (!b.perUnit && o.priceBasisComplete && observed != null && o.floor != null && o.floor > observed)
     return result("UNKNOWN", "CONTRADICTORY_TOTAL");
   if (!b.perUnit && o.floor != null && over(o.floor))

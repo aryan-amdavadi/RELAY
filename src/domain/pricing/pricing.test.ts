@@ -104,3 +104,24 @@ it("separates confirmed discounts, open rebates, cash exposure and advances", ()
   expect(price([extra("rebate", null, "DISCOUNT")]).lower).toBeNull();
   expect(() => price([extra("discount", 5000000, "DISCOUNT")])).toThrow();
 });
+import { bounds } from "./bounds";
+it("compares exact paise and established endpoints including strict equality", () => {
+  const result = (
+    lower: number | null,
+    upper: number | null,
+    budgetOperator = "LTE",
+    budgetMinor: number | null = 100,
+  ) => bounds(example({ budgetOperator, budgetMinor }), { lower, upper }).budget;
+  expect(result(99, 100)).toBe("PASS");
+  expect(result(99, 100, "LT")).toBe("UNKNOWN");
+  expect(result(100, null, "LT")).toBe("FAIL");
+  expect(result(100, null)).toBe("UNKNOWN");
+  expect(result(101, null)).toBe("FAIL");
+  expect(result(0, 0, "LTE", 0)).toBe("PASS");
+  expect(result(0, 0, "LTE", null)).toBe("UNKNOWN");
+  expect(result(null, null)).toBe("UNKNOWN");
+  expect(() => result(5, 4)).toThrow();
+  expect(
+    bounds(example({ budgetRequired: false, budgetMinor: null }), { lower: 12, upper: 12 }).budget,
+  ).toBe("NONE");
+});
