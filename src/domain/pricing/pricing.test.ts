@@ -143,3 +143,28 @@ it("registers precise unresolved sources without warnings on valid inclusions", 
     analyze(example({ requiredExtras: ["names"] }, { extras: [extra("names", 500, "OPTIONAL")] })).upper,
   ).toBeNull();
 });
+import { assess } from "./assess";
+it("uses half-open validity, supplier timezone and every required delivery fact", () => {
+  expect(assess(example()).eligible).toBe(true);
+  expect(assess(example({ now: "2026-12-20T03:30:00Z" })).state).toBe("INACTIVE");
+  expect(
+    assess(
+      example(
+        { expiry: "2026-12-17", now: "2026-12-17T18:30:00Z" },
+        { end: null, timezone: "Asia/Kolkata" },
+      ),
+    ).state,
+  ).toBe("INACTIVE");
+  for (const change of [
+    { region: "UNKNOWN" },
+    { arrivalWindow: null },
+    { arrivalWindow: ["2026-12-29", "2026-12-30"] },
+    { openCondition: true },
+    { withdrawn: true },
+    { availability: "UNKNOWN" },
+    { technical: "FAIL" },
+  ])
+    expect(assess(example(change)).eligible).toBe(false);
+  expect(assess(example({}, { end: null })).reasons).toContain("VALIDITY_UNKNOWN");
+  expect(assess(example({ responseEnd: "2026-12-16" })).state).toBe("INACTIVE");
+});
