@@ -264,3 +264,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 02. Defined bounded versioned contracts and canonical inputs for fingerprints. Unknown time, capacity and cost remain explicit.
 
 - 03. Resolved only current reviewed selections inside the locked workspace and revalidated publications, responses, confirmation and retrieval limits.
+
+- 04. Projected assignment aliases and day offsets into ordered dependency events. Compared serial, parallel and single-source arrival against Phase 09.
