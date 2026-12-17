@@ -31,7 +31,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
       p.claims[0].observed = new Date().toISOString();
       await insert(db, id, p);
     }
-    for (let pass = 0; pass < 2; pass++) {
+    for (let pass = 0; pass < 3; pass++) {
       const server = spawn(
         process.execPath,
         [
@@ -111,7 +111,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
             await page.locator('main [name="' + key + '"]').fill("Fictional restart fixture");
           await page.getByRole("button", { name: "Save and continue" }).click();
           await expect(page.getByText("Step 2 of 9")).toBeVisible();
-        } else {
+        } else if (pass === 1) {
           await page.goto(url + "/supplier");
           await expect(page.getByText("Step 2 of 9")).toBeVisible();
           await page.getByText("Previous step").click();
@@ -122,6 +122,8 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.getByRole("link", { name: /Recovered after restart/ }).click();
           await expect(page.locator("#draft")).toHaveValue("Recovered after restart");
           await pilot.resume();
+        } else {
+          await pilot.compareQuotes();
           await page.goto(url + path);
           await find.click();
           const saved = page.getByLabel("Shortlisted only");

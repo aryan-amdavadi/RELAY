@@ -10,6 +10,15 @@ export default defineConfig({
   testDir: "./tests/e2e",
   use: { baseURL, trace: "off" },
   projects: [
+    ...(process.env.RELAY_FIREFOX
+      ? [
+          {
+            name: "firefox",
+            testMatch: /\/restart\.spec\.ts$/,
+            use: { browserName: "firefox" as const },
+          },
+        ]
+      : []),
     ...(process.env.RELAY_WEBKIT
       ? [
           {

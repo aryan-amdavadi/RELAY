@@ -72,6 +72,9 @@ export class Pilot {
       await card.getByText("Create inquiry draft").click();
       await expect(b.getByText(/Question coverage ·/)).toBeVisible();
       await fits(b);
+      await b.getByText("Edit questions and disclosure").click();
+      for (const k of ["city", "deadline", "specs"]) await b.locator('input[name="' + k + '"]').check();
+      await change(b, "Save inquiry revision");
       this.links.push(b.url());
       await this.approve();
     }
@@ -88,6 +91,20 @@ export class Pilot {
     const value = second ? "yes" : i ? "120" : "180";
     const input = p.locator('input[name="' + field + '.value"]');
     await input.fill(value);
+    if (!(await p.locator("input[name=include]").isChecked())) {
+      await p.getByText("Nonbinding quotation draft").click();
+      for (const k of ["include", "structured", "delivered", "remainder"])
+        await p.locator("input[name=" + k + "]").check();
+    }
+    await p.locator("input[name=unitPrice]").fill(i ? "26000" : "29000");
+    const date = (days: number) => new Date(Date.now() + days * 86400000).toISOString();
+    await p.locator("input[name=end]").fill(date(i || second ? 5 : -1));
+    await p.locator("input[name=earliest]").fill(date(3).slice(0, 10));
+    await p.locator("input[name=latest]").fill(date(4).slice(0, 10));
+    if (i) {
+      await button(p, "Add charge or adjustment").click();
+      await p.getByLabel("Charge name").fill("freight");
+    }
     await change(p, "Save response draft");
     await p.reload();
     await expect(input).toHaveValue(value);
@@ -109,6 +126,27 @@ export class Pilot {
     for (const event of ["UNDER REVIEW", "RESPONSE RECEIVED"])
       await expect(b.locator(".scout")).toContainText(event);
     await expect(b.getByText(/Unresolved ·/)).toBeVisible();
+    await b.getByText("Review delivered cost").press("Enter");
+    await expect(b.locator(".pricing")).toContainText("EXPIRED");
+    await expect(b.getByText(/No complete eligible price/)).toBeVisible();
+    await p.locator("input[name=end]").fill(new Date(Date.now() + 5 * 86400000).toISOString());
+    await button(p, "Preview response").click();
+    await change(p, "Submit response revision");
+  }
+  async compareQuotes() {
+    const b = this.buyer;
+    await b.goto(this.links[0]);
+    await b.getByText("Review delivered cost").press("Enter");
+    await expect(b.locator(".pricing")).toContainText("₹43,500.00");
+    await b.reload();
+    await b.getByText("What changed?").press("Enter");
+    await expect(b.locator(".pricing")).toContainText("validity");
+    await b.getByText("Calculation trace").press("Enter");
+    await expect(b.getByText(/Calculated bounds/)).toBeVisible();
+    await button(b, "Recheck matching").press("Enter");
+    await expect(b.locator(".pricing [role=status]")).toContainText("Changed");
+    await fits(b);
+    await b.goto(this.links[0]);
     await change(b, "Draft follow-up");
     await this.approve();
     await this.submit(0, true);
@@ -118,7 +156,7 @@ export class Pilot {
     await expect(b.getByText("Changed checks")).toBeVisible();
     await b.goto(this.url + "/inquiries");
     await b.getByRole("link", { name: "Campaign activity · Supplier review" }).first().click();
-    const activity = b.locator("section.entry").filter({hasText:"Campaign activity"});
+    const activity = b.locator("section.entry").filter({ hasText: "Campaign activity" });
     for (const name of this.names) await expect(activity).toContainText(name);
     for (const name of this.names) await b.getByLabel("Compare " + name).check();
     const [compared] = await Promise.all([
@@ -129,6 +167,21 @@ export class Pilot {
     expect((await compared.json()).length).toBe(2);
     await expect(b.getByText("Response comparison")).toBeVisible();
     await fits(b);
+    await b.goto(this.links[1]);
+    await b.getByText("Review delivered cost").click();
+    await b.getByText("Compare all submitted quotations").click();
+    await expect(b.locator(".priceGrid article")).toHaveCount(2);
+    await expect(b.locator(".pricing")).toContainText("At least ₹39,000.00");
+    await fits(b);
+    const freight = b.locator(".priceGrid article").filter({ hasText: this.names[1] });
+    await freight.getByText("Draft clarification").press("Enter");
+    await expect(b.getByText("Exact recipient preview")).toBeVisible();
+    const preview = b.locator("details").filter({ hasText: "Exact recipient preview" }).locator("pre");
+    await expect(preview).toContainText(
+      "What is the total freight charge to deliver all 150 boxes to Ahmedabad?",
+    );
+    await expect(preview).not.toContainText("45000");
+    await expect(preview).not.toContainText(this.names[0]);
     await b.goto(this.links[0]);
     await change(b, "Close inquiry");
     await expect(b.getByText(/CLOSED · Delivered/)).toBeVisible();
