@@ -236,3 +236,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. Persisted immutable plan revisions under the confirmed tenant key. Isolated task scopes from whole-order threads and tested upgrades from eleven migrations.
 
 - 14. Resolved approved publications, matching scope, participation, confirmed buyer version and current Phase 08 offers inside the workspace transaction.
+
+- 15. Added immutable evaluated snapshots, version races, authorized revalidation, archival, refresh and revision differences. Stale bodies stay private.
