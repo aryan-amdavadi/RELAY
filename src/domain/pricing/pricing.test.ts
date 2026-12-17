@@ -186,3 +186,23 @@ it("ranks exact scoped offers including stable ties and hides private records", 
   expect(compare(list.slice(3)).groups).toEqual([]);
   expect(compare([item("a"), item("b", { selected: ["sleeve"] })]).groups).toHaveLength(2);
 });
+import { thresholds } from "./threshold";
+it("keeps tie and combined strict budget headroom distinct", () => {
+  const x = example({ unitMinor: 26000 }, { extras: [extra("freight", null)] });
+  expect(thresholds(x, assess(x), 4350000)).toEqual({
+    combined: false,
+    ceiling: 600000,
+    tie: 450000,
+    beat: 449999,
+  });
+  x.terms.extras.push(charge.parse(extra("setup", null)));
+  x.budgetOperator = "LT";
+  expect(thresholds(x, assess(x), undefined)).toEqual({
+    combined: true,
+    ceiling: 599999,
+    tie: null,
+    beat: null,
+  });
+  x.openCondition = true;
+  expect(thresholds(x, assess(x), 4350000)).toBeNull();
+});

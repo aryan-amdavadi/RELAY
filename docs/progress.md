@@ -191,3 +191,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Added evidence-linked commercial issue register, duplicate and arithmetic controls and explicit treatment of unresolved charges.
 - 11. Recheck half-open expiry, supplier day boundaries, visibility and separate delivery obligations using an injected clock.
 - 12. Group only identical confirmed scopes and rank exact eligible totals with stable ties. Hidden offers are omitted.
+- 13. Compute private combined headroom, strict budget limit and one-paise price distinctions when the remainder is fixed.
