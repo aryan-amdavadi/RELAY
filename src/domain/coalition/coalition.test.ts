@@ -164,3 +164,16 @@ it("matches a direct small integer allocation oracle and reports truncation", ()
     ).coverage.termination,
   ).toBe("cancelled");
 });
+
+import { comparePlans } from "./frontier";
+it("preserves tied single suppliers, excluding incomplete work from the frontier", () => {
+  const g = sampleGraph(false);
+  g.tasks[0].split = false;
+  const pool = ["B", "A", "C"].map((s) => sample(g.tasks[0], s));
+  pool[2].terms.accepts = null;
+  pool[2].terms.capacity = null;
+  const r = comparePlans(search(g, pool, "lab", instant).results, "Cost");
+  expect(r.frontier.map((p) => p.assignments[0].supplier)).toEqual(["A", "B"]);
+  expect(r.baseline).toHaveLength(2);
+  expect(r.pending).toHaveLength(1);
+});

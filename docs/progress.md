@@ -230,3 +230,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Scheduled precedence and resource contention, tracing both ends of the critical path through final transit.
 
 - 11. Bounded graph search by candidates, states, plans and time. Pruned impossible lots with an independent enumeration check and explicit cancellation.
+
+- 12. Kept Pareto alternatives, stable equal objectives and eligible single-supplier plans separate from unresolved or conflicting results.
