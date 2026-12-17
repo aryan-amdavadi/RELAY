@@ -125,3 +125,21 @@ it("compares exact paise and established endpoints including strict equality", (
     bounds(example({ budgetRequired: false, budgetMinor: null }), { lower: 12, upper: 12 }).budget,
   ).toBe("NONE");
 });
+import { analyze } from "./analyze";
+it("registers precise unresolved sources without warnings on valid inclusions", () => {
+  const tax = extra("tax", null);
+  expect(analyze(example({}, { extras: [tax] })).issues[0]).toMatchObject({
+    term: "tax",
+    source: "quote.terms.extras[0]",
+  });
+  expect(analyze(example({}, { extras: [tax, tax] })).reasons).toContain("DUPLICATE_CHARGE");
+  expect(analyze(example({}, { extras: [extra("tax", 50, "INCLUDED")] })).issues).toHaveLength(0);
+  expect(analyze(example({ statedTotalMinor: 4350001 }))).toMatchObject({
+    state: "REVIEW",
+    budget: "NOT_EVALUATED",
+  });
+  expect(analyze(example({}, { remainderIncluded: false })).upper).toBeNull();
+  expect(
+    analyze(example({ requiredExtras: ["names"] }, { extras: [extra("names", 500, "OPTIONAL")] })).upper,
+  ).toBeNull();
+});
