@@ -40,3 +40,25 @@ it("distinguishes precedence float, changed paths and explored release threshold
   m.budgetOp = "LT";
   expect(sensitivity(m, "make0", 1).freight).toBe(299999);
 });
+
+import { aggregate } from "./batch";
+it("retains tail weight, short shipments and missing mass", () => {
+  const x = { weight: 95, result: replay(gift()).result },
+    y = {
+      weight: 5,
+      result: replay(gift(), { changes: [{ task: "make0", delay: 49 }], reject: 1 }).result,
+    };
+  expect(aggregate([x, y])).toMatchObject({
+    p95H: 240,
+    fullP95H: null,
+    failures: { late: 5, joint: 5 },
+    weightByStatus: { CONFLICT: 5 },
+  });
+  expect(aggregate([x, { ...y, result: null }])).toMatchObject({
+    complete: false,
+    coveredWeight: 95,
+    totalWeight: 100,
+    p50H: null,
+  });
+  expect(() => aggregate([{ ...x, weight: 0 }])).toThrow();
+});

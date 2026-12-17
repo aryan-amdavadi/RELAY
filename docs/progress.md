@@ -278,3 +278,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 09. Bound hypothetical delay, work, linked downtime, transit, loss and surcharge overlays to known aliases. Evidence gaps survive assumed values.
 
 - 10. Replayed bounded release changes on the same graph. Distinguished immediate precedence float from observed arrival impact and exact additional fee tolerance.
+
+- 11. Aggregated named joint cases using integer weights and nearest-rank arrival and completion statistics. Withheld quantiles for missing mass.
