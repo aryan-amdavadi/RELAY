@@ -29,3 +29,14 @@ it("retains unknown transit under a hypothetical and links facility closures", (
   expect(s.tasks.filter((t) => t.closed.length)).toHaveLength(2);
   expect(replay(s).result.status).toBe("UNRESOLVED");
 });
+
+import { explain, sensitivity } from "./sensitivity";
+it("distinguishes precedence float, changed paths and explored release thresholds", () => {
+  const m = gift(),
+    s = sensitivity(m, "art", 90);
+  expect(s).toMatchObject({ float: 36, firstImpact: 37, lastPassing: 84, freight: 300000 });
+  const { baseline, result } = replay(m, { changes: [{ task: "art", delay: 37 }] });
+  expect(explain(baseline, result)).toMatchObject({ first: "art", switched: true, arrivalDelta: 1 });
+  m.budgetOp = "LT";
+  expect(sensitivity(m, "make0", 1).freight).toBe(299999);
+});
