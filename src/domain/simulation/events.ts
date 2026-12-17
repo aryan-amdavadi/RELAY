@@ -1,4 +1,4 @@
-import { type Model, type Task, model, horizon } from "./model";
+import { type Model, type Task, model } from "./model";
 import { unique } from "../coalition/model";
 export function order(tasks: Task[]) {
   unique(tasks.map((t) => t.id));
@@ -38,11 +38,7 @@ export type EventRow = {
   source: string;
   segments: number[][];
 };
-function fit(t: Task, at: number, duration: number) {
-  const end = at + duration + t.setup;
-  if (end > horizon) return null;
-  return { start: at, end, segments: [[at, end]] };
-}
+import { fit } from "./calendar";
 export function schedule(raw: Model, upper = false) {
   const m = model.parse(raw),
     tasks = order(m.tasks),
@@ -60,7 +56,9 @@ export function schedule(raw: Model, upper = false) {
     ].sort();
     const work = upper && t.maximum !== undefined ? t.maximum : t.duration;
     const slot =
-      at !== null && work !== null && t.resource && t.acceptance === "PASS" ? fit(t, at, work) : null;
+      at !== null && work !== null && t.resource && t.acceptance === "PASS"
+        ? fit(t, at, work, m.precision)
+        : null;
     const reason = !slot
       ? at === null
         ? "Prerequisite unavailable"

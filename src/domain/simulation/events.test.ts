@@ -34,3 +34,38 @@ it("rejects missing and cyclic events", () => {
   m.tasks[0].after = [m.tasks.at(-1)!.id];
   expect(() => schedule(m)).toThrow(/cycle/);
 });
+
+import { fit, shifts, union } from "./calendar";
+it("merges closures and applies only the declared interruption policy", () => {
+  const t = example(false).m.tasks[0];
+  t.closed = [
+    [1, 3],
+    [2, 4],
+    [4, 5],
+  ];
+  t.setup = 1;
+  expect(union(t.closed)).toEqual([[1, 5]]);
+  expect(fit(t, 0, 3, "hour")?.start).toBe(5);
+  t.policy = "resume";
+  expect(fit(t, 0, 3, "hour")?.end).toBe(8);
+  t.policy = "restart";
+  expect(fit(t, 0, 3, "hour")?.end).toBe(9);
+  t.policy = "unknown";
+  expect(fit(t, 0, 3, "hour")).toBeNull();
+  t.windows = [];
+  expect(fit(t, 0, 3, "hour")).toBeNull();
+});
+it("maps local date closures and both DST transitions without counting skipped time", () => {
+  const zone = "America/New_York";
+  expect(shifts("2026-03-08T05:00:00Z", zone, 6, 1, 4, [], [])).toEqual([[1, 3]]);
+  expect(shifts("2026-11-01T04:00:00Z", zone, 6, 1, 2, [], [])).toEqual([[1, 3]]);
+  expect(shifts("2026-12-17T16:30:00Z", "Asia/Kolkata", 12, 22, 6, ["2026-12-18"])).toEqual([[0, 2]]);
+  expect(shifts("2026-12-19T00:00:00Z", "UTC", 24, 0, 24)).toEqual([]);
+});
+it("serializes shared lots, exposing queue cause", () => {
+  const { m } = example(false, true);
+  m.tasks[2].resource = m.tasks[0].resource;
+  const rows = schedule(m).rows.filter((t) => t.kind === "work");
+  expect(rows[1].start).toBe(rows[0].end);
+  expect(rows[1].reason).toBe("Resource queue");
+});

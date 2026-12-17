@@ -266,3 +266,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03. Resolved only current reviewed selections inside the locked workspace and revalidated publications, responses, confirmation and retrieval limits.
 
 - 04. Projected assignment aliases and day offsets into ordered dependency events. Compared serial, parallel and single-source arrival against Phase 09.
+
+- 05. Added half-open working windows, unioned outages, queue causality, restart and pause policies, local dates, overnight and DST checks.
