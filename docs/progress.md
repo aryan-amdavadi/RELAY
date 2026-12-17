@@ -214,3 +214,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 02. Defined strict task ports, plan states, resource and quote references, plus exact bounded BOM rounding.
 
 - 03. Proposed serial, assembly and parallel recipes from immutable constraints with optional preferences and a blocking coverage matrix.
+
+- 04. Validated connected DAGs, typed material ports, backward quantity conservation and assembly ratios.

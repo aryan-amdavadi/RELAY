@@ -30,3 +30,20 @@ it("makes assembly explicit and preserves the confirmed order", () => {
   expect(localDay("2026-12-16T19:00:00Z", "Asia/Kolkata")).toBe("2026-12-17");
   expect(() => proposal({ budget: 8000000 })).toThrow();
 });
+
+import { topology } from "./graph";
+it("conserves components and rejects dangling, cyclic and incompatible ports", () => {
+  const g = proposal({ assembly: true, lidRatio: 2 });
+  expect([...topology(g).need]).toEqual([
+    ["assembly", 150],
+    ["lid", 300],
+    ["base", 150],
+  ]);
+  for (const patch of [{ from: "absent" }, { from: "assembly" }, { unit: "kg" }, { format: "wrong" }]) {
+    const h = structuredClone(g);
+    Object.assign(h.tasks[2].inputs[0], patch);
+    expect(() => topology(h)).toThrow();
+  }
+  g.final = "lid";
+  expect(() => topology(g)).toThrow();
+});
