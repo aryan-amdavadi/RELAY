@@ -24,3 +24,7 @@ A signed-in buyer with brief visibility or a recipient manager can export their 
 ### Scout disclosure
 
 Only the server-generated recipient projection can be delivered. Budget, destination, arrival and specifications require affirmative sharing. Free text can still contain sensitive data, so review shared fields, clarifications and replies before sending. Attachments are unsupported. The authorization rules in the evidence vault remain independent. Digests, resource references and audit metadata are private. Delivery and notification data remain local. See [synthetic checks](scout-evaluation.md).
+
+## Offer privacy
+
+Only an authorized buyer can view cost reasoning or export a comparison. The seller sees its own submissions and recipient-approved terms. Optional selections stay in the buyer request. Numeric thresholds, other suppliers and private questions stay out of the Scout disclosure. The clarification builder uses safe templates and previously disclosed fields. Creating a draft cannot dispatch it. Export and print actions request a new report with private no-store responses. Protect downloaded files and printed copies locally. Revoking access can prevent future requests, but cannot recall existing copies. The application uses transaction checks and row locks. Conflicting writes can require a retry. See [offer limits](offer-intelligence.md).

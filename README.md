@@ -86,3 +86,7 @@ Open a confirmed requirement in a workspace where you have edit access. Choose *
 On a confirmed match, choose **Plan with Scout** and inspect the supplier-specific questions and recipient preview. Approve the saved revision, then explicitly send it internally. Only participating supplier organizations can receive it. [Inquiries](http://127.0.0.1:3000/inquiries) contains campaign history, supplier responses, notifications and communication preferences. Use synthetic accounts locally.
 
 Read the [walkthrough](docs/scout.md) and [Phase 07 report](docs/phase-07.md). Run `pnpm scout:eval` for the isolated gift-box exercise and `pnpm scout:bench` for rollback-only measurements. External AI and communication stay disabled. There is no binding quote, order or automatic outreach.
+
+## Private nonbinding offers
+
+Open a confirmed requirement and choose **Compare delivered quotations**, or choose **Review delivered cost** on a submitted Scout quotation. Review individual contributions, conditions and unresolved inputs before drafting a clarification or rechecking matching. See the [Phase 08 guide](docs/offer-intelligence.md).

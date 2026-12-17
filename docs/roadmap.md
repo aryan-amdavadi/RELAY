@@ -9,6 +9,7 @@
 | 05 · Intelligence | Review grounded proposals, explore revisions and find related published capabilities | Local, OpenAI mock-tested |
 | 06 · [Supplier matching](matching.md) | Evaluate published options against a confirmed revision, inspect open terms, compare and shortlist | Local, synthetic validation |
 | 07 · [Scout](phase-07.md) | Approve internal inquiries, receive scoped responses and review changed decisions | Local, synthetic validation |
+| 08 · [Offer intelligence](offer-intelligence.md) | Trace delivered costs, compare eligible prices and draft a clarification | Local, synthetic validation |
 
 Before a real pilot, verify email ownership, retention, account recovery, consent, backups and production authorization independently. Validate retrieval quality and access under load before extending candidate review. Keep richer price bases and outstanding specifications intact when extending comparison.
 

@@ -29,3 +29,7 @@ See [matching validation](matching.md) for commands, benchmarks, the supplied co
 ## Phase 07
 
 With both local databases available and migrated, run the [complete gate](phase-07.md). The security subset overlaps the main suites. Run `pnpm scout:eval` for [acceptance coverage](scout-evaluation.md) and `pnpm scout:bench` for [performance](scout-performance.md). Both refuse the development target. The restart test now includes WebKit when RELAY_WEBKIT=1. It uses two sessions, two synthetic suppliers, one confirmed revision, approved deliveries, draft recovery, response comparison and an actual application process restart. The local workflow definition includes Scout evaluation. A local gate cannot establish hosted CI results.
+
+## Phase 08
+
+Use the [offer validation commands](offer-intelligence.md). The supplied synthetic JSON, separately labeled holdout and browser workflows are distinct. The security subset overlaps the regular unit and integration suites. The browser restart path now saves, submits, corrects and reopens terms across three production server processes. Enable the optional Firefox restart project with RELAY_FIREFOX=1 and the existing extended WebKit selection with RELAY_WEBKIT=1. Use only synthetic local data.

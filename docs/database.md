@@ -40,3 +40,7 @@ Migration 0009_scout adds eight application tables, bringing the total to 40 and
 | scout_notice | Per-event workspace membership with read time |
 
 Foreign keys bind confirmed requirements and supplier passports. Membership deletion removes personal notices. Historical actor columns may become null. See [retention](privacy-and-security.md). Tests apply the full set twice and upgrade disposable databases at migration counts 3, 5, 8 and 9. No RLS policies were added or tested.
+
+## Structured offers
+
+Migration 0010 adds a partial unique index on inquiry and decision key for buyer OFFER_RECHECK events. Version 1 terms are optional inside the existing draft and submitted quote JSON. No columns or historical prices are backfilled. Existing inquiry, delivery and response references, authorization and deletion rules remain in force. An export writes a scoped audit event and recomputes the result. A correction appends a submission. A separate decision key preserves earlier results. On a new local installation follow the normal migration steps. For validation use only relay_test and generated disposable databases. PostgreSQL row-level security remains deferred.

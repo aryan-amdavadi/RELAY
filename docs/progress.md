@@ -204,3 +204,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 21a. Refreshed Scout participation and buyer timezone before ranking. Tested a real three-supplier order, correction, threshold, opt-out and competitor isolation.
 - 22. Measured warm synthetic pricing batches, indexed three-offer hydration, comparison and inbox paths with query counts and execution plans.
 - 22a. Scoped the publication and policy joins with a locked lateral query. At 10,000 synthetic records median three-offer comparison fell from 117.008 to 28.023 ms. Selective inbox search still scans the workspace.
+
+- 23. Documented Phase 08, the integrated run and remaining launch limits. Passed 234 unit, 99 PostgreSQL and 39 browser tests with 179 overlapping security checks, both migration paths, earlier evaluations, 52 quotations, eight groups and ten holdout cases. No real delivery, AI, push or deployment. See [offer guide](offer-intelligence.md).

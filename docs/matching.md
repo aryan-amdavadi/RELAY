@@ -143,3 +143,7 @@ At the Phase 06 boundary, a future consumer could receive only reauthorized refe
 The Phase 06 results above describe the original baseline. The four-question display limit had also trimmed the underlying list. It omitted region checks for a, c, d and e and product checks for c and e. Reason codes and mapping retained them. None was unnecessary. The generator now keeps all scoped references, grouping only within buyer or supplier side, line, dimension, expected value, operator and text. The unchanged fixture now requires 45/45. The separate [Scout matrix](scout.md) explicitly records any deferral.
 
 The seed optimization preserves eligibility and the original sparse fallback. See the [comparable timings and retrieval limits](scout-performance.md). Inquiry evidence is reviewed in a separate, private evaluation and never replaces the saved match run.
+
+## Submitted commercial evidence
+
+The [offer review](offer-intelligence.md) uses the shared strict or inclusive ceiling comparator and current mandatory checks. Its price ordering is separate from catalog discovery. Recheck matching explicitly appends a buyer-only decision tied to the response and policies. The original brief, match and supplier evidence stay unchanged. Exact price alone cannot clear a hard conflict or establish availability. A bounded price may prove a budget result without qualifying for ordering.
