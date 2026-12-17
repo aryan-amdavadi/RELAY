@@ -186,3 +186,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Derive current private Offer DNA from locked buyer, submission and publication records. Stable references invalidate corrected responses, without caching.
 - 06. Checked integer extensions, currency precision, conversions and explicit all-unit or graduated tiers. Unsupported conversions require review.
 - 07. Added line and fee contributions with trace, explicit rates and supplier total reconciliation. Covered A and B and one-paise differences.
+- 08. Separated advances and refundable exposure from purchase cost. Uncertain reductions invalidate floors.

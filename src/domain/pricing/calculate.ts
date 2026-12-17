@@ -27,6 +27,10 @@ export function calculate(x: Offer) {
     missing: string[] = [];
   let lo = BigInt(base),
     hi: bigint | null = lo;
+  let advance = 0n,
+    exposure = 0n,
+    noFloor = false;
+  const deferred: string[] = [];
   const charges = x.terms.extras.slice();
   if (!x.terms.remainderIncluded)
     charges.push({
@@ -79,7 +83,33 @@ export function calculate(x: Offer) {
     let effect: string = d,
       low: number | null = 0,
       high: number | null = 0;
-    if (["INCLUDED", "WAIVED", "NOT_APPLICABLE"].includes(d)) {
+    if (c.condition) reasons.add("CONDITION_OPEN");
+    if (["ADVANCE", "REFUNDABLE", "CASHBACK", "PENALTY"].includes(d)) {
+      if (a === null || a !== b || c.condition) {
+        deferred.push(c.key);
+        reasons.add("CONDITION_OPEN");
+      } else {
+        units = count(x, c.basis);
+        const value = BigInt(a) * BigInt(units);
+        if (d === "ADVANCE") advance += value;
+        if (d === "REFUNDABLE") exposure += value;
+        detail += " " + d + " " + checked(value) + " · separate from price";
+      }
+    } else if (d === "DISCOUNT") {
+      units = count(x, c.basis);
+      if (c.condition || a === null || b === null || a !== b) {
+        noFloor = true;
+        missing.push(c.key);
+        effect = "PENDING";
+        reasons.add("DISCOUNT_UNCERTAIN");
+      } else {
+        const delta = BigInt(a) * BigInt(units);
+        lo -= delta;
+        if (hi !== null) hi -= delta;
+        low = high = -checked(delta);
+        reasons.add("DISCOUNT_APPLIED");
+      }
+    } else if (["INCLUDED", "WAIVED", "NOT_APPLICABLE"].includes(d)) {
       reasons.add(
         d === "INCLUDED" ? "ALREADY_INCLUDED" : d === "WAIVED" ? "EXPLICIT_WAIVER" : "NOT_APPLICABLE",
       );
@@ -120,14 +150,23 @@ export function calculate(x: Offer) {
       detail,
     });
   }
-  const lower = checked(lo),
+  const lower = noFloor ? null : checked(lo),
     upper = hi === null ? null : checked(hi);
+  if (upper !== null && advance > BigInt(upper)) throw Error("ADVANCE_EXCEEDS_TOTAL");
+  const cash = {
+    advance: checked(advance),
+    refundable: checked(exposure),
+    balance: lower !== null && lower === upper ? checked(lo - advance) : null,
+    deferred,
+  };
   const stated = x.statedTotalMinor;
   if (stated !== null) {
-    if (stated < lower || (upper !== null && stated > upper)) reasons.add("TOTAL_MISMATCH");
-    else if (lower === upper) reasons.add("RECONCILED");
+    if ((lower !== null && stated < lower) || (upper !== null && stated > upper))
+      reasons.add("TOTAL_MISMATCH");
+    else if (lower !== null && lower === upper) reasons.add("RECONCILED");
   }
   return {
+    cash,
     base,
     trace,
     missing,
@@ -136,7 +175,7 @@ export function calculate(x: Offer) {
     upper,
     reasons: [...reasons],
     effective:
-      lower === upper
+      lower !== null && lower === upper
         ? { roundedMinor: divide(lo, BigInt(x.buyerQuantity), "HALF_UP"), quantity: x.buyerQuantity }
         : null,
   };

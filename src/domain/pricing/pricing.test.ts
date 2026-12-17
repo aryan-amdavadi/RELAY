@@ -90,3 +90,17 @@ it("rounds explicit rates at the stated level only", () => {
   expect(calc("PRODUCT")).toBe(7575);
   expect(() => price([{ ...fee, rounding: null }], { unitMinor: 29001 })).toThrow();
 });
+it("separates confirmed discounts, open rebates, cash exposure and advances", () => {
+  const r = price([
+    extra("discount", 1, "DISCOUNT"),
+    extra("deposit", 5000, "ADVANCE"),
+    extra("refundable", 1000, "REFUNDABLE"),
+    extra("return", 1000, "CASHBACK"),
+    extra("late", 100, "PENALTY"),
+  ]);
+  expect(r.lower).toBe(4349999);
+  expect(r.cash).toMatchObject({ advance: 5000, refundable: 1000, balance: 4344999 });
+  expect(price([{ ...extra("discount", 300, "DISCOUNT"), condition: "if early" }]).lower).toBeNull();
+  expect(price([extra("rebate", null, "DISCOUNT")]).lower).toBeNull();
+  expect(() => price([extra("discount", 5000000, "DISCOUNT")])).toThrow();
+});
