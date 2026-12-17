@@ -118,3 +118,27 @@ it("consumes both components without creating excess assemblies", () => {
   join.inputs[0].count++;
   expect(() => flow(m)).toThrow(/overdraw/);
 });
+
+import { outcome, price } from "./outcome";
+it("preserves coalition prices and evidence and handles strict and open bounds independently", () => {
+  for (const { m, plan } of [example(), example(false, true), example(false)]) {
+    const r = outcome(m);
+    expect(r.costBoundsPaise).toEqual([plan.cost.low, plan.cost.high]);
+    expect(r.status).toBe("WITHIN_MODEL");
+  }
+  const m = gift({ ...sample, addedCostPaise: [300000, null] });
+  expect(outcome(m).budget).toBe("UNKNOWN");
+  m.budgetOp = "LT";
+  m.tasks[0].resource = null;
+  expect(outcome(m).status).toBe("CONFLICT");
+  m.charges.push(m.charges[0], { ...m.charges[0], id: "included", included: true });
+  expect(price(m).costBoundsPaise).toEqual([4500000, null]);
+  m.charges.push({ ...m.charges[0], id: "overflow", bounds: [Number.MAX_SAFE_INTEGER, null] });
+  expect(() => price(m)).toThrow();
+});
+it("distinguishes exact arrival from complete quantity and straddling time", () => {
+  const m = gift({ ...sample, rejectedUnits: 1 });
+  expect(outcome(m)).toMatchObject({ arrivalH: 240, completionH: null, status: "CONFLICT" });
+  m.tasks.at(-1)!.maximum = 120;
+  expect(outcome(m).time).toBe("UNKNOWN");
+});

@@ -272,3 +272,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 06. Introduced the synthetic Ahmedabad graph, exact cutoff boarding and transfer acceptance checks. An hour of inspection delay misses hour 192 and moves arrival to 336.
 
 - 07. Accounted for consumed lots, usable output, approved recovery, residual stock and scrap. Short shipments retain their own arrival only.
+
+- 08. Implemented separate time, cost, quantity and mandatory checks with conflict precedence, provenance, exact boundaries and open ceilings.
