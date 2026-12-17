@@ -280,3 +280,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Replayed bounded release changes on the same graph. Distinguished immediate precedence float from observed arrival impact and exact additional fee tolerance.
 
 - 11. Aggregated named joint cases using integer weights and nearest-rank arrival and completion statistics. Withheld quantiles for missing mass.
+
+- 12. Added synthetic-only seeded xorshift32 sampling with unbiased bucket selection, explicit population and exact convergence reference.

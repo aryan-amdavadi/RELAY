@@ -62,3 +62,16 @@ it("retains tail weight, short shipments and missing mass", () => {
   });
   expect(() => aggregate([{ ...x, weight: 0 }])).toThrow();
 });
+
+import { sampleSet } from "./sampling";
+it("replays a recorded seed independent of input order and samples whole correlated shocks", () => {
+  const scenarios = [
+    { name: "Normal", weight: 9 },
+    { name: "Both", weight: 1, reject: 1, added: [400000, 400000] },
+  ];
+  const a = sampleSet(gift(), scenarios, 497, 1000);
+  expect(a).toEqual(sampleSet(gift(), scenarios.reverse(), 497, 1000));
+  expect(a.sampled.failures.joint).toBe(a.sampled.counts.CONFLICT);
+  expect(a.diagnostics.at(-1)?.reference).toBe(0.1);
+  expect(() => sampleSet(gift(), scenarios, 0, 10)).toThrow();
+});
