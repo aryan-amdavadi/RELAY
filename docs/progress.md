@@ -242,3 +242,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Added authenticated private planning, accessible recipe review, coverage, supplier filtering and explicit search.
 
 - 17. Rendered actual allocations, charge provenance, deposit exposure, time bounds, custody and evidence gaps.
+
+- 18. Added bounded side-by-side comparison, whole-order references, save, revision differences, refresh, archive and authorized export.

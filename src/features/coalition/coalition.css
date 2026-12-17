@@ -56,3 +56,18 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.coalition .alternatives {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.coalition label {
+  display: block;
+  margin: 10px 0;
+}
+.alternatives > div {
+  border-top: 2px solid var(--green);
+  padding-top: 14px;
+  min-width: 0;
+}

@@ -4,6 +4,8 @@ import type { Scope } from "../workspaces/client";
 import type { Response } from "../../server/coalition/plans";
 import type { Recipe } from "../../domain/coalition/decompose";
 import { priorities, type Priority } from "../../domain/coalition/frontier";
+import { Alternatives } from "./Alternatives";
+import { display } from "../../domain/pricing/money";
 import { Inspector } from "./Inspector";
 import "./coalition.css";
 export function Planner({ scope, id }: { scope: Scope; id: string }) {
@@ -15,6 +17,10 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
   const [result, show] = useState<Response["result"]>(),
     [priority, sort] = useState<Priority>("Cost"),
     [suppliers, choose] = useState<string[]>([]);
+  const [saved, open] = useState<Response["current"]>(),
+    [message, say] = useState(""),
+    [dirty, mark] = useState(false),
+    [epoch, advance] = useState(0);
   const active = useRef<AbortController | null>(null);
   const request = useCallback(
     async (operation: string, values: object = {}) => {
@@ -40,8 +46,22 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
         const r: Response = await res.json();
         if (a.signal.aborted) return;
         version(r.head);
+        open(r.current);
+        say(
+          operation === "save"
+            ? "Saved revision " + r.head
+            : operation === "archive"
+              ? "Archived"
+              : r.changed
+                ? "Evidence changed. Prior results withheld. Review again."
+                : operation === "refresh"
+                  ? "Evidence unchanged."
+                  : "",
+        );
         if (r.source) {
           set(r.source);
+          mark(false);
+          advance((n) => n + 1);
           confirm(false);
           choose([]);
           show(undefined);
@@ -53,6 +73,8 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
           fail((e as Error).message);
           show(undefined);
           set(undefined);
+          open(undefined);
+          say("");
         }
       } finally {
         if (!a.signal.aborted) wait(false);
@@ -78,6 +100,57 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
         <p>No orders, bookings or reservations. Review a proposed recipe against the confirmed brief.</p>
         <button onClick={() => request("preview")}>Reload brief</button>
       </header>
+      {head > 0 && (
+        <div className="tools">
+          <button disabled={busy} onClick={() => request("read", { head })}>
+            Open saved plan
+          </button>
+          <button disabled={busy} onClick={() => request("refresh", { head })}>
+            Refresh saved evidence
+          </button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              const r = await request("export", { head });
+              if (!r?.current) return;
+              const a = document.createElement("a");
+              a.href = URL.createObjectURL(
+                new Blob([JSON.stringify(r.current, null, 2)], { type: "application/json" }),
+              );
+              a.download = "coalition-review.json";
+              a.click();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            }}
+          >
+            Export saved plan
+          </button>
+          <button
+            disabled={busy}
+            onClick={async () => {
+              if (window.confirm("Archive the latest revision?")) await request("archive", { head });
+            }}
+          >
+            Archive plan
+          </button>
+        </div>
+      )}
+      {message && <p role="status">{message}</p>}
+      {saved && (
+        <section>
+          <h3>Saved plan · revision {head}</h3>
+          <p>
+            Saved {saved.savedAt} · checked {saved.asOf}
+          </p>
+          {saved.diff && (
+            <p>
+              Previous revision {saved.diff.revision} · assignments{" "}
+              {saved.diff.assignmentsChanged ? "changed" : "unchanged"} · preferences{" "}
+              {saved.diff.settingsChanged ? "changed" : "unchanged"}
+            </p>
+          )}
+          <Inspector plan={saved.plan} currency={saved.graph.currency} />
+        </section>
+      )}
       {busy && (
         <p role="status">
           Checking current evidence…{" "}
@@ -95,8 +168,10 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
       {src && (
         <>
           <form
+            key={epoch}
             className="panel block-pad"
             onChange={() => {
+              mark(true);
               confirm(false);
               show(undefined);
             }}
@@ -244,8 +319,16 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
               </select>
             </label>
             <label>
-              <input type="checkbox" checked={confirmed} onChange={(e) => confirm(e.target.checked)} /> I
-              reviewed these steps and assumptions against this revision
+              <input
+                type="checkbox"
+                disabled={dirty}
+                checked={confirmed}
+                onChange={(e) => {
+                  confirm(e.target.checked);
+                  show(undefined);
+                }}
+              />{" "}
+              I reviewed these steps and assumptions against this revision
             </label>
             <button
               className="solid"
@@ -255,14 +338,32 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
               Search plans
             </button>
           </section>
-          {result?.plans.map((p) => (
-            <details key={p.choice}>
-              <summary>
-                {p.status} · {p.suppliers} suppliers
-              </summary>
-              <Inspector plan={p} currency={src.graph.currency} />
+          {src.baseline.length > 0 && (
+            <details>
+              <summary>Whole-order offers · separate Phase 08 assessment</summary>
+              {src.baseline.map(({ name, decision: d }, i) => (
+                <p key={i}>
+                  {name} · {d.eligible ? "Eligible" : "Not eligible"} · {d.state} ·{" "}
+                  {display(d.upper ?? null, src.graph.currency)} upper cost
+                </p>
+              ))}
             </details>
-          ))}
+          )}
+          {result && (
+            <Alternatives
+              result={result}
+              currency={src.graph.currency}
+              busy={busy}
+              save={(p) =>
+                request("save", {
+                  ...settings,
+                  head,
+                  choice: p.choice,
+                  selection: p.assignments.map(({ id, count }) => ({ id, count })),
+                })
+              }
+            />
+          )}
           {result && (
             <p role="status">
               {result.coverage.evaluated} plans evaluated · {result.coverage.termination}
