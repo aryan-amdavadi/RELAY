@@ -45,6 +45,10 @@ export function assess(raw: unknown): Decision {
   };
   d.expiry = expiry === "VALIDITY_UNKNOWN" ? null : expiry;
   if (!d.expiry) add("VALIDITY_UNKNOWN");
+  if (
+    x.selected.some((key) => !x.terms.extras.some((c) => c.key === key && c.disposition === "OPTIONAL"))
+  )
+    add("OPTION_UNAVAILABLE");
   if (!x.terms.delivered) add("DELIVERY_BASIS");
   if (x.openCondition) add("CONDITION_OPEN");
   if (x.technical !== "PASS") add(x.technical === "FAIL" ? "TECHNICAL_CONFLICT" : "TECHNICAL_UNKNOWN");

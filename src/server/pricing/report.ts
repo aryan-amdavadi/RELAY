@@ -1,14 +1,28 @@
-import { assess } from "../../domain/pricing/assess";
+import { compare, group } from "../../domain/pricing/compare";
+import { thresholds } from "../../domain/pricing/threshold";
 import { questions } from "../../domain/pricing/questions";
 import { versions } from "../../domain/pricing/contracts";
 import type { Context } from "../services/access";
 import { project } from "./project";
 export async function report(c: Context, raw: unknown, clock = () => new Date()) {
   const { entries, now, cap, truncated } = await project(c, raw, clock);
+  const result = compare(entries.map((r) => ({ id: r.source.inquiry, input: r.input })));
   const rows = entries.map((r) => {
-    const d = assess(r.input);
+    const d = result.results.get(r.source.inquiry)!;
+    const tiers = result.groups.find((g) => g.key === group(r.input))?.tiers;
+    const rank = tiers?.findIndex((t) => t.ids.includes(r.source.inquiry)) ?? -1;
+    const headroom = thresholds(r.input, d, tiers?.[0]?.total);
+    const selected = r.input.selected;
+    const options = r.input.terms.extras
+      .filter((c) => c.disposition === "OPTIONAL" && !c.required)
+      .map((c) => c.key);
     const { source, name, lockVersion, quote, conditions } = r;
     return {
+      rank,
+      headroom,
+      options,
+      selected,
+      tied: rank >= 0 && tiers![rank].ids.length > 1,
       source,
       name,
       lockVersion,
@@ -27,6 +41,11 @@ export async function report(c: Context, raw: unknown, clock = () => new Date())
       })),
     };
   });
+  rows.sort(
+    (a, b) =>
+      (a.rank < 0 ? Infinity : a.rank) - (b.rank < 0 ? Infinity : b.rank) ||
+      a.source.inquiry.localeCompare(b.source.inquiry),
+  );
   return { versions, now, cap, truncated, rows, nonbinding: true };
 }
 export type Report = Awaited<ReturnType<typeof report>>;

@@ -195,3 +195,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 14. Added buyer-only commercial draft generation through Scout with templated disclosure and no dispatch. Tested the exact freight request and isolation.
 - 15. Append buyer-only idempotent matching decisions and preserve original confirmation under concurrent reruns and quote corrections.
 - 16. Mounted private offer review on actual responses with trace, expiry, blockers and cost disclosures. Added scoped failure and refresh paths.
+- 17. Whole-scope price ordering, three-card paging, private options and tied price explanations from the confirmed requirement.

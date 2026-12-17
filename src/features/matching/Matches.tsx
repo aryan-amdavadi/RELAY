@@ -146,6 +146,7 @@ export function Matches({ scope, target, terms, editable }: Props) {
   const filter = (f: Partial<Filters>) => load("read", { filters: { ...data!.filters, ...f } });
   return (
     <section className="matches panel block-pad" aria-label="Supplier matching" aria-busy={busy}>
+      <a href={"/inquiries?offers=" + target.id}>Compare delivered quotations</a>
       <p className="eyebrow">Confirmed · revision {target.revision}</p>
       <details>
         <summary>Review mandatory terms · {terms.length}</summary>

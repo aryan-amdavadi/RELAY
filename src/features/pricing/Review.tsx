@@ -35,6 +35,14 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
   }
   return (
     <article className="panel block-pad">
+      {r.rank >= 0 && (
+        <strong className="priceRank">
+          {r.rank === 0
+            ? "Lowest complete eligible price among these offers"
+            : "Price group " + (r.rank + 1)}
+          {r.tied ? " · Tied" : ""}
+        </strong>
+      )}
       <small>
         {q.quantity} {q.unit} · {q.line} · response {s.number}
       </small>
@@ -71,6 +79,25 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
       {r.conditions.map((t, i) => (
         <p key={i}>Condition · {t}</p>
       ))}
+      {r.headroom && (
+        <section>
+          <b>Private {r.headroom.combined ? "combined" : ""} headroom</b>
+          {r.headroom.ceiling != null && (
+            <p>
+              {r.headroom.ceiling < 0
+                ? "Already over the ceiling"
+                : "Up to " + money(r.headroom.ceiling) + " more fits the ceiling."}
+            </p>
+          )}
+          {r.headroom.tie != null && r.headroom.tie >= 0 && (
+            <p>
+              {money(r.headroom.tie)} more ties the lowest eligible price.{" "}
+              {r.headroom.beat! >= 0 ? "At most " + money(r.headroom.beat!) + " more beats it." : ""}
+            </p>
+          )}
+          <small>Arithmetic only. Other facts must stay equal.</small>
+        </section>
+      )}
       <details>
         <summary>Calculation trace</summary>
         <p>Supplier total · {money(q.total)}</p>
@@ -119,12 +146,15 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
         ))}
       </details>
       <div className="tools">
-        {r.canDraft && (
+        {r.selected.length > 0 && (
+          <p>Clear the private scenario before drafting or rechecking the submitted price.</p>
+        )}
+        {!r.selected.length && r.canDraft && (
           <button disabled={pending} className="outline" onClick={() => act("commercial")}>
             Draft clarification
           </button>
         )}
-        {d.expiry && d.cost && d.state !== "REVIEW" && (
+        {!r.selected.length && d.expiry && d.cost && d.state !== "REVIEW" && (
           <button disabled={pending} className="outline" onClick={() => act("reevaluate")}>
             Recheck matching
           </button>
@@ -145,20 +175,34 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
 export function OfferReview({ scope, brief, only }: { scope: Scope; brief: string; only?: string }) {
   const [data, set] = useState<Report>(),
     [error, fail] = useState("");
+  const [selected, choose] = useState<string[]>([]),
+    [page, jump] = useState(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  function navigate(n: number) {
+    jump(n);
+    heading.current?.focus();
+  }
   const generation = useRef(0);
   const refresh = useCallback(async () => {
     const n = ++generation.current;
     fail("");
     try {
-      const value = await call<Report>(scope, "report", { brief, ids: only ? [only] : undefined });
-      if (n === generation.current) set(value);
+      const value = await call<Report>(scope, "report", {
+        brief,
+        selected,
+        ids: only ? [only] : undefined,
+      });
+      if (n === generation.current) {
+        jump((p) => Math.max(0, Math.min(p, Math.ceil(value.rows.length / 3) - 1)));
+        set(value);
+      }
     } catch (e) {
       if (n === generation.current) {
         set(undefined);
         fail((e as Error).message);
       }
     }
-  }, [brief, only, scope]);
+  }, [brief, only, scope, selected]);
   useEffect(() => {
     const invalidate = () => {
       generation.current += 1;
@@ -189,7 +233,9 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
           Refresh prices
         </button>
       </div>
-      <h2>Delivered order costs</h2>
+      <h2 tabIndex={-1} ref={heading}>
+        Delivered order costs
+      </h2>
       <p>Private buyer review · nonbinding</p>
       {error ? (
         <p role="alert">{error}</p>
@@ -197,10 +243,39 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
         <p role="status">Checking current terms…</p>
       ) : (
         <>
-          <p>As of {data.now}</p>
+          <p>
+            As of {data.now} · {data.rows.length} offers evaluated{" "}
+            {data.truncated
+              ? "· First " + data.cap + " only. More offers exist."
+              : "· Complete current selection"}
+          </p>
+          {only && <a href={"/inquiries?offers=" + brief}>Compare all submitted quotations</a>}
+          {!!data.rows.length && !data.rows.some((r) => r.d.eligible) && (
+            <strong>No complete eligible price. Review the open facts and conflicts below.</strong>
+          )}
+          {Array.from(new Set([...selected, ...data.rows.flatMap((r) => r.options)])).map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={selected.includes(key)}
+                onChange={(e) => {
+                  jump(0);
+                  set(undefined);
+                  choose(e.target.checked ? [...selected, key] : selected.filter((k) => k !== key));
+                }}
+              />{" "}
+              Include optional {key} · private scenario
+            </label>
+          ))}
+          <div className="tools">
+            {page > 0 && <button onClick={() => navigate(page - 1)}>Previous offers</button>}
+            {(page + 1) * 3 < data.rows.length && (
+              <button onClick={() => navigate(page + 1)}>More offers</button>
+            )}
+          </div>
           {!data.rows.length && <p>No current quotations. Review the submitted responses in Scout.</p>}
           <div className="priceGrid">
-            {data.rows.map((r) => (
+            {data.rows.slice(page * 3, page * 3 + 3).map((r) => (
               <Card key={r.source.response} row={r} scope={scope} refresh={refresh} />
             ))}
           </div>

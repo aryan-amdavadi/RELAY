@@ -184,7 +184,15 @@ it("ranks exact scoped offers including stable ties and hides private records", 
   expect(groups.length).toBe(2);
   expect(groups[0].tiers).toEqual([{ total: 4350000, ids: ["a", "b"] }]);
   expect(compare(list.slice(3)).groups).toEqual([]);
-  expect(compare([item("a"), item("b", { selected: ["sleeve"] })]).groups).toHaveLength(2);
+  expect(
+    compare([
+      item("a"),
+      {
+        id: "b",
+        input: example({ selected: ["sleeve"] }, { extras: [extra("sleeve", 1, "OPTIONAL")] }),
+      },
+    ]).groups,
+  ).toHaveLength(2);
 });
 import { thresholds } from "./threshold";
 it("keeps tie and combined strict budget headroom distinct", () => {
@@ -205,4 +213,10 @@ it("keeps tie and combined strict budget headroom distinct", () => {
   });
   x.openCondition = true;
   expect(thresholds(x, assess(x), 4350000)).toBeNull();
+});
+it("does not rank an offer missing a selected option", () => {
+  expect(assess(example({ selected: ["sleeve"] })).eligible).toBe(false);
+  expect(
+    assess(example({ selected: ["sleeve"] }, { extras: [extra("sleeve", 1, "OPTIONAL")] })).lower,
+  ).toBe(4350001);
 });
