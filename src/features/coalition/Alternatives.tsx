@@ -7,11 +7,13 @@ export function Alternatives({
   result: r,
   currency,
   save,
+  verify,
   busy,
 }: {
   result: Results;
   currency: string;
   save: (p: Results["plans"][number]) => void;
+  verify: (choices: string[]) => Promise<boolean>;
   busy: boolean;
 }) {
   const [selected, pick] = useState<string[]>([]);
@@ -42,10 +44,15 @@ export function Alternatives({
           <input
             type="checkbox"
             checked={selected.includes(p.choice)}
-            disabled={selected.length === 3 && !selected.includes(p.choice)}
-            onChange={(e) =>
-              pick(e.target.checked ? [...selected, p.choice] : selected.filter((k) => k !== p.choice))
-            }
+            disabled={busy || (selected.length === 3 && !selected.includes(p.choice))}
+            onChange={async (e) => {
+              if (!e.target.checked) {
+                pick(selected.filter((k) => k !== p.choice));
+                return;
+              }
+              const next = [...selected, p.choice];
+              if (await verify(next)) pick(next);
+            }}
           />
           Plan {i + 1} · {p.status} · {p.frontier ? "Pareto · " : ""}
           {p.suppliers === 1 ? "Single supplier" : p.suppliers + " suppliers"} · {p.handoffs} transfers ·{" "}

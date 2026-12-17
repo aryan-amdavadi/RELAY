@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "next dev",
-    "test:security":"node scripts/checkpoint.mjs node_modules/.bin/vitest run intelligence matching scout pricing :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts intelligence visibility supplier-security matching scout offers",
+    "test:security":"node scripts/checkpoint.mjs node_modules/.bin/vitest run intelligence matching scout pricing coalition :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts intelligence visibility supplier-security matching scout offers coalition",
     "intelligence:bench":"RELAY_TARGET=test node --conditions=react-server --import tsx scripts/intelligence-benchmark.ts",
     "matching:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/matching-benchmark.ts",
     "offers:bench":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/offer-benchmark.ts",

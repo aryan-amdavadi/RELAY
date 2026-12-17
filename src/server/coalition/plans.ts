@@ -29,6 +29,7 @@ const snapshot = draft.extend({
 export const command = z.discriminatedUnion("operation", [
   proposal.extend({ operation: z.literal("preview") }),
   review.extend({ operation: z.literal("search") }),
+  review.extend({ operation: z.literal("compare"), choices: z.array(digest).min(1).max(3) }),
   review.extend({
     operation: z.literal("save"),
     head: z.int().nonnegative(),
@@ -67,6 +68,8 @@ function runSearch(s: Source, settings: z.infer<typeof filters>, cancel: () => b
   const ranked = comparePlans(results, settings.priority);
   const list = [
     ...new Set([
+      ...ranked.frontier.slice(0, 23),
+      ...ranked.baseline.slice(0, 1),
       ...ranked.frontier,
       ...ranked.baseline,
       ...ranked.eligible,
@@ -107,9 +110,17 @@ async function operate(c: Context, raw: unknown, cancel = () => false) {
     );
     return { head: head + 1, digest: key };
   }
-  if (x.operation === "search" || x.operation === "save") {
+  if (x.operation === "compare" || x.operation === "search" || x.operation === "save") {
     verify(s, x.stamp);
     const result = runSearch(s, x.filters, cancel);
+    if (x.operation === "compare") {
+      ensure(
+        new Set(x.choices).size === x.choices.length &&
+          x.choices.every((id) => result.plans.some((p) => p.choice === id)),
+        409,
+      );
+      return { head, result };
+    }
     if (x.operation === "search") return { head, result };
     const plan = result.plans.find((p) => p.choice === x.choice);
     ensure(
@@ -158,6 +169,17 @@ async function operate(c: Context, raw: unknown, cancel = () => false) {
         revision: previous.revision,
         state: "superseded",
         assignmentsChanged: fingerprint(previous.selection) !== fingerprint(saved.selection),
+        units: saved.selection
+          .map((a) => ({
+            id: a.id,
+            current: a.count,
+            previous: previous.selection.find((p) => p.id === a.id)?.count ?? 0,
+          }))
+          .concat(
+            previous.selection
+              .filter((p) => !saved.selection.some((a) => a.id === p.id))
+              .map((p) => ({ id: p.id, current: 0, previous: p.count })),
+          ),
         settingsChanged: fingerprint(previous.settings) !== fingerprint(saved.settings),
       }
     : null;

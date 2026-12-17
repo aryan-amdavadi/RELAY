@@ -170,6 +170,14 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
               Previous revision {saved.diff.revision} · assignments{" "}
               {saved.diff.assignmentsChanged ? "changed" : "unchanged"} · preferences{" "}
               {saved.diff.settingsChanged ? "changed" : "unchanged"}
+              {saved.diff.units
+                .filter((u) => u.previous !== u.current)
+                .map((u) => (
+                  <span key={u.id}>
+                    <br />
+                    {u.id} · {u.previous} → {u.current}
+                  </span>
+                ))}
             </p>
           )}
           <Inspector plan={saved.plan} currency={saved.graph.currency} />
@@ -376,6 +384,7 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
           {result && (
             <Alternatives
               result={result}
+              verify={async (choices) => !!(await request("compare", { ...settings, choices }))?.result}
               currency={src.graph.currency}
               busy={busy}
               save={(p) =>

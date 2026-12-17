@@ -18,8 +18,18 @@ test("PostgreSQL draft and session survive a production server restart", async (
   const ids = [crypto.randomUUID(), crypto.randomUUID()];
   const names = ids.map((id) => "Synthetic " + id.slice(0, 8));
   const seller = await browser.newPage({ viewport: page.viewportSize() });
+  for (const p of [page, seller]) {
+    p.setDefaultTimeout(20000);
+    p.setDefaultNavigationTimeout(20000);
+  }
   const pilot = new Pilot(page, seller, db, url, names, ids);
-  let path = "";
+  let path = "",
+    planner = "";
+  const keyboard = async (name: string) => {
+    const button = page.getByRole("button", { name, exact: true });
+    await expect(button).toBeEnabled();
+    await button.press("Enter");
+  };
   const article = (index: number) => page.locator(".matches article").filter({ hasText: names[index] });
   const find = page.getByRole("button", { name: "Find suppliers" });
   try {
@@ -35,6 +45,8 @@ test("PostgreSQL draft and session survive a production server restart", async (
       const server = spawn(
         process.execPath,
         [
+          "--import",
+          "./tests/fixtures/restart-drain.mjs",
           "node_modules/next/dist/bin/next",
           "start",
           "--hostname",
@@ -100,6 +112,29 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await find.click();
           await expect(article(0).getByText("Remove from shortlist")).toBeVisible();
           await pilot.send(path);
+          await page.goto(url + path);
+          await page.getByRole("link", { name: "Plan with multiple suppliers" }).press("Enter");
+          await expect(page.getByText("2 · Review task graph")).toBeVisible();
+          planner = page.url();
+          await page.getByLabel("Inspect", { exact: true }).press("Space");
+          await keyboard("Update proposed steps");
+          await expect(page.getByText(/Inspect · 150/)).toBeVisible();
+          for (const name of names) await page.getByLabel(name, { exact: true }).press("Space");
+          await page.getByLabel(/I reviewed these steps/).press("Space");
+          await keyboard("Search plans");
+          for (const n of [1, 2]) {
+            const choice = page.getByLabel(new RegExp("Plan " + n + " ·"));
+            await expect(choice).toBeEnabled();
+            await choice.press("Space");
+            await expect(choice).toBeChecked();
+          }
+          await expect(page.getByText("Cost breakdown")).toHaveCount(2);
+          await expect(page.getByText("Schedule and critical path")).toHaveCount(2);
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+            true,
+          );
+          await page.getByRole("button", { name: "Save reviewed plan" }).first().press("Enter");
+          await expect(page.getByText("Saved revision 1")).toBeVisible();
           await page.goto(url + "/team");
           await page.getByLabel("Organization name").fill("Fictional restart lab");
           await page.getByRole("button", { name: "Create organization" }).click();
@@ -121,9 +156,29 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.goto(url + "/drafts");
           await page.getByRole("link", { name: /Recovered after restart/ }).click();
           await expect(page.locator("#draft")).toHaveValue("Recovered after restart");
+          await page.goto(planner);
+          await keyboard("Open saved plan");
+          await expect(page.getByText("Saved plan · revision 1")).toBeVisible();
           await pilot.resume();
         } else {
           await pilot.compareQuotes();
+          await page.goto(planner);
+          await keyboard("Refresh saved evidence");
+          await expect(page.getByText(/Evidence changed/)).toBeVisible();
+          await page.getByLabel(names[0], { exact: true }).press("Space");
+          await page.getByLabel(/I reviewed these steps/).press("Space");
+          await keyboard("Search plans");
+          await page.getByLabel(/Plan 1 ·/).press("Space");
+          await keyboard("Save reviewed plan");
+          await expect(page.getByText("Saved revision 2")).toBeVisible();
+          await keyboard("Open saved plan");
+          await keyboard("Draft task inquiries");
+          await page.getByText("Review task draft 1").click();
+          await expect(page.getByText("Task disclosure")).toBeVisible();
+          await expect(page.getByText(/DRAFT · Not delivered/)).toBeVisible();
+          await expect(
+            page.locator("details").filter({ hasText: "Exact recipient preview" }).locator("pre"),
+          ).not.toContainText("45000");
           await page.goto(url + path);
           await find.click();
           const saved = page.getByLabel("Shortlisted only");
@@ -142,6 +197,10 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await expect(article(1)).toBeVisible();
           await expect(article(0)).toHaveCount(0);
           await expect(page.getByText(/Previous run is stale/)).toHaveCount(0);
+          await page.goto(planner);
+          await keyboard("Refresh saved evidence");
+          await expect(page.getByText(/Evidence changed/)).toBeVisible();
+          await expect(page.getByLabel(names[0], { exact: true })).toHaveCount(0);
         }
       } finally {
         try {
@@ -152,7 +211,7 @@ test("PostgreSQL draft and session survive a production server restart", async (
           );
         } finally {
           if (server.exitCode === null && server.signalCode === null) {
-            const exited = once(server, "exit");
+            const exited = once(server, "exit", { signal: AbortSignal.timeout(20000) });
             server.kill("SIGTERM");
             await exited;
           }

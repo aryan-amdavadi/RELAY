@@ -31,6 +31,10 @@ it("rebuilds decisions on save, rejects stale and forged commands and preserves 
     const { result } = await request({ ...input, operation: "search" });
     const first = result!.plans[0];
     expect(first.status).toBe("unresolved");
+    const check = { ...input, operation: "compare", choices: [first.choice] };
+    expect((await request(check)).result?.plans[0].choice).toBe(first.choice);
+    await expect(request({ ...check, choices: ["f".repeat(64)] })).rejects.toThrow();
+    await expect(request({ ...check, stamp: "b".repeat(64) })).rejects.toThrow();
     const save = {
       ...input,
       operation: "save",
@@ -110,9 +114,54 @@ it("isolates unsent drafts, reconciles only the exact approved response and revo
     const next = await search();
     expect(next.p.assignments[0].participation).toBe("declared");
     expect(next.p.status, JSON.stringify(next.p.issues)).toBe("eligible");
-    await run(s, (c) => withdraw(c, { id, version: v.version + 1 }));
+    // Start the buyer request while withdrawal is uncommitted. Let
+    // the supplier release workspace locks before awaiting the buyer.
+    let concurrent: Promise<unknown> | undefined;
+    await run(s, async (c) => {
+      await withdraw(c, { id, version: v.version + 1 });
+      concurrent = expect(request({ ...next.input, operation: "search" })).rejects.toThrow();
+    });
+    await concurrent;
     expect((await search()).p).toBeUndefined();
   } finally {
     await cleanup();
   }
+});
+import { team } from "../../src/server/services/teams";
+import { workspace } from "../../src/server/services/access";
+import { command } from "../../src/server/coalition/plans";
+import { declaration } from "../../src/domain/coalition/model";
+import { search as optimize } from "../../src/domain/coalition/search";
+import { sampleGraph, instant } from "../../src/domain/coalition/sample";
+it("revokes planner access immediately on team removal", async () => {
+  const owner = await fixture(),
+    member = await fixture();
+  const org = await run(owner, (c) => team(c, { type: "createOrg", name: "Synthetic shared planning" }));
+  const invitation = await run(owner, (c) =>
+    team(c, { type: "invite", email: member.email, role: "MEMBER" }),
+  );
+  await run(member, (c) => team(c, { type: "accept", id: invitation }));
+  const { x, cleanup } = await setup(true, member);
+  const load = () => workspace(member, org!, (c) => plans(c, { operation: "preview", id: x.id }));
+  try {
+    expect((await load()).source?.brief).toBe(x.id);
+    await run(owner, (c) => team(c, { type: "remove", id: member.uid }));
+    await expect(load()).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
+it("bounds work before enumerating and rejects control text in declarations", () => {
+  const request = {
+    operation: "search",
+    id: crypto.randomUUID(),
+    stamp: "a".repeat(64),
+    confirmed: true,
+  };
+  expect(
+    command.safeParse({ ...request, filters: { suppliers: Array(51).fill(request.stamp) } }).success,
+  ).toBe(false);
+  expect(declaration.safeParse({ resource: "<script>" }).success).toBe(false);
+  const g = sampleGraph(false);
+  expect(() => optimize(g, Array(1001).fill(sample(g.tasks[0], "x")), "lab", instant)).toThrow(/limit/i);
 });
