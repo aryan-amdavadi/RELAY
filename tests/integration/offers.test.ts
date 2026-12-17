@@ -138,3 +138,17 @@ it("rechecks current evidence once per result and preserves original confirmatio
     await cleanup();
   }
 });
+import { report } from "../../src/server/pricing/report";
+it("reports actual freight gaps and refreshes expiry under an injected clock", async () => {
+  const { a, x, reply, cleanup } = await delivered();
+  try {
+    const read = (now?: string) =>
+      run(a, (c) => report(c, { brief: x.id }, () => (now ? new Date(now) : new Date())));
+    expect((await read()).rows).toHaveLength(0);
+    await reply(3);
+    expect((await read()).rows[0].d).toMatchObject({ lower: 3900000, upper: null, state: "OPEN" });
+    expect((await read("2099-01-01T00:00:00Z")).rows[0].d.state).toBe("INACTIVE");
+  } finally {
+    await cleanup();
+  }
+});

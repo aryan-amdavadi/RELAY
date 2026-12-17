@@ -10,8 +10,9 @@ export function divide(n: bigint, d: bigint, round: Charge["rounding"]) {
   if (rem && !round) throw Error("ROUNDING_MISSING");
   return checked(n / d + (rem && (round === "UP" || (round === "HALF_UP" && rem * 2n >= d)) ? 1n : 0n));
 }
-export function display(amount: number | null, currency: string) {
+export function display(amount: number | null, currency: string): string {
   if (amount === null) return "Unknown";
+  if (amount < 0) return "−" + display(-amount, currency);
   const places = digits[currency];
   if (places === undefined) return amount + " " + currency + " minor units";
   const factor = 10n ** BigInt(places),

@@ -187,6 +187,11 @@ export function Desk({
             {d.delivered && (
               <section className="panel block-pad">
                 <Result d={d} />
+                {buyer && d.current?.payload.quote && d.review && (
+                  <a href={"/inquiries?offers=" + d.review.plan.target.id + "&only=" + d.id}>
+                    Review delivered cost
+                  </a>
+                )}
                 {!buyer && !end && (
                   <>
                     <Studio d={d} act={act} />
@@ -275,14 +280,25 @@ export function Desk({
               <h2>{buyer ? "Scout campaigns" : "Incoming inquiries"}</h2>
               {group && (
                 <section className="entry">
-                  <h3>Campaign activity · {group.name} · requirement revision {group.number}</h3>
+                  <h3>
+                    Campaign activity · {group.name} · requirement revision {group.number}
+                  </h3>
                   {group.events.map((e, index) => (
                     <a key={index} href={url(e.id)}>
-                      {e.name} · {e.kind.replaceAll("_", " ")} · revision {e.revision} · {e.created.toISOString()}
+                      {e.name} · {e.kind.replaceAll("_", " ")} · revision {e.revision} ·{" "}
+                      {e.created.toISOString()}
                     </a>
                   ))}
-                  {group.page > 0 && <a href={root+"&group="+group.anchor+"&activity="+(group.page-1)}>Newer campaign events</a>}
-                  {group.more && <a href={root+"&group="+group.anchor+"&activity="+(group.page+1)}>Older campaign events</a>}
+                  {group.page > 0 && (
+                    <a href={root + "&group=" + group.anchor + "&activity=" + (group.page - 1)}>
+                      Newer campaign events
+                    </a>
+                  )}
+                  {group.more && (
+                    <a href={root + "&group=" + group.anchor + "&activity=" + (group.page + 1)}>
+                      Older campaign events
+                    </a>
+                  )}
                   <a href={root}>Hide activity</a>
                 </section>
               )}
@@ -336,7 +352,7 @@ export function Desk({
                     {r.answered ? "Response received · " : ""}
                     {r.deadline ? String(r.deadline).slice(0, 10) : "No deadline"} · {r.id.slice(0, 8)}
                   </small>
-                  {buyer && <a href={root+"&group="+r.id}>Campaign activity · {r.campaign}</a>}
+                  {buyer && <a href={root + "&group=" + r.id}>Campaign activity · {r.campaign}</a>}
                   {buyer && r.answered && (
                     <label>
                       <input
@@ -358,7 +374,11 @@ export function Desk({
                 {page > 0 && <a href={link(page - 1)}>Previous page</a>}
                 {list.more && <a href={link(page + 1)}>Next page</a>}
                 {buyer && (
-                  <button className="solid" disabled={selected.length < 2} onClick={() => act("compare")}>
+                  <button
+                    className="solid"
+                    disabled={selected.length < 2}
+                    onClick={() => act("compare")}
+                  >
                     Compare responses
                   </button>
                 )}
@@ -374,7 +394,11 @@ export function Desk({
                       <Result d={r} />
                       <details>
                         <summary>Checks when this inquiry was sent</summary>
-                        {r.baseline.map((k) => <p key={k.id}>{k.id} · {k.status} · {k.reason.replaceAll("_", " ")}</p>)}
+                        {r.baseline.map((k) => (
+                          <p key={k.id}>
+                            {k.id} · {k.status} · {k.reason.replaceAll("_", " ")}
+                          </p>
+                        ))}
                       </details>
                     </div>
                   ))}

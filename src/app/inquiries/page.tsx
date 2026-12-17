@@ -1,4 +1,5 @@
 import { privatePage } from "@/features/workspaces/Shell";
+import { OfferReview } from "@/features/pricing/Review";
 import { Desk } from "@/features/scout/Desk";
 import { view, activity } from "@/server/scout/desk";
 import { inbox } from "@/server/scout/inbox";
@@ -9,6 +10,8 @@ export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{
+    offers?: string;
+    only?: string;
     group?: string;
     activity?: string;
     notice?: string;
@@ -23,13 +26,19 @@ export default async function Page({
   return privatePage("Inquiries", async (c, scope) => {
     const supplier = !c.personal && manager(c.role),
       side = supplier && p.side === "supplier" ? "supplier" : "buyer";
+    if (p.offers && side === "buyer")
+      return <OfferReview scope={scope} brief={p.offers} only={p.only} />;
     const page = Number(p.page ?? 0);
     const list = await inbox(c, { side, page, search: p.search, status: p.status });
     const data = p.id ? await view(c, { id: p.id, side }) : null;
     return (
       <Desk
         scope={scope}
-        activity={side === "buyer" && !data && p.group ? await activity(c,p.group,Number(p.activity ?? 0)) : null}
+        activity={
+          side === "buyer" && !data && p.group
+            ? await activity(c, p.group, Number(p.activity ?? 0))
+            : null
+        }
         config={await getSettings(c)}
         noticePage={Number(p.notice ?? 0)}
         notices={await notices(c, Number(p.notice ?? 0))}

@@ -1,0 +1,42 @@
+.pricing,
+.pricing article,
+.priceGrid,
+.pricing details[open] {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  align-items: start;
+}
+.pricing pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: 13px/1.6 monospace;
+  background: #f5f5ef;
+  padding: 12px;
+}
+.pricing summary,
+.pricing button {
+  cursor: pointer;
+}
+.pricing summary,
+.pricing a {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pricing :focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+.pricing section {
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
+.pricing button {
+  white-space: normal;
+}
+.pricing small {
+  font-size: 13px;
+}
