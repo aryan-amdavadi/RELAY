@@ -199,3 +199,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Added buyer-only prior revision changes, safe percentage handling and fresh JSON and print review.
 - 18a. Reused the price calculator in supplier preview, guarded contradictory declarations, deposit unknowns, missing conversions and fee aliases. Added permutation and increase invariants.
 - 19. Tested foreign workspaces, dual-role switching, revocation, private exports, publication removal and concurrent withdrawal. Included pricing in the security suite.
+- 20. Validated the unmodified 52+8 synthetic cases against assess and compare. Added ten separately labelled holdout orders, issue metrics, safe prompts and CI evaluation.

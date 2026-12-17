@@ -2,6 +2,8 @@ import { bounds } from "./bounds";
 import { calculate } from "./calculate";
 import type { Offer } from "./contracts";
 const prompts: Record<string, string> = {
+  BOUNDED: "What is the exact delivered price within the stated range?",
+  STRADDLES: "What is the exact delivered price within the stated range?",
   TOTAL_MISMATCH: "Which order total applies? Reconcile the stated amount with the breakdown.",
   INCLUSION_CONFLICT: "Which charges are included in the base amount?",
   BASE_MISMATCH: "Please reconcile unit pricing with the extended product amount.",

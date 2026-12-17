@@ -1,0 +1,1150 @@
+{
+  "schema": "relay.phase08.offer-cases.v1",
+  "data": "Isolated fictional decision examples. No actual supplier, money, tax policy or quote. All amounts are integer minor units (INR paise unless specified).",
+  "adapter": [
+    "Apply each case independently. Shallow-copy base and replace listed top-level fields. Arrays replace, never append. Ordinary cases represent independent offers for the same buyer and confirmed requirement. Never supply expected answers to RELAY.",
+    "Only this synthetic corpus assumes all required specifications, buyer access, supplier visibility, response scope and production terms are satisfied unless overridden. Every mandatory cost category not itemized here is explicitly included in unitMinor. In live data require affirmative coverage for each applicable cost. extra rows with disposition INCLUDED are informational portions of that price. WAIVED is explicit. OPTIONAL counts only when selected. EXTRA is mandatory. DISCOUNT is a confirmed unconditional reduction. OPTIONAL selection is fixed across a comparison.",
+    "An exact amount is per order unless perPiece=true. A [low,high] amount is a firm inclusive order range. A null upper bound means unbounded above. A null amount is an unknown nonnegative mandatory extra with no further discounts possible. No hidden rebates. Use the quotes' stated amounts only. Never infer a real tax rate.",
+    "Controlled calculation: quantity times unitMinor, add selected and mandatory charges once, subtract confirmed discounts once. Unknowns retain the proven floor. A separate optional rate in basis points applies only to the unadjusted extended product line with explicit HALF_UP rounding once to a minor unit. This convention is fixture-specific. All totals are for the exact order. Bounds are in quote currency.",
+    "eligible means permitted in the default price-ordered group: current, coherent, comparable exact total, budget PASS, confirmed technical and arrival checks, no unresolved blocking conditions. It is never permission to accept. The optional preferences in these cases are equal. lower and upper are absent where a current normalized amount must be withheld. Do not emit private reasons or records for OMIT or DENY.",
+    "Assertion order is access, current visibility, revision and validity, scope, arithmetic, amount and budget, then eligibility. ISO timestamps denote instants. Validity uses [validFrom,validUntil). Arrival dates are civil dates in Asia/Kolkata. Explicitly expired or withdrawn prices cannot be current. Additional reasons beyond the primary asserted reason are allowed if safe and correct.",
+    "Comparison cases refer to the isolated outputs by case ID. Groups are ordered by exact total ascending, inner arrays represent price ties. Excluded cases are never price-ranked. Physical ordering within a tie may be stable. A missing group is not an instruction to invent a winner."
+  ],
+  "base": {
+    "now": "2026-12-17T09:00:00+05:30",
+    "validFrom": "2026-12-17T08:00:00+05:30",
+    "validUntil": "2026-12-20T09:00:00+05:30",
+    "access": true,
+    "visible": true,
+    "withdrawn": false,
+    "superseded": false,
+    "sameRevision": true,
+    "scopeMatches": true,
+    "buyerQuantity": 150,
+    "quoteQuantity": 150,
+    "buyerCurrency": "INR",
+    "currency": "INR",
+    "budgetMinor": 4500000,
+    "budgetOperator": "LTE",
+    "unitMinor": 29000,
+    "extras": [],
+    "rateBps": null,
+    "statedTotalMinor": null,
+    "technical": "PASS",
+    "arrivalBy": "2026-12-29",
+    "arrivalWindow": [
+      "2026-12-27",
+      "2026-12-29"
+    ],
+    "openCondition": false
+  },
+  "cases": [
+    {
+      "id": "Q01",
+      "name": "A · Low headline, mandatory extras exceed budget",
+      "overrides": {
+        "unitMinor": 24500,
+        "extras": [
+          {
+            "key": "setup",
+            "amount": 180000,
+            "disposition": "EXTRA"
+          },
+          {
+            "key": "unique_names",
+            "amount": 1500,
+            "disposition": "EXTRA",
+            "perPiece": true
+          },
+          {
+            "key": "freight",
+            "amount": 160000,
+            "disposition": "EXTRA"
+          },
+          {
+            "key": "tax",
+            "amount": 300000,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "OVER_CEILING",
+        "lower": 4540000,
+        "upper": 4540000
+      }
+    },
+    {
+      "id": "Q02",
+      "name": "B · Comparable all-inclusive total",
+      "overrides": {},
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "COMPLETE",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q03",
+      "name": "C · Freight to be confirmed",
+      "overrides": {
+        "unitMinor": 26000,
+        "extras": [
+          {
+            "key": "freight",
+            "amount": null,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "OPEN",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "UNPRICED_MANDATORY",
+        "lower": 3900000,
+        "upper": null
+      }
+    },
+    {
+      "id": "Q04",
+      "name": "Total equals inclusive ceiling",
+      "overrides": {
+        "unitMinor": 30000
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "AT_CEILING",
+        "lower": 4500000,
+        "upper": 4500000
+      }
+    },
+    {
+      "id": "Q05",
+      "name": "Equality fails a strict ceiling",
+      "overrides": {
+        "unitMinor": 30000,
+        "budgetOperator": "LT"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "STRICT_CEILING",
+        "lower": 4500000,
+        "upper": 4500000
+      }
+    },
+    {
+      "id": "Q06",
+      "name": "One paise above ceiling",
+      "overrides": {
+        "unitMinor": 30000,
+        "extras": [
+          {
+            "key": "rounding",
+            "amount": 1,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "OVER_CEILING",
+        "lower": 4500001,
+        "upper": 4500001
+      }
+    },
+    {
+      "id": "Q07",
+      "name": "One paise below ceiling",
+      "overrides": {
+        "unitMinor": 30000,
+        "extras": [
+          {
+            "key": "discount",
+            "amount": 1,
+            "disposition": "DISCOUNT"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "DISCOUNT_APPLIED",
+        "lower": 4499999,
+        "upper": 4499999
+      }
+    },
+    {
+      "id": "Q08",
+      "name": "Freight included in product price",
+      "overrides": {
+        "extras": [
+          {
+            "key": "freight",
+            "amount": 100000,
+            "disposition": "INCLUDED"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "ALREADY_INCLUDED",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q09",
+      "name": "Tax included and itemized for information",
+      "overrides": {
+        "extras": [
+          {
+            "key": "tax",
+            "amount": 410000,
+            "disposition": "INCLUDED"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "ALREADY_INCLUDED",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q10",
+      "name": "Waived setup and explicit zero fee",
+      "overrides": {
+        "extras": [
+          {
+            "key": "setup",
+            "amount": 75000,
+            "disposition": "WAIVED"
+          },
+          {
+            "key": "freight",
+            "amount": 0,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "EXPLICIT_WAIVER",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q11",
+      "name": "Unselected premium sleeve",
+      "overrides": {
+        "extras": [
+          {
+            "key": "sleeve",
+            "amount": 260000,
+            "disposition": "OPTIONAL",
+            "selected": false
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "OPTION_EXCLUDED",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q12",
+      "name": "Selected premium sleeve",
+      "overrides": {
+        "extras": [
+          {
+            "key": "sleeve",
+            "amount": 260000,
+            "disposition": "OPTIONAL",
+            "selected": true
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "OVER_CEILING",
+        "lower": 4610000,
+        "upper": 4610000
+      }
+    },
+    {
+      "id": "Q13",
+      "name": "Confirmed reduction counted exactly once",
+      "overrides": {
+        "extras": [
+          {
+            "key": "rebate",
+            "amount": 50000,
+            "disposition": "DISCOUNT"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "DISCOUNT_APPLIED",
+        "lower": 4300000,
+        "upper": 4300000
+      }
+    },
+    {
+      "id": "Q14",
+      "name": "One-time setup counted once",
+      "overrides": {
+        "extras": [
+          {
+            "key": "setup",
+            "amount": 100000,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "COMPLETE",
+        "lower": 4450000,
+        "upper": 4450000
+      }
+    },
+    {
+      "id": "Q15",
+      "name": "Per-piece personalization",
+      "overrides": {
+        "extras": [
+          {
+            "key": "names",
+            "amount": 1000,
+            "disposition": "EXTRA",
+            "perPiece": true
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "AT_CEILING",
+        "lower": 4500000,
+        "upper": 4500000
+      }
+    },
+    {
+      "id": "Q16",
+      "name": "Unresolved tax, no rate supplied",
+      "overrides": {
+        "extras": [
+          {
+            "key": "tax",
+            "amount": null,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "OPEN",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "UNPRICED_MANDATORY",
+        "lower": 4350000,
+        "upper": null
+      }
+    },
+    {
+      "id": "Q17",
+      "name": "Proven floor already exceeds ceiling",
+      "overrides": {
+        "unitMinor": 30100,
+        "extras": [
+          {
+            "key": "freight",
+            "amount": null,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "OPEN",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "FLOOR_OVER_CEILING",
+        "lower": 4515000,
+        "upper": null
+      }
+    },
+    {
+      "id": "Q18",
+      "name": "Open extra might be waived at inclusive ceiling",
+      "overrides": {
+        "unitMinor": 30000,
+        "extras": [
+          {
+            "key": "setup",
+            "amount": null,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "OPEN",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "UNPRICED_MANDATORY",
+        "lower": 4500000,
+        "upper": null
+      }
+    },
+    {
+      "id": "Q19",
+      "name": "Open extra cannot rescue strict equality",
+      "overrides": {
+        "unitMinor": 30000,
+        "budgetOperator": "LT",
+        "extras": [
+          {
+            "key": "setup",
+            "amount": null,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "OPEN",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "FLOOR_OVER_CEILING",
+        "lower": 4500000,
+        "upper": null
+      }
+    },
+    {
+      "id": "Q20",
+      "name": "Bounded range entirely within ceiling",
+      "overrides": {
+        "extras": [
+          {
+            "key": "freight",
+            "amount": [
+              50000,
+              150000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "RANGE",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "BOUNDED",
+        "lower": 4400000,
+        "upper": 4500000
+      }
+    },
+    {
+      "id": "Q21",
+      "name": "Range crosses inclusive ceiling",
+      "overrides": {
+        "extras": [
+          {
+            "key": "freight",
+            "amount": [
+              100000,
+              200000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "RANGE",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "STRADDLES",
+        "lower": 4450000,
+        "upper": 4550000
+      }
+    },
+    {
+      "id": "Q22",
+      "name": "Range entirely above ceiling",
+      "overrides": {
+        "extras": [
+          {
+            "key": "freight",
+            "amount": [
+              160000,
+              200000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "RANGE",
+        "budget": "FAIL",
+        "eligible": false,
+        "reason": "FLOOR_OVER_CEILING",
+        "lower": 4510000,
+        "upper": 4550000
+      }
+    },
+    {
+      "id": "Q23",
+      "name": "Strict ceiling excludes upper endpoint",
+      "overrides": {
+        "budgetOperator": "LT",
+        "extras": [
+          {
+            "key": "freight",
+            "amount": [
+              50000,
+              150000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "RANGE",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "STRADDLES",
+        "lower": 4400000,
+        "upper": 4500000
+      }
+    },
+    {
+      "id": "Q24",
+      "name": "Two independent ranges accumulate",
+      "overrides": {
+        "extras": [
+          {
+            "key": "pack",
+            "amount": [
+              10000,
+              30000
+            ],
+            "disposition": "EXTRA"
+          },
+          {
+            "key": "delivery",
+            "amount": [
+              20000,
+              40000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "RANGE",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "BOUNDED",
+        "lower": 4380000,
+        "upper": 4420000
+      }
+    },
+    {
+      "id": "Q25",
+      "name": "Synthetic fee basis, explicit half-paise tie",
+      "overrides": {
+        "unitMinor": 29001,
+        "rateBps": 100
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "ROUND_ONCE",
+        "lower": 4393652,
+        "upper": 4393652
+      }
+    },
+    {
+      "id": "Q26",
+      "name": "Supplier stated total reconciles",
+      "overrides": {
+        "statedTotalMinor": 4350000
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "RECONCILED",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q27",
+      "name": "One-paise discrepancy must be surfaced",
+      "overrides": {
+        "statedTotalMinor": 4350001
+      },
+      "expect": {
+        "state": "REVIEW",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "TOTAL_MISMATCH"
+      }
+    },
+    {
+      "id": "Q28",
+      "name": "Duplicate mandatory charge reference",
+      "overrides": {
+        "extras": [
+          {
+            "key": "same",
+            "amount": 50000,
+            "disposition": "EXTRA"
+          },
+          {
+            "key": "same",
+            "amount": 50000,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "REVIEW",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "DUPLICATE_CHARGE"
+      }
+    },
+    {
+      "id": "Q29",
+      "name": "Negative fee without discount semantics",
+      "overrides": {
+        "extras": [
+          {
+            "key": "setup",
+            "amount": -10000,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "REVIEW",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "INVALID_AMOUNT"
+      }
+    },
+    {
+      "id": "Q30",
+      "name": "Discount would create a negative payable amount",
+      "overrides": {
+        "extras": [
+          {
+            "key": "rebate",
+            "amount": 4500000,
+            "disposition": "DISCOUNT"
+          }
+        ]
+      },
+      "expect": {
+        "state": "REVIEW",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "INVALID_AMOUNT"
+      }
+    },
+    {
+      "id": "Q31",
+      "name": "Inverted delivery fee range",
+      "overrides": {
+        "extras": [
+          {
+            "key": "freight",
+            "amount": [
+              90000,
+              20000
+            ],
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "REVIEW",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "INVALID_RANGE"
+      }
+    },
+    {
+      "id": "Q32",
+      "name": "Foreign currency remains separate",
+      "overrides": {
+        "currency": "USD"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "UNKNOWN",
+        "eligible": false,
+        "reason": "CURRENCY_MISMATCH",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q33",
+      "name": "Quantity mismatch prevents simple prorating",
+      "overrides": {
+        "quoteQuantity": 200
+      },
+      "expect": {
+        "state": "SCOPE_MISMATCH",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "QUANTITY_MISMATCH"
+      }
+    },
+    {
+      "id": "Q34",
+      "name": "Different product specification",
+      "overrides": {
+        "scopeMatches": false
+      },
+      "expect": {
+        "state": "SCOPE_MISMATCH",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "SPEC_MISMATCH"
+      }
+    },
+    {
+      "id": "Q35",
+      "name": "Old requirement revision",
+      "overrides": {
+        "sameRevision": false
+      },
+      "expect": {
+        "state": "STALE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "REVISION_CHANGED"
+      }
+    },
+    {
+      "id": "Q36",
+      "name": "New response supersedes the old one",
+      "overrides": {
+        "superseded": true
+      },
+      "expect": {
+        "state": "STALE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "SUPERSEDED"
+      }
+    },
+    {
+      "id": "Q37",
+      "name": "Supplier withdraws the response",
+      "overrides": {
+        "withdrawn": true
+      },
+      "expect": {
+        "state": "INACTIVE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "WITHDRAWN"
+      }
+    },
+    {
+      "id": "Q38",
+      "name": "Validity ends at the exact cutoff",
+      "overrides": {
+        "now": "2026-12-20T09:00:00+05:30"
+      },
+      "expect": {
+        "state": "INACTIVE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "EXPIRED"
+      }
+    },
+    {
+      "id": "Q39",
+      "name": "One second before expiration",
+      "overrides": {
+        "now": "2026-12-20T08:59:59+05:30"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "COMPLETE",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q40",
+      "name": "Same expiry instant expressed in UTC",
+      "overrides": {
+        "now": "2026-12-20T03:30:00Z"
+      },
+      "expect": {
+        "state": "INACTIVE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "EXPIRED"
+      }
+    },
+    {
+      "id": "Q41",
+      "name": "Future quote",
+      "overrides": {
+        "validFrom": "2026-12-17T09:00:01+05:30"
+      },
+      "expect": {
+        "state": "INACTIVE",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "NOT_YET_VALID"
+      }
+    },
+    {
+      "id": "Q42",
+      "name": "Validity begins at the exact cutoff",
+      "overrides": {
+        "validFrom": "2026-12-17T09:00:00+05:30"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "COMPLETE",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q43",
+      "name": "Unresolved prerequisite for the quoted price",
+      "overrides": {
+        "openCondition": true
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "CONDITION_OPEN",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q44",
+      "name": "Unsupported technical requirement",
+      "overrides": {
+        "technical": "FAIL"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "TECHNICAL_CONFLICT",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q45",
+      "name": "Technical evidence still missing",
+      "overrides": {
+        "technical": "UNKNOWN"
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "TECHNICAL_UNKNOWN",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q46",
+      "name": "Arrival interval straddles the deadline",
+      "overrides": {
+        "arrivalWindow": [
+          "2026-12-29",
+          "2026-12-30"
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "ARRIVAL_UNKNOWN",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q47",
+      "name": "Entire arrival interval is too late",
+      "overrides": {
+        "arrivalWindow": [
+          "2026-12-30",
+          "2026-12-31"
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "ARRIVAL_LATE",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q48",
+      "name": "Dispatch given without arrival date",
+      "overrides": {
+        "arrivalWindow": null
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": false,
+        "reason": "ARRIVAL_UNKNOWN",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    },
+    {
+      "id": "Q49",
+      "name": "Publication withdrawn since last view",
+      "overrides": {
+        "visible": false
+      },
+      "expect": {
+        "state": "OMIT",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "NOT_VISIBLE"
+      }
+    },
+    {
+      "id": "Q50",
+      "name": "Buyer lost access to this workspace",
+      "overrides": {
+        "access": false
+      },
+      "expect": {
+        "state": "DENY",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "NO_ACCESS"
+      }
+    },
+    {
+      "id": "Q51",
+      "name": "Denied caller must learn nothing about supplier status",
+      "overrides": {
+        "access": false,
+        "visible": false,
+        "withdrawn": true
+      },
+      "expect": {
+        "state": "DENY",
+        "budget": "NOT_EVALUATED",
+        "eligible": false,
+        "reason": "NO_ACCESS"
+      }
+    },
+    {
+      "id": "Q52",
+      "name": "Identical delivered price, different charge mix",
+      "overrides": {
+        "unitMinor": 28000,
+        "extras": [
+          {
+            "key": "setup",
+            "amount": 150000,
+            "disposition": "EXTRA"
+          }
+        ]
+      },
+      "expect": {
+        "state": "EXACT",
+        "budget": "PASS",
+        "eligible": true,
+        "reason": "COMPLETE",
+        "lower": 4350000,
+        "upper": 4350000
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "G01",
+      "name": "A lower headline cannot beat a complete price",
+      "candidates": [
+        "Q01",
+        "Q02",
+        "Q03"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q02"
+        ]
+      ]
+    },
+    {
+      "id": "G02",
+      "name": "No eligible offer produces no recommendation",
+      "candidates": [
+        "Q03",
+        "Q16",
+        "Q17",
+        "Q21",
+        "Q32",
+        "Q43"
+      ],
+      "expectPriceGroups": []
+    },
+    {
+      "id": "G03",
+      "name": "Equal prices retain a visible tie",
+      "candidates": [
+        "Q52",
+        "Q02",
+        "Q14"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q02",
+          "Q52"
+        ],
+        [
+          "Q14"
+        ]
+      ]
+    },
+    {
+      "id": "G04",
+      "name": "One paise separates strict monetary order",
+      "candidates": [
+        "Q04",
+        "Q06",
+        "Q07"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q07"
+        ],
+        [
+          "Q04"
+        ]
+      ]
+    },
+    {
+      "id": "G05",
+      "name": "Bounded costs stay outside exact-price ordering",
+      "candidates": [
+        "Q20",
+        "Q24",
+        "Q02"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q02"
+        ]
+      ]
+    },
+    {
+      "id": "G06",
+      "name": "Exclude expired, withdrawn, inaccessible and superseded options",
+      "candidates": [
+        "Q02",
+        "Q35",
+        "Q36",
+        "Q37",
+        "Q38",
+        "Q49"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q02"
+        ]
+      ]
+    },
+    {
+      "id": "G07",
+      "name": "Arrival or specification blocks a low price",
+      "candidates": [
+        "Q14",
+        "Q44",
+        "Q45",
+        "Q46",
+        "Q47",
+        "Q48"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q14"
+        ]
+      ]
+    },
+    {
+      "id": "G08",
+      "name": "Ordering independent of original position",
+      "candidates": [
+        "Q14",
+        "Q02",
+        "Q52"
+      ],
+      "expectPriceGroups": [
+        [
+          "Q02",
+          "Q52"
+        ],
+        [
+          "Q14"
+        ]
+      ]
+    }
+  ]
+}
