@@ -1,13 +1,13 @@
 import { it, expect } from "vitest";
-import { sampleGraph, sample, instant } from "../coalition/sample";
+import { sampleGraph, sample as makeSample, instant } from "../coalition/sample";
 import { evaluate } from "../coalition/search";
 import { project } from "./projection";
 import { schedule } from "./events";
 export function example(serial = true, split = false) {
   const graph = sampleGraph(serial),
     parts = split
-      ? ["a", "b"].map((id) => ({ candidate: sample(graph.tasks[0], id, 1200000, 75), count: 75 }))
-      : graph.tasks.map((t, i) => ({ candidate: sample(t, "s" + i), count: 150 }));
+      ? ["a", "b"].map((id) => ({ candidate: makeSample(graph.tasks[0], id, 1200000, 75), count: 75 }))
+      : graph.tasks.map((t, i) => ({ candidate: makeSample(t, "s" + i), count: 150 }));
   const plan = evaluate(graph, parts, "lab", instant);
   const m = project({
     graph,
@@ -68,4 +68,26 @@ it("serializes shared lots, exposing queue cause", () => {
   const rows = schedule(m).rows.filter((t) => t.kind === "work");
   expect(rows[1].start).toBe(rows[0].end);
   expect(rows[1].reason).toBe("Resource queue");
+});
+
+import { gift, sample } from "./gift";
+it("boards exact departures, misses the next by an hour, and withholds absent transport", () => {
+  const x = { ...sample, pickupPeriodH: 96 };
+  expect(schedule(gift(x)).arrivalH).toBe(240);
+  const missed = schedule(gift({ ...x, inspectionH: 25 }));
+  expect(missed.arrivalH).toBe(336);
+  expect(missed.rows.at(-1)).toMatchObject({
+    ready: 193,
+    start: 288,
+    wait: 95,
+    reason: "Missed pickup",
+  });
+  expect(schedule(gift({ ...x, deliveryH: null })).arrivalH).toBeNull();
+});
+it("keeps local pickup slots distinct from elapsed time", () => {
+  const m = gift();
+  m.tasks.at(-1)!.departures = [191, 195];
+  expect(schedule(m).arrivalH).toBe(243);
+  m.tasks.at(-1)!.acceptance = "UNKNOWN";
+  expect(schedule(m).arrivalH).toBeNull();
 });

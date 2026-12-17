@@ -1,4 +1,5 @@
 import { type Model, type Task, model } from "./model";
+import { departure } from "./pickup";
 import { unique } from "../coalition/model";
 export function order(tasks: Task[]) {
   unique(tasks.map((t) => t.id));
@@ -55,9 +56,10 @@ export function schedule(raw: Model, upper = false) {
       ...new Set([...parents, ...(last ? [last] : [])].filter((p) => p.end === at).map((p) => p.id)),
     ].sort();
     const work = upper && t.maximum !== undefined ? t.maximum : t.duration;
+    const depart = at === null ? null : departure(t, at);
     const slot =
-      at !== null && work !== null && t.resource && t.acceptance === "PASS"
-        ? fit(t, at, work, m.precision)
+      depart !== null && work !== null && t.resource && t.acceptance === "PASS"
+        ? fit(t, depart, work, m.precision)
         : null;
     const reason = !slot
       ? at === null
@@ -68,12 +70,16 @@ export function schedule(raw: Model, upper = false) {
             ? "Resource unconfirmed"
             : work === null
               ? "Duration unknown"
-              : "No working window"
-      : last && last.end! > ready!
-        ? "Resource queue"
-        : slot.start > at!
-          ? "Calendar wait"
-          : "Ready";
+              : depart === null
+                ? "No departure"
+                : "No working window"
+      : depart! > at!
+        ? "Missed pickup"
+        : last && last.end! > ready!
+          ? "Resource queue"
+          : slot.start > at!
+            ? "Calendar wait"
+            : "Ready";
     const row: EventRow = {
       id: t.id,
       kind: t.kind,

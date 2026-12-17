@@ -268,3 +268,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. Projected assignment aliases and day offsets into ordered dependency events. Compared serial, parallel and single-source arrival against Phase 09.
 
 - 05. Added half-open working windows, unioned outages, queue causality, restart and pause policies, local dates, overnight and DST checks.
+
+- 06. Introduced the synthetic Ahmedabad graph, exact cutoff boarding and transfer acceptance checks. An hour of inspection delay misses hour 192 and moves arrival to 336.
