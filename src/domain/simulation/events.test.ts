@@ -142,3 +142,34 @@ it("distinguishes exact arrival from complete quantity and straddling time", () 
   m.tasks.at(-1)!.maximum = 120;
   expect(outcome(m).time).toBe("UNKNOWN");
 });
+
+it("conserves an odd split across two consecutive split stages with the same reviewed barriers", () => {
+  const graph = sampleGraph();
+  const parts = graph.tasks.flatMap((t, i) =>
+    [75 - i, 75 + i].map((count, k) => ({
+      candidate: makeSample(t, "press" + i + k, 1000000, count),
+      count,
+    })),
+  );
+  const plan = evaluate(graph, parts, "lab", instant);
+  const m = project({
+    graph,
+    parts,
+    plan,
+    zone: "Asia/Kolkata",
+    day: instant.slice(0, 10),
+    search: { complete: true, termination: "done" },
+  });
+  expect(outcome(m)).toMatchObject({
+    arrivalH: plan.schedule.latest.day! * 24,
+    usable: 150,
+    status: "WITHIN_MODEL",
+  });
+  expect(
+    flow(m)
+      .rows.filter((r) => r.delivered)
+      .map((r) => r.delivered)
+      .sort(),
+  ).toEqual([74, 76]);
+  expect(m.tasks.every((t) => t.unit === "boxes")).toBe(true);
+});

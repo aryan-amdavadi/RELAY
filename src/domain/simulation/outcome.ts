@@ -64,6 +64,7 @@ export function outcome(raw: Model) {
     time === "FAIL" ? "late" : "",
     cost.budget === "FAIL" ? "over budget" : "",
     flowResult.quantity === "FAIL" ? "quantity" : "",
+    ...m.tasks.filter((t) => t.acceptance === "FAIL").map((t) => t.id + " acceptance"),
     ...m.issues.filter((i) => i.check === "FAIL").map((i) => i.reason),
   ].filter(Boolean);
   return {

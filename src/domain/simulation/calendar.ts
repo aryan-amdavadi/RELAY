@@ -1,3 +1,4 @@
+import { departure } from "./pickup";
 import { type Task, horizon, window } from "./model";
 type Pair = [number, number];
 export function union(input: Pair[]) {
@@ -31,6 +32,11 @@ export function fit(t: Task, at: number, duration: number, precision: "hour" | "
   for (const [a, b] of available(t)) {
     let start = Math.max(at, a);
     if (precision === "day") start = Math.ceil(start / 24) * 24;
+    if (!segments.length || t.policy === "restart") {
+      const next = departure(t, start);
+      if (next === null) return null;
+      start = next;
+    }
     if (start >= b) continue;
     const length = Math.min(remaining, b - start);
     if (length < remaining) {

@@ -72,8 +72,10 @@ export function schedule(raw: Model, upper = false) {
               ? "Duration unknown"
               : depart === null
                 ? "No departure"
-                : "No working window"
-      : depart! > at!
+                : t.policy === "unknown"
+                  ? "Restart policy unconfirmed"
+                  : "No working window"
+      : (t.pickup || t.departures) && slot.start > at!
         ? "Missed pickup"
         : last && last.end! > ready!
           ? "Resource queue"

@@ -73,3 +73,36 @@ it("distinguishes missing resource precision from a late shipment", () => {
   m.tasks[0].resource = null;
   expect(execute(m)).toMatchObject({ status: "UNRESOLVED", time: "UNKNOWN", arrivalH: null });
 });
+
+it("waits for an eligible scheduled pickup after a closure or insufficient contiguous window", () => {
+  const m = gift({ ...sample, pickupPeriodH: 96 });
+  const trip = m.tasks.at(-1)!;
+  trip.closed = [[192, 193]];
+  expect(execute(m)).toMatchObject({ arrivalH: 336, status: "CONFLICT" });
+  trip.closed = [[220, 221]];
+  expect(execute(m)).toMatchObject({ arrivalH: 336 });
+  trip.pickup = null;
+  trip.departures = [192, 218];
+  expect(execute(m).status).toBe("INCOMPLETE");
+  trip.policy = "unknown";
+  expect(execute(m).status).toBe("UNRESOLVED");
+});
+it("limits assemblies by the least supplied component after applying its ratio", () => {
+  const m = gift();
+  const lid = { ...m.tasks[0], id: "lid", resource: "other", units: 299 };
+  m.tasks.push(lid);
+  const join = m.tasks.find((t) => t.id === "blanks")!;
+  join.kind = "assembly";
+  join.after.push("lid");
+  join.inputs = [
+    { from: "make0", count: 150 },
+    { from: "lid", count: 299, ratio: 2 },
+  ];
+  expect(execute(m)).toMatchObject({ status: "CONFLICT", usable: 149, short: 1 });
+  join.inputs[1].ratio = 1;
+  join.yieldBps = 9000;
+  expect(execute(m)).toMatchObject({ usable: 135 });
+  const end = m.tasks.find((t) => t.id === "deliver")!;
+  end.after = [];
+  expect(execute(m).status).toBe("INVALID");
+});

@@ -1,6 +1,7 @@
 import { model, type Task } from "./model";
 import type { Graph, Part } from "../coalition/model";
 import type { Plan } from "../coalition/search";
+import { required } from "../coalition/model";
 import { topology } from "../coalition/graph";
 type Projection = {
   graph: Graph;
@@ -36,28 +37,40 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
         o = parts.find((p) => p.candidate.id === a.id)!.candidate,
         v = o.terms;
       const after: string[] = [],
-        inputs: { from: string; count: number }[] = [];
+        inputs: Task["inputs"] = [];
       for (const e of plan.edges.filter((e) => e.to === a.id)) {
         const key = alias(e.from) + "-" + id;
         after.push(key);
-        // Apportion each predecessor lot once by cumulative output. Join barriers
-        // still include all transfers when the integer share for one lot is zero.
-        const group = plan.assignments.filter((p) => p.task === a.task);
-        const total = group.reduce((n, p) => n + p.count, 0),
-          before = group.slice(0, group.indexOf(a)).reduce((n, p) => n + p.count, 0);
-        const lot = plan.assignments.find((p) => p.id === e.from)!.count;
-        const share =
-          Math.floor((lot * (before + a.count)) / total) - Math.floor((lot * before) / total);
-        if (share) inputs.push({ from: key, count: share });
-        else {
-          after.pop();
-          after.push(alias(e.from));
-          continue;
-        }
+        // Intersect cumulative component demand with stock in each predecessor lot.
+        const previous = plan.assignments.find((p) => p.id === e.from)!;
+        const port = t.inputs.find((i) => i.from === previous.task)!;
+        const sum = (task: string, until: string) => {
+          let n = 0;
+          for (const p of plan.assignments) {
+            if (p.id === until) break;
+            if (p.task === task) n += p.count;
+          }
+          return n;
+        };
+        const before = sum(t.id, a.id);
+        const demand = (n: number) => (n ? required(n, port.ratio, t.yieldBps) : 0);
+        const offset = order.slice(0, rank).reduce((n, x) => {
+          const other = x.inputs.find((i) => i.from === port.from);
+          return n + (other ? required(sum(x.id, ""), other.ratio, x.yieldBps) : 0);
+        }, 0);
+        const stock = sum(port.from, e.from);
+        const share = Math.max(
+          0,
+          Math.min(stock + previous.count, offset + demand(before + a.count)) -
+            Math.max(stock, offset + demand(before)),
+        );
+        if (share) inputs.push({ from: key, count: share, component: port.from, ratio: port.ratio });
+        // The reviewed join still waits for every inbound route, even zero-share lots.
         tasks.push({
           id: key,
           stage: "handoff",
-          kind: "transfer",
+          kind: share ? "transfer" : "milestone",
+          unit: port.unit,
           source: key,
           rank: rank * 3,
           after: [alias(e.from)],
@@ -82,6 +95,8 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
         after,
         inputs,
         units: a.count,
+        unit: t.unit,
+        yieldBps: t.yieldBps,
         resource: token(v.resource, "machine"),
         facility: token(v.facility, "site"),
         ...duration(v.setup === null || !v.capacity || !o.fresh ? null : v.duration),
@@ -95,6 +110,7 @@ export function project({ graph: g, parts, plan, day, zone, search }: Projection
           rank: rank * 3 + 2,
           source: id,
           kind: "delivery",
+          unit: t.unit,
           units: a.count,
           after: [id],
           resource: "delivery-" + id,

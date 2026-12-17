@@ -49,11 +49,13 @@ export const task = z
     pickup: hours.positive().nullable().default(null),
     departures: z.array(hours).max(366).optional(),
     units: units,
-    unit: ref.default("pieces"),
+    unit: z.string().trim().min(1).max(200).default("pieces"),
     destination: ref.optional(),
     acceptance: check.default("PASS"),
     inputs: z
-      .array(z.strictObject({ from: ref, count: units }))
+      .array(
+        z.strictObject({ from: ref, count: units, component: ref.optional(), ratio: units.optional() }),
+      )
       .max(32)
       .default([]),
     reject: minor.default(0),
@@ -96,7 +98,7 @@ export const model = z.strictObject({
   precision: z.enum(["day", "hour"]).default("hour"),
   sourceSearch: z.string().max(120),
   demand: units,
-  unit: ref.default("pieces"),
+  unit: z.string().trim().min(1).max(200).default("pieces"),
   singleArrival: z.boolean().default(true),
   currency: z
     .string()
