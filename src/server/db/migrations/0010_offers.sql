@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "offer_recheck_identity" ON "inquiry_event" USING btree ("inquiry",("body"->>'key')) WHERE "inquiry_event"."kind"='OFFER_RECHECK';

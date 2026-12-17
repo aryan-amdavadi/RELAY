@@ -634,7 +634,13 @@ export const replies = table(
 export const threadEvents = table(
   "inquiry_event",
   { ...entry(), id: id(), kind: str(), side: str(), audience: str(), body: jsonb().notNull() },
-  (t) => [revisionLink(t), index().on(t.inquiry, t.created, t.id)],
+  (t) => [
+    revisionLink(t),
+    index().on(t.inquiry, t.created, t.id),
+    uniqueIndex("offer_recheck_identity")
+      .on(t.inquiry, sql`(${t.body}->>'key')`)
+      .where(sql`${t.kind}='OFFER_RECHECK'`),
+  ],
 );
 export const notices = table(
   "scout_notice",

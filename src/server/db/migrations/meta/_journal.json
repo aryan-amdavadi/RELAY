@@ -71,6 +71,13 @@
       "when": 1797426997762,
       "tag": "0009_scout",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797487920547,
+      "tag": "0010_offers",
+      "breakpoints": true
     }
   ]
 }

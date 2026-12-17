@@ -26,13 +26,13 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
     ).toBe(40);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(10);
+    ).toBe(11);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8, 9])(
+it.each([3, 5, 8, 9, 10])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -56,11 +56,43 @@ it.each([3, 5, 8, 9])(
             "select count(*)::int n from information_schema.tables where table_schema='public'",
           )
         ).rows[0].n,
-      ).toBe(count === 3 ? 17 : count === 5 ? 27 : count === 8 ? 30 : 32);
+      ).toBe(count === 3 ? 17 : count === 5 ? 27 : count === 8 ? 30 : count === 9 ? 32 : 40);
       await check.query(
-        "insert into organization(id,name) values ('test','Test'); insert into supplier(org,name,category,areas) values ('test','Old fixture','Paper','{}')",
+        "insert into organization(id,name) values ('test','Test'); insert into supplier(id,org,name,category,areas) values ('fixture','test','Old fixture','Paper','{}')",
       );
+      if (count === 10)
+        await check.query(`
+insert into organization(id,name) values('buyer','Synthetic');
+insert into requirement(id,org,title,category,quantity,request) values('brief','buyer','Test','Boxes','150','req');
+insert into revision(org,brief,number,snapshot,origin,changed) values('buyer','brief',1,'{}','Test','{}');
+insert into confirmation(org,brief,number) values('buyer','brief',1);
+insert into passport(org,profile,version,snapshot,"publicView") values('test','fixture',1,'{}','{}');
+insert into inquiry(id,org,brief,number,recipient,profile,publication,campaign,target) values('thread','buyer','brief',1,'test','fixture',1,'Old','{}');
+insert into inquiry_revision(inquiry,revision,dna,digest,disclosure) values('thread',1,'{}','old','old');
+insert into inquiry_response(inquiry,revision,number,payload,request) values('thread',1,1,'{"quote":{"base":100,"shipping":null}}','legacy');`);
       await migrate(drizzle(check), { migrationsFolder: src });
+      if (count === 10) {
+        expect((await check.query("select payload from inquiry_response")).rows).toEqual([
+          { payload: { quote: { base: 100, shipping: null } } },
+        ]);
+        await expect(
+          check.query(
+            "insert into inquiry_response(inquiry,revision,number,payload,request) values('thread',2,2,'{}','bad')",
+          ),
+        ).rejects.toMatchObject({ code: "23503" });
+        const client = await check.connect();
+        try {
+          await client.query("begin");
+          const insert =
+            "insert into inquiry_event(inquiry,revision,kind,side,audience,body) values('thread',1,'OFFER_RECHECK','buyer','buyer','{\"key\":\"same\"}')";
+          await client.query(insert);
+          await expect(client.query(insert)).rejects.toMatchObject({ code: "23505" });
+        } finally {
+          await client.query("rollback");
+          client.release();
+        }
+        expect((await check.query("select id from inquiry_event")).rowCount).toBe(0);
+      }
       expect((await check.query("select name,managed,published from supplier")).rows).toEqual([
         { name: "Old fixture", managed: false, published: null },
       ]);
