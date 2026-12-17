@@ -1,3 +1,4 @@
+import { PricingFields, readTerms } from "../pricing/Terms";
 import { useState } from "react";
 import { states, type Reply, response } from "../../domain/scout/answers";
 import { quote, arithmetic } from "../../domain/scout/quote";
@@ -32,6 +33,7 @@ export function Studio({ d, act }: { d: View; act: Act }) {
           }));
           const commercial = f.has("include")
             ? quote.parse({
+                terms: readTerms(f, Object.fromEntries(fields.map((k) => [k, value(k)]))),
                 line: b.product,
                 unit: b.unit,
                 quantity: b.quantity,
@@ -115,8 +117,8 @@ export function Studio({ d, act }: { d: View; act: Act }) {
       <details open={!!q}>
         <summary>Nonbinding quotation draft</summary>
         <label>
-          <input type="checkbox" name="include" defaultChecked={!!q} /> Include quotation for {b.quantity}{" "}
-          {b.unit} · {b.product}
+          <input type="checkbox" name="include" defaultChecked={!!q} /> Include quotation for{" "}
+          {b.quantity} {b.unit} · {b.product}
         </label>
         <p>
           Blank means unknown. Enter zero only if confirmed free. Enter charges separately, including tax
@@ -154,6 +156,7 @@ export function Studio({ d, act }: { d: View; act: Act }) {
             <input name="exclusions" defaultValue={q?.exclusions} />
           </label>
         </div>
+        <PricingFields saved={q?.terms} />
       </details>
       <div className="tools">
         <button className="outline" value="save">

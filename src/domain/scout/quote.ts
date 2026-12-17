@@ -47,6 +47,7 @@ export function arithmetic(q: Quote, date: string) {
   if (q.earliest && q.latest && q.earliest > q.latest) issues.push("Arrival dates reversed");
   const expired = !!q.validUntil && q.validUntil < date;
   const complete =
+    !q.terms &&
     !issues.length &&
     !missing.length &&
     !expired &&

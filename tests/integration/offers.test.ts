@@ -1,0 +1,70 @@
+import { expect, it, afterAll } from "vitest";
+import { run } from "./helpers";
+import { setup } from "./scout-fixtures";
+import { create } from "../../src/server/scout/threads";
+import { approve } from "../../src/server/scout/approval";
+import { dispatch } from "../../src/server/scout/dispatch";
+import { respond } from "../../src/server/scout/responses";
+import { view } from "../../src/server/scout/desk";
+import { close } from "../../src/server/db";
+afterAll(close);
+async function delivered() {
+  const t = await setup();
+  const d = await run(t.a, (c) =>
+    create(c, { target: t.x, settings: { city: true, deadline: true, specs: true } }),
+  );
+  const proof = await run(t.a, (c) =>
+    approve(c, { id: d.id, version: 1, explicit: true, digest: d.digest }),
+  );
+  await run(t.a, (c) => dispatch(c, proof));
+  const { product, quantity, unit, currency } = d.visible.fields;
+  const quote = {
+    line: product,
+    quantity,
+    unit,
+    currency,
+    unitPrice: 26000,
+    earliest: "2026-12-20",
+    latest: "2026-12-21",
+    terms: {
+      schema: 1,
+      remainderIncluded: true,
+      delivered: true,
+      end: "2099-01-01T00:00:00Z",
+      extras: [{ key: "freight", amount: null, disposition: "EXTRA" }],
+    },
+  };
+  const reply = (
+    version: number,
+    q: unknown = quote,
+    operation = "submit",
+    request = crypto.randomUUID(),
+  ) =>
+    run(t.s, (c) =>
+      respond(c, { id: d.id, version, operation, request, data: { answers: [], quote: q } }),
+    );
+  return { ...t, d, quote, reply, id: d.id };
+}
+it("retains structured supplier drafts and submitted corrections without replacing source", async () => {
+  const { a, s, id, quote, reply, cleanup } = await delivered();
+  try {
+    await reply(3, quote, "save");
+    expect((await run(s, (c) => view(c, { id, side: "supplier" }))).draft).toMatchObject({ quote });
+    expect((await run(a, (c) => view(c, { id, side: "buyer" }))).draft).toBeNull();
+    await reply(4);
+    await reply(5, { ...quote, unitPrice: 27000 });
+    await expect(reply(5)).rejects.toThrow();
+    expect(
+      (
+        await run(a, (c) =>
+          c.db.query(
+            "select payload->'quote'->'unitPrice' price from inquiry_response where inquiry=$1 order by number",
+            [id],
+          ),
+        )
+      ).rows.map((x) => x.price),
+    ).toEqual([26000, 27000]);
+  } finally {
+    await cleanup();
+  }
+});
