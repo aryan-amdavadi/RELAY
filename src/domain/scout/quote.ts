@@ -1,9 +1,11 @@
+import { terms } from "../pricing/contracts";
 import { z } from "zod";
 import { breakdown } from "./disclosure";
 const money = z.int().nonnegative().nullable().default(null);
 const days = z.int().nonnegative().max(3650).nullable().default(null);
 const included = z.enum(["YES", "NO", "UNKNOWN"]).default("UNKNOWN");
 export const quote = z.strictObject({
+  terms: terms.optional(),
   line: z.string().trim().min(1).max(200),
   quantity: z.number().positive().max(1e9),
   unit: z.string().trim().min(1).max(40),
