@@ -100,3 +100,12 @@ it("enumerates each split once, enforcing both minimum and lot", () => {
   options[0].terms.minimum = 60;
   for (const p of allocate(t, 150, options)) if (p) expect(conservation(t, 150, p)).toEqual([]);
 });
+
+import { resources, slot } from "./resources";
+it("accounts for shared pools across suppliers and contiguous days", () => {
+  const parts = pair();
+  for (const p of parts) Object.assign(p.candidate.terms, { resource: "R", capacity: 200 });
+  expect(resources(parts).issues[0].kind).toBe("conflict");
+  expect(slot([0, 2, 3, 4], 0, 2)).toEqual({ start: 2, end: 4 });
+  expect(slot([0, 2], 0, 2)).toBeNull();
+});
