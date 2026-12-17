@@ -122,3 +122,15 @@ it("counts transfer, explicit shared fees and deposits independently", () => {
   expect(costs(g, p, [], instant).high).toBeNull();
   expect(costs(g, p, [], "2028-01-01T00:00:00Z").low).toBeNull();
 });
+
+import { timeline } from "./time";
+it("includes handoffs and last-mile time on the critical path", () => {
+  const g = sampleGraph(),
+    p = pair(),
+    e = links(g, p).edges;
+  expect(timeline(g, p, e).latest.day).toBe(10);
+  p[1].candidate.terms.arrival = [2, 5];
+  expect(timeline(g, p, e).issues[0].kind).toBe("unresolved");
+  p[0].candidate.terms.setup = 3;
+  expect(timeline(g, p, e).issues[0].kind).toBe("conflict");
+});

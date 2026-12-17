@@ -226,3 +226,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 08. Aggregated net planning-window capacity by shared pool and required explicit contiguous calendar slots.
 
 - 09. Reused the Phase 08 calculator and validity rules per allocation. Kept explicit shared identities, deposits and unknown mandatory transfers separate.
+
+- 10. Scheduled precedence and resource contention, tracing both ends of the critical path through final transit.
