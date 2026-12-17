@@ -218,3 +218,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. Validated connected DAGs, typed material ports, backward quantity conservation and assembly ratios.
 
 - 05. Separated approved product discovery from facility, process, specification, quality, yield and participation evidence.
+
+- 06. Modeled cross-facility custody and acceptance with separate evidence for time, fee and responsibility.

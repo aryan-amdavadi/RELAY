@@ -80,3 +80,13 @@ it("never promotes a public product seed into a confirmed facility", () => {
   o.active = false;
   expect(included(o)).toBe(false);
 });
+
+import { links } from "./edges";
+it("requires explicit movement even under one supplier", () => {
+  const p = pair();
+  p[1].candidate.supplier = "A";
+  p[1].candidate.terms.handoff = null;
+  expect(links(sampleGraph(), p).issues).toHaveLength(1);
+  p[1].candidate.terms.facility = "A";
+  expect(links(sampleGraph(), p).edges[0].remote).toBe(false);
+});
