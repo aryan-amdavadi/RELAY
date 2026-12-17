@@ -47,3 +47,36 @@ it("conserves components and rejects dangling, cyclic and incompatible ports", (
   g.final = "lid";
   expect(() => topology(g)).toThrow();
 });
+
+import { sample, sampleGraph } from "./sample";
+import { compatibility, included, seeds } from "./candidates";
+const pair = () =>
+  sampleGraph().tasks.map((t, i) => ({ candidate: sample(t, i ? "B" : "A"), count: 150 }));
+it("never promotes a public product seed into a confirmed facility", () => {
+  const t = sampleGraph().tasks[0];
+  const [o] = seeds(
+    t,
+    {
+      ref: "X",
+      version: 1,
+      name: "X",
+      claims: [
+        {
+          process: "Print",
+          products: ["boxes"],
+          unit: "boxes",
+          min: 1,
+          max: 200,
+          fresh: "CURRENT",
+          support: "SUPPORTED",
+          conditions: "",
+          materials: [],
+        },
+      ],
+    },
+    "lab",
+  );
+  expect(compatibility(t, { candidate: o, count: 150 }, false).length).toBeGreaterThan(0);
+  o.active = false;
+  expect(included(o)).toBe(false);
+});
