@@ -274,3 +274,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 07. Accounted for consumed lots, usable output, approved recovery, residual stock and scrap. Short shipments retain their own arrival only.
 
 - 08. Implemented separate time, cost, quantity and mandatory checks with conflict precedence, provenance, exact boundaries and open ceilings.
+
+- 09. Bound hypothetical delay, work, linked downtime, transit, loss and surcharge overlays to known aliases. Evidence gaps survive assumed values.
