@@ -28,3 +28,7 @@ Only the server-generated recipient projection can be delivered. Budget, destina
 ## Offer privacy
 
 Only an authorized buyer can view cost reasoning or export a comparison. The seller sees its own submissions and recipient-approved terms. Optional selections stay in the buyer request. Numeric thresholds, other suppliers and private questions stay out of the Scout disclosure. The clarification builder uses safe templates and previously disclosed fields. Creating a draft cannot dispatch it. Export and print actions request a new report with private no-store responses. Protect downloaded files and printed copies locally. Revoking access can prevent future requests, but cannot recall existing copies. The application uses transaction checks and row locks. Conflicting writes can require a retry. See [offer limits](offer-intelligence.md).
+
+## Coalition access
+
+All plans belong to the buyer workspace and inherit confirmed-brief access. A participant sees only an individually approved, internally delivered task projection. The scoped response is read under a lock with the matching delivery, publication and confirmation. No shared cache or external provider is involved. Revocation invalidates access at the next server check. Downloaded files and already displayed material cannot be recalled. See [the authorization and retention limits](coalition.md).

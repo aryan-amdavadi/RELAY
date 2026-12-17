@@ -33,3 +33,7 @@ With both local databases available and migrated, run the [complete gate](phase-
 ## Phase 08
 
 Use the [offer validation commands](offer-intelligence.md). The supplied synthetic JSON, separately labeled holdout and browser workflows are distinct. The security subset overlaps the regular unit and integration suites. The browser restart path now saves, submits, corrects and reopens terms across three production server processes. Enable the optional Firefox restart project with RELAY_FIREFOX=1 and the existing extended WebKit selection with RELAY_WEBKIT=1. Use only synthetic local data.
+
+## Coalition validation
+
+Use `pnpm coalition:eval` against the local test database after migrations. The synthetic dataset maps named variations to typed inputs, then checks expectations after evaluation. The independent holdouts in `src/domain/coalition/holdouts.test.ts` include direct integer enumeration. Security checks include the new unit and PostgreSQL projections. Set RELAY_WEBKIT and RELAY_FIREFOX to 1 for the optional restart projects. `pnpm coalition:bench`, `pnpm matching:bench` and `pnpm offers:bench` exercise the bounded engine and synthetic database fixtures. See [measured limits](coalition.md).

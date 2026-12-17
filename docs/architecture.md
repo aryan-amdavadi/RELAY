@@ -89,3 +89,7 @@ Evidence flows from published facts to matching, through an individually approve
 ## Private offer review
 
 See [Offer intelligence](offer-intelligence.md). The Scout POST boundary resolves the session and expected workspace. The projection takes the current confirmed intent and revision, eligible publication, delivered disclosure and latest active reply in the same transaction. It binds the source and pricing policy versions, scopes the price inputs and calls the pure pricing modules. Report, export, clarification and explicit reevaluation share this projection. The browser receives a buyer view without actor records, private supplier drafts or delivery tokens. Response Studio calls the same amount calculator with only disclosed inputs. There is no provider, result cache, background acceptance or write to a supplier passport.
+
+## Coalition planning
+
+See [the Phase 09 implementation guide](coalition.md). The private page delegates to a no-store POST handler. In one workspace transaction, the coalition service projects the current confirmed revision, published capability seeds, Scout policies and authorized task evidence. Pure TypeScript builds the DAG, propagates integer demand, checks scope, schedules work, evaluates pricing and compares bounded alternatives. Saving appends a new snapshot. The client cannot supply prices or declarations to the planner. The isolated lab uses its own fixed fixtures.

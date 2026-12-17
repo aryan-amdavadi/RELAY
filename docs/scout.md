@@ -62,3 +62,7 @@ Lists and notices page by ten and activity by twenty. Notifications are unique p
 ## Delivered quotation review
 
 In Response Studio select Include quotation and Specify pricing basis and inclusions. Enter minor units, state the coverage of delivery and confirm other inclusions only when known. Inspect the preview before submitting a revision. Correct a submission by submitting a new revision. Buyers can use Review delivered cost or Compare delivered quotations from matching. A commercial clarification produces an unsent recipient preview. Existing approval, delivery and follow-up limits still apply. [Examples and assumptions](offer-intelligence.md).
+
+## Scoped planning inquiries
+
+The planner prepares unsent task drafts for separate review. They are distinct from whole-order Scout inquiries. An immutable task projection limits disclosure to one allocation with its process, location, quantity and required interface. Response declarations can specify capacity, working days, custody, acceptance, price and timing. A buyer evaluates them through the [coalition workspace](coalition.md). They cannot supply whole-order prices or bypass the existing explicit delivery controls.

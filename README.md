@@ -90,3 +90,7 @@ Read the [walkthrough](docs/scout.md) and [Phase 07 report](docs/phase-07.md). R
 ## Private nonbinding offers
 
 Open a confirmed requirement and choose **Compare delivered quotations**, or choose **Review delivered cost** on a submitted Scout quotation. Review individual contributions, conditions and unresolved inputs before drafting a clarification or rechecking matching. See the [Phase 08 guide](docs/offer-intelligence.md).
+
+## Coalition planning
+
+From a confirmed requirement choose **Plan with multiple suppliers**. Review the task graph, compare supported and incomplete alternatives, and save a private revision before preparing unsent inquiries. Explore fictional examples at `/coalition-lab`. See [Phase 09 setup, assumptions, validation and limits](docs/coalition.md).

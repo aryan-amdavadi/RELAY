@@ -44,3 +44,7 @@ Foreign keys bind confirmed requirements and supplier passports. Membership dele
 ## Structured offers
 
 Migration 0010 adds a partial unique index on inquiry and decision key for buyer OFFER_RECHECK events. Version 1 terms are optional inside the existing draft and submitted quote JSON. No columns or historical prices are backfilled. Existing inquiry, delivery and response references, authorization and deletion rules remain in force. An export writes a scoped audit event and recomputes the result. A correction appends a submission. A separate decision key preserves earlier results. On a new local installation follow the normal migration steps. For validation use only relay_test and generated disposable databases. PostgreSQL row-level security remains deferred.
+
+## Coalition migration
+
+Migration 0011 adds coalition_plan with a composite reference to the confirmed brief and a unique revision within each tenant, brief and confirmation number. Application writes append reviewed or archived records. Snapshot digests detect accidental drift. There is no database prohibition on privileged updates. Existing inquiries receive scope `whole`. Scoped inquiries include an opaque assignment binding in their uniqueness key. Disposable tests apply the full chain twice and upgrade installations through Phase 08, preserving the old quotation and scope. See [retention and limits](coalition.md).

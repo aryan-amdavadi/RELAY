@@ -14,3 +14,7 @@
 Before a real pilot, verify email ownership, retention, account recovery, consent, backups and production authorization independently. Validate retrieval quality and access under load before extending candidate review. Keep richer price bases and outstanding specifications intact when extending comparison.
 
 Automated discovery, outreach, negotiation and multi-provider fulfillment remain future work. External outreach always requires explicit approval.
+
+## Phase 09 · Coalition planning
+
+The [coalition workspace](coalition.md) evaluates bounded combinations and handles scoped evidence. Plans remain nonbinding. Production readiness, broader search and physical accessibility validation remain open. Further phase work needs separate authorization.
