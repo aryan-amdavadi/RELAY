@@ -179,3 +179,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 ## Phase 08 · Offer intelligence
 
 - 00a. Baseline at ee0f67a passed through production build. Browser run had 36 passes and two Chromium restart timeouts. Mobile showed a selected option with Apply disabled. Desktop had reached the withdrawal results. Require interactive workspace controls before selecting, check Apply readiness and leave both documents before server shutdown. Keep cookies, restart, assertions and original test timeout.
+- 01. Verified ee0f67a and [term coverage](offer-intelligence.md). The original gate passed 217 unit and 88 database tests, 152 overlapping security tests, 38 intelligence checks, 45/45 matching and 28/28 Scout coverage, frozen install, checks, test migration, lint, strict types, build and the failure sentinel. Chromium restart timeouts left 36/38 in that run. The separate corrected restart group passed all three projects.
