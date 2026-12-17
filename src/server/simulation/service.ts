@@ -59,6 +59,11 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
   const comparison = await comparisons(c, source, x.compare, cases, stop);
   const again = await resolve(c, key, edit);
   ensure(again.stamp === stamp && !stop(), 409);
+  const member = await c.db.query("select role from membership where org=$1 and uid=$2 for share", [
+    c.org,
+    c.uid,
+  ]);
+  ensure(member.rows[0]?.role === c.role);
   let current = Number(saved?.revision ?? 0);
   if (op === "save") {
     ensure(summary.complete && x.request && x.revision !== undefined, 422);

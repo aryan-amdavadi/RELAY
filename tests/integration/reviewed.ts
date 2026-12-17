@@ -1,8 +1,8 @@
 import { run } from "./helpers";
 import { setup } from "./scout-fixtures";
 import { plans } from "../../src/server/coalition/plans";
-export async function reviewed() {
-  const data = await setup();
+export async function reviewed(identity?: Parameters<typeof setup>[1]) {
+  const data = await setup(true, identity);
   const { a, x } = data,
     ref = { id: x.id, head: 1 };
   const call = (body: object) => run(a, (c) => plans(c, { id: x.id, ...body }));

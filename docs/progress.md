@@ -298,3 +298,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 19. Added fresh authorization on JSON and print actions, normalized provenance and explicit unsent task drafts through Scout. Tested non-delivery and disclosure boundaries.
 
 - 20. Adapted all supplied assertions to actual engine, aggregation and database checks. Added independent hourly oracle, cross-zone and shipment holdouts.
+
+- 21. Added role-race, cancellation rollback, foreign request and revoked projection checks to the overlapping security suites. No private shared cache.

@@ -99,3 +99,74 @@ it("exports only normalized aliases and prepares unsent clarification without re
     await cleanup();
   }
 });
+
+import { team } from "../../src/server/services/teams";
+import { workspace } from "../../src/server/services/access";
+it("suppresses the entire run after membership loss, including between evaluation and export", async () => {
+  const owner = await fixture(),
+    a = await fixture();
+  const org = await run(owner, (c) => team(c, { type: "createOrg", name: "Simulation isolation" }));
+  const invite = await run(owner, (c) => team(c, { type: "invite", email: a.email, role: "MEMBER" }));
+  await run(a, (c) => team(c, { type: "accept", id: invite }));
+  const { ref, cleanup } = await reviewed(a);
+  try {
+    const query = { ...ref, operation: "open" };
+    const r = await workspace(a, org!, (c) => simulate(c, query));
+    await expect(
+      workspace(a, org!, async (c) => {
+        // Inject a role change in this transaction at the final source read.
+        // An independent transaction is serialized by the membership share lock.
+        let resolves = 0;
+        const db = c.db;
+        c.db = new Proxy(db, {
+          get(t, k) {
+            if (k !== "query") return Reflect.get(t, k);
+            return async (...args: unknown[]) => {
+              if (
+                String(args[0]).includes("from coalition_plan") &&
+                String(args[0]).includes("for share") &&
+                ++resolves === 2
+              )
+                await db.query("update membership set role='VIEWER' where uid=$1 and org=$2", [
+                  c.uid,
+                  c.org,
+                ]);
+              return Reflect.apply(t.query, t, args);
+            };
+          },
+        });
+        return simulate(c, { ...ref, operation: "export", stamp: r.stamp, cases: [{}] });
+      }),
+    ).rejects.toThrow();
+    await run(owner, (c) => team(c, { type: "remove", id: a.uid }));
+    await expect(workspace(a, org!, (c) => simulate(c, query))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
+it("serializes racing requests, rolls back late cancellation and suppresses stale comparisons and exports", async () => {
+  const { a, x, ref, cleanup } = await reviewed();
+  const call = (p: object) => run(a, (c) => simulate(c, { ...ref, ...p }));
+  const { stamp } = await call({ operation: "open" });
+  const save = { operation: "save", stamp, cases: [{}], revision: 0, request: crypto.randomUUID() };
+  try {
+    let checks = 0;
+    const race = await Promise.allSettled([
+      run(a, (c) => simulate(c, { ...ref, ...save }, () => ++checks >= 7)),
+      call({ ...save, request: crypto.randomUUID() }),
+    ]);
+    expect(race.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    const r = await call({ operation: "open" });
+    expect(r.history).toEqual([1]);
+    expect(JSON.stringify(r)).not.toContain(x.ref);
+    const { rows } = await run(a, (c) =>
+      c.db.query("select body from simulation_run where org=$1 and brief=$2", [c.org, ref.id]),
+    );
+    expect(rows[0].body).not.toHaveProperty("trace");
+    await expect(call({ ...save, result: { status: "WITHIN_MODEL" } })).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+  for (const op of ["run", "export", "view", "draft"])
+    await expect(call({ ...save, operation: op, revision: 1 })).rejects.toThrow();
+});
