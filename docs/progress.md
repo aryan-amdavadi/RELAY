@@ -282,3 +282,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Aggregated named joint cases using integer weights and nearest-rank arrival and completion statistics. Withheld quantiles for missing mass.
 
 - 12. Added synthetic-only seeded xorshift32 sampling with unbiased bucket selection, explicit population and exact convergence reference.
+
+- 13. Capped graph, event count, horizon, retained trace, trial count and batch size. Cancelled or incomplete runs have no commercial verdict.

@@ -75,3 +75,25 @@ it("replays a recorded seed independent of input order and samples whole correla
   expect(a.diagnostics.at(-1)?.reference).toBe(0.1);
   expect(() => sampleSet(gift(), scenarios, 0, 10)).toThrow();
 });
+
+import { execute, batch } from "./run";
+it("separates omitted trace rows from horizon exhaustion, cancellation and invalid inputs", () => {
+  const m = gift();
+  expect(execute(m, {}, { traceLimit: 1 })).toMatchObject({ truncated: true, arrivalH: 240 });
+  for (const cap of [{ until: 239 }, { eventLimit: 1 }])
+    expect(execute(m, {}, cap).status).toBe("INCOMPLETE");
+  expect(execute(m, {}, {}, () => true)).toEqual({ status: "CANCELLED" });
+  expect(execute(m, { changes: [{ task: "unknown" }] }).status).toBe("INVALID");
+  m.tasks[0].windows = [];
+  expect(execute(m).status).toBe("INCOMPLETE");
+});
+it("preserves the denominator on interruption", () => {
+  let n = 0;
+  expect(batch(gift(), [{}, {}, {}], () => ++n > 3)).toMatchObject({
+    total: 3,
+    evaluated: 1,
+    p95H: null,
+    complete: false,
+  });
+  expect(() => batch(gift(), Array(1001).fill({}))).toThrow();
+});
