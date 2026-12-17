@@ -23,16 +23,16 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(40);
+    ).toBe(41);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(11);
+    ).toBe(12);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8, 9, 10])(
+it.each([3, 5, 8, 9, 10, 11])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -60,7 +60,7 @@ it.each([3, 5, 8, 9, 10])(
       await check.query(
         "insert into organization(id,name) values ('test','Test'); insert into supplier(id,org,name,category,areas) values ('fixture','test','Old fixture','Paper','{}')",
       );
-      if (count === 10)
+      if (count >= 10)
         await check.query(`
 insert into organization(id,name) values('buyer','Synthetic');
 insert into requirement(id,org,title,category,quantity,request) values('brief','buyer','Test','Boxes','150','req');
@@ -71,7 +71,15 @@ insert into inquiry(id,org,brief,number,recipient,profile,publication,campaign,t
 insert into inquiry_revision(inquiry,revision,dna,digest,disclosure) values('thread',1,'{}','old','old');
 insert into inquiry_response(inquiry,revision,number,payload,request) values('thread',1,1,'{"quote":{"base":100,"shipping":null}}','legacy');`);
       await migrate(drizzle(check), { migrationsFolder: src });
-      if (count === 10) {
+      if (count >= 10) {
+        expect((await check.query("select scope from inquiry where id='thread'")).rows[0].scope).toBe(
+          "whole",
+        );
+        await expect(
+          check.query(
+            "insert into coalition_plan(org,brief,number,revision,lifecycle,digest,body) values ('test','brief',1,1,'reviewed','wrong','{}')",
+          ),
+        ).rejects.toMatchObject({ code: "23503" });
         expect((await check.query("select payload from inquiry_response")).rows).toEqual([
           { payload: { quote: { base: 100, shipping: null } } },
         ]);

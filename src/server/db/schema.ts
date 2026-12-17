@@ -532,6 +532,7 @@ export const inquiries = table(
     profile: str(),
     publication: integer().notNull(),
     campaign: str(),
+    scope: text().notNull().default("whole"),
     target: jsonb().notNull(),
     version: integer().notNull().default(1),
     revision: integer().notNull().default(1),
@@ -551,7 +552,7 @@ export const inquiries = table(
       columns: [t.recipient, t.profile, t.publication],
       foreignColumns: [passports.org, passports.profile, passports.version],
     }).onDelete("cascade"),
-    unique().on(t.org, t.brief, t.number, t.recipient),
+    unique().on(t.org, t.brief, t.number, t.recipient, t.scope),
     unique().on(t.id, t.recipient),
     index().on(t.org, t.updated, t.id),
     index().on(t.recipient, t.updated, t.id),
@@ -657,5 +658,23 @@ export const notices = table(
     foreignKey({ columns: [t.org, t.uid], foreignColumns: [members.org, members.uid] }).onDelete(
       "cascade",
     ),
+  ],
+);
+
+// Append-only application revisions, scoped to the confirmed buyer snapshot.
+export const coalitionPlans = table(
+  "coalition_plan",
+  {
+    ...matchingTarget(),
+    id: id(),
+    revision: integer().notNull(),
+    lifecycle: str(),
+    digest: str(),
+    body: jsonb().notNull(),
+  },
+  (t) => [
+    confirmedLink(t),
+    unique().on(t.org, t.brief, t.number, t.revision),
+    check("coalition_revision", sql`${t.revision}>0 and ${t.lifecycle} in ('reviewed','archived')`),
   ],
 );

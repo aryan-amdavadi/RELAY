@@ -78,6 +78,13 @@
       "when": 1797487920547,
       "tag": "0010_offers",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797504097869,
+      "tag": "0011_coalition",
+      "breakpoints": true
     }
   ]
 }
