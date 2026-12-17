@@ -81,3 +81,8 @@ Read [architecture](docs/architecture.md), [progress](docs/progress.md) and [roa
 ## Find suppliers for a confirmed requirement
 
 Open a confirmed requirement in a workspace where you have edit access. Choose **Find suppliers** to review the current public catalog, inspect conflicts and unanswered questions, compare up to three options and save references for this revision. A catalog with no published suppliers will be empty. No messages are sent. See the [Phase 06 guide, synthetic demo and validation](docs/matching.md). Run `pnpm matching:eval` against the migrated local test database for the offline fixture exercise.
+## Request supplier answers with Scout
+
+On a confirmed match, choose **Plan with Scout** and inspect the supplier-specific questions and recipient preview. Approve the saved revision, then explicitly send it internally. Only participating supplier organizations can receive it. [Inquiries](http://127.0.0.1:3000/inquiries) contains campaign history, supplier responses, notifications and communication preferences. Use synthetic accounts locally.
+
+Read the [walkthrough](docs/scout.md) and [Phase 07 report](docs/phase-07.md). Run `pnpm scout:eval` for the isolated gift-box exercise and `pnpm scout:bench` for rollback-only measurements. External AI and communication stay disabled. There is no binding quote, order or automatic outreach.

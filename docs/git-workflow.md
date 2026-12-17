@@ -10,3 +10,6 @@
 Run `node scripts/checkpoint.mjs pnpm lint :: pnpm typecheck :: pnpm test` with the checks appropriate to the change. Each command runs directly with its arguments. Keep credentials and private data out of arguments. The transcript records each start, success or failure. An empty job, missing executable, signal or nonzero status terminates the gate. Verify the command exit status and inspect actual test counts. A skipped suite or unavailable service remains unverified. Run `node --test scripts/checkpoint.test.mjs` to exercise failure handling.
 
 Only after successful validation, stage explicit reviewed paths, inspect the staged diff and run the whitespace check. When automating these distinct operations use a strict shell with the gate as its own command. Avoid conditional chains and pipelines that can mask failures. The validator itself has no staging or commit step.
+## Scout evidence
+
+Keep benchmark data, exports, temporary database files, credentials and browser traces out of staging. Use explicit paths. Keep the original Phase 6/ folder untouched. Verify the final range against the recorded baseline and include the final commit in the handoff after committing. See [Phase 07](phase-07.md).

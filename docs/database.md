@@ -24,3 +24,19 @@ No vector extension required. RLS was considered and deferred. The current conne
 Migration 0008 adds match_run and shortlist for a total of 32 application tables and nine migrations. Both reference confirmation by organization, brief and revision, with cascading deletion and nullable historical actor references. The run signature deduplicates the same principal, filters, policy, revision and evaluated state. The indexed timeline stores an as-of instant, zone, versions, cap, truncation, filter digest and safe option and check identifiers with reason codes. It excludes text, prices, documents and profiles. Shortlist keys add the public supplier reference and retain a publication version. A changed version must be explicitly saved again. Withdrawn references are suppressed at read time. Failed transactions roll back without a resumable run. Historical metadata remains until cascading deletion. No new retention job.
 
 Use both migration commands above. The disposable suite verifies installation twice and upgrades from three, five and eight migrations. The local service still enforces access in the application.
+## Phase 07 upgrade
+
+Migration 0009_scout adds eight application tables, bringing the total to 40 and the migration count to ten. Apply with `pnpm db:migrate` and `RELAY_TARGET=test pnpm db:migrate`. Existing databases retain all earlier tables and records. No backfill enables supplier participation.
+
+| Table | Stored boundary |
+|---|---|
+| inquiry | One buyer confirmation and supplier publication, workspace pair, named campaign, version, latest draft and sent pointers, current response and lifecycle |
+| inquiry_revision | Immutable per-thread revision, private DNA and two integrity digests |
+| inquiry_approval | One actor-bound decision per revision and recipient |
+| inquiry_delivery | Unique token and one receipt per approved revision, linked to the same recipient |
+| inquiry_response | Submitted revisions, unique sequence and idempotency key within a thread |
+| inquiry_event | Revision-scoped shared and buyer-only events including evaluation records |
+| scout_settings | Versioned workspace participation, restrictions and notification preferences |
+| scout_notice | Per-event workspace membership with read time |
+
+Foreign keys bind confirmed requirements and supplier passports. Membership deletion removes personal notices. Historical actor columns may become null. See [retention](privacy-and-security.md). Tests apply the full set twice and upgrade disposable databases at migration counts 3, 5, 8 and 9. No RLS policies were added or tested.

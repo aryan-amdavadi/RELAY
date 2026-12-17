@@ -80,3 +80,8 @@ The [intelligence gateway](intelligence-gateway.md) adds a separate, review-only
 ## Phase 06
 
 The confirmed requirement view mounts `src/features/matching`. Its POST handler at `/api/matching` reuses the workspace transaction. In `src/server/matching`, sources resolves the confirmed snapshot and authorized passports, pool retrieves and batches them, map projects applicable facts, service revalidates decisions and records stores references. `src/domain/matching` owns typed comparisons, aggregation, question selection and change explanations. It takes a clock explicitly. Neither AI nor semantic similarity decides a check. See the [field matrix and lifecycle](matching.md).
+## Phase 07
+
+[Scout](scout.md) extends the confirmed match view and workspace shell. The server page reads scoped data. The POST handler dispatches strict command schemas within the existing locked workspace transaction. Domain code computes coverage, disclosure, quotation arithmetic, response evidence and deterministic rechecks. The service layer owns authority, fresh publication resolution, approval, the unique receipt and audience-filtered histories. The recipient’s inbox advances in the same transaction as the ledger. No external worker, model or third-party communication is involved.
+
+Evidence flows from published facts to matching, through an individually approved request to a private supplier response, and into a separately reviewed evaluation event. There is no write path from that evaluation into a confirmed brief, public supplier record, order or payment.
