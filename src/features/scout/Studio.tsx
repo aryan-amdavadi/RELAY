@@ -1,3 +1,4 @@
+import { previewPrice } from "../../domain/pricing/preview";
 import { PricingFields, readTerms } from "../pricing/Terms";
 import { useState } from "react";
 import { states, type Reply, response } from "../../domain/scout/answers";
@@ -180,7 +181,13 @@ export function Studio({ d, act }: { d: View; act: Act }) {
           <pre>{JSON.stringify(preview, null, 2)}</pre>
           {preview.quote && (
             <pre>
-              {JSON.stringify(arithmetic(preview.quote, new Date().toISOString().slice(0, 10)), null, 2)}
+              {JSON.stringify(
+                preview.quote.terms
+                  ? previewPrice(preview.quote, b.destinations, new Date().toISOString())
+                  : arithmetic(preview.quote, new Date().toISOString().slice(0, 10)),
+                null,
+                2,
+              )}
             </pre>
           )}
           <button className="solid" value="submit">

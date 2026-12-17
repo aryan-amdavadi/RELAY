@@ -24,7 +24,7 @@ export function sourceTerms(q: Quote) {
     ["tax", q.taxIncluded],
     ["shipping", q.shippingIncluded],
   ] as const) {
-    if ((flag === "NO" || (!q.terms && flag !== "YES")) && q[key] !== null)
+    if (flag === "NO" || (!q.terms && flag !== "YES" && q[key] !== null))
       add(key + " inclusion", null, "UNRESOLVED");
   }
   return { ...t, extras, remainderIncluded: q.terms ? t.remainderIncluded : true };

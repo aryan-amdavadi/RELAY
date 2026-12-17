@@ -19,6 +19,19 @@ export function timing(x: Offer) {
   return new Date(expires).toISOString();
 }
 export function assess(raw: unknown): Decision {
+  if (
+    raw &&
+    typeof raw === "object" &&
+    "access" in raw &&
+    (raw.access === false || ("visible" in raw && raw.visible === false))
+  )
+    return {
+      state: raw.access === false ? "DENY" : "OMIT",
+      budget: "NOT_EVALUATED",
+      eligible: false,
+      reasons: [],
+      issues: [],
+    };
   const checked = offer.safeParse(raw);
   if (!checked.success) return withheld("REVIEW", "INVALID_AMOUNT");
   const x = checked.data,

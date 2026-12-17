@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { calculate } from "../../domain/pricing/calculate";
 import { offer, versions } from "../../domain/pricing/contracts";
 import { sourceTerms } from "../../domain/pricing/source";
 import { response } from "../../domain/scout/answers";
@@ -120,7 +121,9 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
           q.line === b.product &&
           q.unit === b.unit &&
           fields.quantity === b.quantity &&
-          (!b.personalization || !!fields.specifications),
+          (!(b.personalization || b.material) || !!fields.specifications) &&
+          !b.extra.some((k) => ["scope", "order scope"].includes(k.field)) &&
+          (!b.packSize || q.terms?.packSize === b.packSize),
         withdrawn: false,
         superseded: false,
         sameRevision: p.target.version === r.version,
@@ -143,7 +146,13 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
           conditions.length ||
           !match.complete ||
           match.fresh !== "CURRENT" ||
-          result.issues.some((i) => i.id !== "budget") ||
+          result.issues.some((i) => i.id !== "budget" || i.why.startsWith("Reconcile")) ||
+          check("delivery") === "FAIL" ||
+          check("budget") === "FAIL" ||
+          reply.answers.some(
+            (a) =>
+              a.state === "UNSUPPORTED" || (a.state === "CONFIRMED_BY_SUPPLIER" && a.value === "no"),
+          ) ||
           !deliveryScoped
         ),
         terms: sourceTerms(q),
@@ -151,9 +160,24 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
         responseEnd: reply.validThrough,
         selected: x.selected,
         requiredExtras: b.personalization
-          ? ["customization", "unique_names", "names", "personalization"]
+          ? ["customization", "unique names", "names", "personalization"]
           : [],
       });
+      const total = reply.answers.find((a) => a.id === "budget" && a.state === "CONFIRMED_BY_SUPPLIER");
+      if (total) {
+        try {
+          const cost = calculate(input);
+          if (
+            (cost.lower !== null && Number(total.value) < cost.lower) ||
+            (cost.upper !== null && Number(total.value) > cost.upper)
+          ) {
+            input.statedTotalMinor = Number(total.value);
+            input.openCondition = true;
+          }
+        } catch {
+          input.openCondition = true;
+        }
+      }
       return { input, conditions, result, q };
     };
     const { input, conditions, result, q } = derive(response.parse(a.payload), a.created, prior);

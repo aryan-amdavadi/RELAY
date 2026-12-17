@@ -21,9 +21,15 @@ export async function reevaluate(c: Context, raw: unknown) {
     if (!["budget", "delivery"].includes(k.id) || k.verdict === "FAIL") return k;
     const verdict = k.id === "budget" ? d.budget : d.arrival;
     if (
+      k.condition ||
+      ["STALE_CLAIM", "CONDITIONAL", "DISPUTED", "EXTERNAL_DEPENDENCY"].includes(k.reason)
+    )
+      return k;
+    if (
       verdict !== "FAIL" &&
       (verdict !== "PASS" ||
         row.input.openCondition ||
+        d.reasons.includes("DISCOUNT_UNCERTAIN") ||
         !row.input.terms.delivered ||
         d.reasons.includes("CONDITION_OPEN"))
     )

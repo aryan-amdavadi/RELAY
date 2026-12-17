@@ -93,7 +93,11 @@ export function Review({ d, act }: { d: View; act: Act }) {
     </>
   );
 }
-export function Result({ d }: { d: Pick<View, "current" | "visible" | "analysis" | "earlier" | "issues"> }) {
+export function Result({
+  d,
+}: {
+  d: Pick<View, "current" | "visible" | "analysis" | "earlier" | "issues">;
+}) {
   const r = d.current;
   return (
     <section className="entry">
@@ -135,7 +139,11 @@ export function Result({ d }: { d: Pick<View, "current" | "visible" | "analysis"
               <b>Nonbinding · minor units</b>
               <pre>{JSON.stringify(r.payload.quote, null, 2)}</pre>
               <p>
-                {d.analysis?.pricing?.complete ? "Declared complete" : "Pricing incomplete or expired"}
+                {r.payload.quote.terms
+                  ? "Structured quotation · review the delivery basis, charges and expiry"
+                  : d.analysis?.pricing?.complete
+                    ? "Declared complete"
+                    : "Pricing incomplete or expired"}
               </p>
             </>
           ) : (

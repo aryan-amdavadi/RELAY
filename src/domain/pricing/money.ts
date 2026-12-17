@@ -23,11 +23,28 @@ export function display(amount: number | null, currency: string): string {
     (places ? "." + (n % factor).toString().padStart(places, "0") : "")
   );
 }
-export function count(x: Offer, basis: Charge["basis"]) {
+export type CostInput = Pick<
+  Offer,
+  | "terms"
+  | "currency"
+  | "destinations"
+  | "quoteQuantity"
+  | "buyerQuantity"
+  | "now"
+  | "unitMinor"
+  | "baseMinor"
+  | "statedTotalMinor"
+  | "selected"
+  | "requiredExtras"
+>;
+export function count(x: CostInput, basis: Charge["basis"]) {
   const q = x.quoteQuantity;
   if (q !== x.buyerQuantity) throw Error("QUANTITY_MISMATCH");
   if (basis === "PIECE") return q;
-  if (basis === "DESTINATION") return x.destinations.length;
+  if (basis === "DESTINATION") {
+    if (!x.destinations.length) throw Error("DESTINATION_MISSING");
+    return x.destinations.length;
+  }
   if (basis === "BATCH" || basis === "PACK") {
     const size = basis === "PACK" ? x.terms.packSize : x.terms.batchSize;
     if (!size || q % size) throw Error("MULTIPLE_UNCLEAR");
@@ -35,11 +52,13 @@ export function count(x: Offer, basis: Charge["basis"]) {
   }
   return 1;
 }
-export function extend(x: Offer) {
+export function extend(x: CostInput) {
   if (!(x.currency in digits)) throw Error("UNSUPPORTED_CURRENCY");
   const t = x.terms,
     q = x.quoteQuantity;
   if (t.minimum && q < t.minimum) throw Error("MINIMUM_ORDER");
+  if (t.tierMode && !t.tiers.length) throw Error("AMBIGUOUS_TIERS");
+  if (t.packSize && q % t.packSize) throw Error("MULTIPLE_UNCLEAR");
   const multiplier = count(x, t.basis);
   const rows: { quantity: number; unit: number; amount: number }[] = [];
   const add = (n: number, p: number) =>

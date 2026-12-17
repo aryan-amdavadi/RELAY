@@ -1,4 +1,4 @@
-import type { Offer } from "./contracts";
+import type { CostInput } from "./money";
 import { checked, count, divide, extend } from "./money";
 export type Step = {
   key: string;
@@ -10,7 +10,7 @@ export type Step = {
   source: string;
   detail: string;
 };
-export function calculate(x: Offer) {
+export function calculate(x: CostInput) {
   const { base, rows } = extend(x);
   const trace: Step[] = rows.map((r, i) => ({
     key: "Product " + (i + 1),
@@ -29,7 +29,9 @@ export function calculate(x: Offer) {
     hi: bigint | null = lo;
   let advance = 0n,
     exposure = 0n,
-    noFloor = false;
+    noFloor = false,
+    advanceUnknown = false,
+    exposureUnknown = false;
   const deferred: string[] = [];
   const charges = x.terms.extras.slice();
   if (!x.terms.remainderIncluded)
@@ -46,10 +48,11 @@ export function calculate(x: Offer) {
       condition: "",
     });
   for (const [i, c] of charges.entries()) {
-    const key = c.key
+    const normalized = c.key
       .trim()
       .toLowerCase()
       .replace(/[ _-]+/g, " ");
+    const key = ["freight", "shipping", "delivery"].includes(normalized) ? "freight" : normalized;
     if (seen.has(key)) throw Error("DUPLICATE_CHARGE");
     seen.add(key);
     const d = c.disposition;
@@ -84,9 +87,13 @@ export function calculate(x: Offer) {
       low: number | null = 0,
       high: number | null = 0;
     if (c.condition) reasons.add("CONDITION_OPEN");
+    if (d === "NOT_APPLICABLE" && (c.required || x.requiredExtras.includes(key)))
+      throw Error("INCLUSION_CONFLICT");
     if (["ADVANCE", "REFUNDABLE", "CASHBACK", "PENALTY"].includes(d)) {
       if (a === null || a !== b || c.condition) {
         deferred.push(c.key);
+        if (d === "ADVANCE") advanceUnknown = true;
+        if (d === "REFUNDABLE") exposureUnknown = true;
         reasons.add("CONDITION_OPEN");
       } else {
         units = count(x, c.basis);
@@ -129,10 +136,11 @@ export function calculate(x: Offer) {
         d === "UNRESOLVED" || (d === "OPTIONAL" && (c.required || x.requiredExtras.includes(key)));
       const multiply = (value: number | null) =>
         value === null || unresolved ? null : checked(BigInt(value) * BigInt(units));
-      low = multiply(a);
+      low = c.condition ? null : multiply(a);
       high = multiply(b);
       lo += BigInt(low ?? 0);
       hi = hi === null || high === null ? null : hi + BigInt(high);
+      if (low === null && high !== null) reasons.add("CONDITION_OPEN");
       if (high === null) {
         missing.push(c.key);
         reasons.add("UNPRICED_MANDATORY");
@@ -154,9 +162,9 @@ export function calculate(x: Offer) {
     upper = hi === null ? null : checked(hi);
   if (upper !== null && advance > BigInt(upper)) throw Error("ADVANCE_EXCEEDS_TOTAL");
   const cash = {
-    advance: checked(advance),
-    refundable: checked(exposure),
-    balance: lower !== null && lower === upper ? checked(lo - advance) : null,
+    advance: advanceUnknown ? null : checked(advance),
+    refundable: exposureUnknown ? null : checked(exposure),
+    balance: !advanceUnknown && lower !== null && lower === upper ? checked(lo - advance) : null,
     deferred,
   };
   const stated = x.statedTotalMinor;

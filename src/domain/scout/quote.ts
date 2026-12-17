@@ -32,6 +32,14 @@ export const quote = z.strictObject({
 });
 export type Quote = z.infer<typeof quote>;
 export function arithmetic(q: Quote, date: string) {
+  if (q.terms)
+    return {
+      issues: [] as string[],
+      missing: [],
+      expired: !!q.validUntil && q.validUntil < date,
+      complete: false,
+      calculated: null,
+    };
   const issues: string[] = [],
     missing = breakdown.filter((k) => q[k] === null);
   const sum = breakdown.reduce((s, k) => s + (q[k] ?? 0), 0);

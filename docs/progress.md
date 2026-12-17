@@ -197,3 +197,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Mounted private offer review on actual responses with trace, expiry, blockers and cost disclosures. Added scoped failure and refresh paths.
 - 17. Whole-scope price ordering, three-card paging, private options and tied price explanations from the confirmed requirement.
 - 18. Added buyer-only prior revision changes, safe percentage handling and fresh JSON and print review.
+- 18a. Reused the price calculator in supplier preview, guarded contradictory declarations, deposit unknowns, missing conversions and fee aliases. Added permutation and increase invariants.

@@ -228,3 +228,36 @@ it("explains changes only on a comparable basis without dividing by zero", () =>
   expect(changes(example({ scope: "other" }), next).difference).toBeNull();
   expect(changes(example({ currency: "USD" }), next).difference).toBeNull();
 });
+import { previewPrice } from "./preview";
+it("uses identical extension and missing amounts in supplier preview and buyer calculation", () => {
+  const draft = quote.parse({
+    ...line,
+    unitPrice: 26000,
+    terms: { schema: 1, remainderIncluded: true, extras: [extra("freight", null)] },
+  });
+  expect(previewPrice(draft, ["Ahmedabad"], example().now)).toMatchObject({
+    lower: 3900000,
+    upper: null,
+    missing: ["freight"],
+  });
+  expect(previewPrice({ ...draft, shipping: 200 }, [], example().now)).toEqual({
+    review: "DUPLICATE_CHARGE",
+  });
+  expect(price([extra("due", null, "ADVANCE"), extra("bond", null, "REFUNDABLE")]).cash).toMatchObject({
+    balance: null,
+    advance: null,
+    refundable: null,
+  });
+  expect(display(-51, "INR")).toBe("−₹0.51");
+  expect(price([extra("service", 5, "WAIVED")]).lower).toBe(4350000);
+  expect(price([extra("shipping", 10, "EXTRA", "BATCH")], {}, { batchSize: 50 }).lower).toBe(4350030);
+});
+it("does not promote missing facts, alter totals on permutation, or let mandatory increases reduce the amount", () => {
+  for (let n = 0; n < 31; n++) {
+    const fees = [extra("paper", n), extra("freight", n + 1), extra("tax", 100, "INCLUDED")];
+    const base = price(fees).lower!;
+    expect(price([...fees].reverse()).lower).toBe(base);
+    expect(price([...fees, extra("handling", n)]).lower).toBeGreaterThanOrEqual(base);
+    expect(assess(example({}, { extras: [...fees, extra("handling", null)] })).eligible).toBe(false);
+  }
+});
