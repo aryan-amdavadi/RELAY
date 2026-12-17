@@ -443,3 +443,61 @@ it("allows only one concurrent campaign entry even under different names", async
     await cleanup();
   }
 });
+import { brief } from "./scout-fixtures";
+import { matching } from "../../src/server/matching/service";
+import { limits } from "../../src/domain/scout/lifecycle";
+
+it("serializes two distinct approvals racing for the last workspace delivery", async () => {
+  const { a, x, cleanup } = await setup();
+  try {
+    const issue = async () => {
+      const { id } = await brief(a);
+      return run(a, async (c) => {
+        const target = { ...x, id };
+        const result = await matching(c, { action: "start", id, revision: 2, version: 3, limit: 50 });
+        const d = await create(c, { target: { ...target, run: result.run, state: result.state } });
+        return approve(c, { id: d.id, version: 1, digest: d.digest, explicit: true });
+      });
+    };
+    const send = (proof: Awaited<ReturnType<typeof issue>>) => run(a, (c) => dispatch(c, proof));
+    for (let i = 1; i < limits.workspace; i++) await send(await issue());
+    const competing = [await issue(), await issue()];
+    const done = await Promise.allSettled(competing.map(send));
+    expect(done.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    expect(done.find((x) => x.status === "rejected")?.reason).toMatchObject({ status: 429 });
+    const count = await run(a, (c) =>
+      c.db.query("select count(*)::int n from inquiry_delivery d join inquiry i on d.inquiry=i.id where i.org=$1", [c.org]),
+    );
+    expect(count.rows[0].n).toEqual(limits.workspace);
+  } finally {
+    await cleanup();
+  }
+}, 60000);
+
+it("preserves a private draft quote, corrections, missing shipping and original response provenance", async () => {
+  const { a, s, d, send, cleanup } = await prepared();
+  try {
+    await send();
+    const { product, quantity, unit, currency } = d.visible.fields;
+    const quote = { line: product, quantity, unit, currency, base: 1200000, tax: 0,
+      total: 1200000, shipping: null, validUntil: "2099-01-01" };
+    const data = { quote, answers: [{ id: "budget", state: "CONFIRMED_BY_SUPPLIER", value: "1200000" }] };
+    const submit = (version: number, operation: string, amount = 1200000) => run(s, (c) =>
+      respond(c, { id: d.id, version, operation, request: crypto.randomUUID(),
+        data: { ...data, quote: { ...quote, total: amount } } }),
+    );
+    await submit(3, "save");
+    expect((await run(s, (c) => detail(c, { id: d.id, side: "supplier" }))).draft).toMatchObject(data);
+    const record = () => run(a, (c) => exportRecord(c, { id: d.id, side: "buyer" }));
+    expect((await record()).responses).toHaveLength(0);
+    await submit(4, "submit");
+    await submit(5, "submit", 1250000);
+    const result = await run(a, (c) => evaluateReply(c, { id: d.id, version: 6, response: 2, reviewed: true }));
+    expect(result.pricing?.missing).toContain("shipping");
+    expect(result.issues.some(i => i.why.includes("previous total"))).toBe(true);
+    expect(result.remaining).toContain("budget");
+    expect((await record()).responses.map(x => x.payload.quote.total)).toEqual([1200000, 1250000]);
+  } finally {
+    await cleanup();
+  }
+});
