@@ -256,3 +256,7 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 23. Measured bounded search and 10k retrieval, compared three offers and retained substring search alongside an indexed exact-ID filter with the same visibility rules. Prioritized whole-supplier baselines before split traversal and retained provable partial budget failures.
 
 - 24. Completed integrated validation on 7116f4b, with 257 unit, 105 PostgreSQL, 39 browser and 207 overlapping security tests, all evaluators and no reported skips. See [assumptions, measured limitations and launch blockers](coalition.md). The sanitized local ledger reconciles gates to commits. Stop here pending separate authorization.
+
+## Phase 10 · Fulfillment simulation
+
+- 01. Verified 96f2a8c, baseline gate, validator failure sentinel and source coverage. [Simulation guide](simulation.md) records schedule semantics and benchmark methodology.
