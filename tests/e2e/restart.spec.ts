@@ -34,7 +34,16 @@ test("PostgreSQL draft and session survive a production server restart", async (
     for (let pass = 0; pass < 2; pass++) {
       const server = spawn(
         process.execPath,
-        ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", port],
+        [
+          "node_modules/next/dist/bin/next",
+          "start",
+          "--hostname",
+          "127.0.0.1",
+          "--port",
+          port,
+          "--keepAliveTimeout",
+          "1000",
+        ],
         {
           env: { ...process.env, RELAY_ORIGIN: url, RELAY_TARGET: "test" },
           stdio: "ignore",
@@ -63,7 +72,10 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await page.locator("#draft").fill("150 boxes in Ahmedabad under ₹45000 within 12 days");
           await page.getByRole("button", { name: "Analyze requirement" }).click();
           const print = page.locator("form").filter({ hasText: "Is printing required?" });
+          await expect(print.locator("select")).toBeVisible();
+          await expect(page.getByLabel("Active workspace")).toBeEnabled();
           await print.locator("select").selectOption("Optional");
+          await expect(print.getByRole("button", { name: "Apply" })).toBeEnabled();
           await print.getByRole("button", { name: "Apply" }).click();
           await expect(page.getByText("Revision history · 2")).toBeVisible();
           await page.getByRole("button", { name: "Review complete brief" }).click();
@@ -130,10 +142,18 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await expect(page.getByText(/Previous run is stale/)).toHaveCount(0);
         }
       } finally {
-        if (server.exitCode === null) {
-          const exited = once(server, "exit");
-          server.kill("SIGTERM");
-          await exited;
+        try {
+          // Leave both documents before graceful shutdown. Preserve both browser
+          // contexts, including cookies, for the next process.
+          await Promise.all(
+            [page, seller].map((p) => (p.isClosed() ? undefined : p.goto("about:blank"))),
+          );
+        } finally {
+          if (server.exitCode === null && server.signalCode === null) {
+            const exited = once(server, "exit");
+            server.kill("SIGTERM");
+            await exited;
+          }
         }
       }
     }
