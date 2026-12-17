@@ -12,7 +12,12 @@ export const creation = z.strictObject({
   campaign: z.string().trim().min(1).max(80).default("Supplier review"),
   settings: options.prefault({}),
 });
-export async function create(c: Context, raw: unknown, now = new Date()) {
+export async function create(
+  c: Context,
+  raw: unknown,
+  now = new Date(),
+  binding?: import("../../domain/coalition/brief").Binding,
+) {
   const { target: x, campaign, settings } = creation.parse(raw);
   const l = await live(c, x, now);
   const scope = [c.org, x.id, x.revision, campaign];
@@ -24,11 +29,11 @@ export async function create(c: Context, raw: unknown, now = new Date()) {
   const {
     rows: [r],
   } = await c.db.query<Thread>(
-    "insert into inquiry(org,brief,number,campaign,actor,recipient,profile,publication,target) values($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict do nothing returning *",
-    [...scope, c.uid, l.recipient, l.profile, l.row.publication, x],
+    "insert into inquiry(org,brief,number,campaign,actor,recipient,profile,publication,target,scope) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) on conflict do nothing returning *",
+    [...scope, c.uid, l.recipient, l.profile, l.row.publication, x, binding?.scope ?? "whole"],
   );
   ensure(r, 409);
-  return revise(c, r, l, settings);
+  return revise(c, r, l, settings, false, {}, undefined, binding);
 }
 export const action = key.extend({ operation: z.enum(["review", "decline", "close", "cancel"]) });
 export async function change(c: Context, raw: unknown) {

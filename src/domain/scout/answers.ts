@@ -1,3 +1,4 @@
+import { declaration } from "../coalition/model";
 import { quote } from "./quote";
 import { z } from "zod";
 import type { Preview } from "./disclosure";
@@ -21,6 +22,7 @@ const answer = z
   })
   .refine((a) => a.state !== "CONDITIONAL" || !!a.condition);
 export const response = z.strictObject({
+  declaration: declaration.optional(),
   quote: quote.optional(),
   answers: z.array(answer).max(24),
   limitations: plain.default(""),

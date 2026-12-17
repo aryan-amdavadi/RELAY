@@ -19,7 +19,7 @@ export function Review({ d, act }: { d: View; act: Act }) {
       ))}
       {["DRAFT", "APPROVED"].includes(d.state) && (
         <>
-          {!d.delivered && (
+          {!d.visible.coalition && !d.delivered && (
             <details>
               <summary>Edit questions and disclosure</summary>
               <form

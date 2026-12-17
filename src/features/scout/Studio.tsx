@@ -1,3 +1,4 @@
+import { Declaration, readDeclaration } from "../coalition/Declaration";
 import { previewPrice } from "../../domain/pricing/preview";
 import { PricingFields, readTerms } from "../pricing/Terms";
 import { useState } from "react";
@@ -49,6 +50,7 @@ export function Studio({ d, act }: { d: View; act: Act }) {
             : undefined;
           const data = response.parse({
             answers,
+            ...(d.visible.coalition ? { declaration: readDeclaration(f) } : {}),
             limitations: value("limitations"),
             validThrough: value("validThrough") || null,
             quote: commercial,
@@ -67,6 +69,7 @@ export function Studio({ d, act }: { d: View; act: Act }) {
       }}
     >
       <h2>Response studio</h2>
+      {d.visible.coalition && <Declaration saved={saved?.declaration} day={d.visible.coalition.day} />}
       <p>
         Supplier declaration only. Leave unknown answers blank. Give dates as YYYY-MM-DD and ranges as
         start/end. Amounts in {b.currency} minor units.

@@ -5,6 +5,7 @@ export function inScope(v: Preview, r: Reply) {
   const q = r.quote,
     b = v.fields;
   return (
+    (!r.declaration || !!v.coalition) &&
     validate(v, r) &&
     (!q ||
       (q.line === b.product &&

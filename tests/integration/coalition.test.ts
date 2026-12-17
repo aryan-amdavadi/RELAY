@@ -51,3 +51,68 @@ it("rebuilds decisions on save, rejects stale and forged commands and preserves 
   expect((await request({ operation: "refresh", head: 2 })).changed).toBe(true);
   expect((await request({ operation: "archive", head: 2 })).head).toBe(3);
 });
+
+import { approve } from "../../src/server/scout/approval";
+import { dispatch } from "../../src/server/scout/dispatch";
+import { detail } from "../../src/server/scout/inbox";
+import { respond } from "../../src/server/scout/responses";
+import { withdraw } from "../../src/server/scout/evaluate";
+import { sample } from "../../src/domain/coalition/sample";
+it("isolates unsent drafts, reconciles only the exact approved response and revokes on withdrawal", async () => {
+  const { a, s, x, cleanup } = await setup();
+  const recipe = { coordination: 0 };
+  const request = (data: object) => run(a, (c) => plans(c, { id: x.id, ...data }));
+  const search = async () => {
+    const { source } = await request({ operation: "preview", recipe });
+    const input = { recipe, stamp: source!.stamp, confirmed: true, filters: { suppliers: [x.ref] } };
+    const { result } = await request({ ...input, operation: "search" });
+    return { source: source!, input, p: result!.plans[0] };
+  };
+  try {
+    const { source, input, p } = await search();
+    await request({
+      ...input,
+      operation: "save",
+      head: 0,
+      choice: p.choice,
+      selection: p.assignments.map(({ id, count }) => ({ id, count })),
+    });
+    const { threads } = await request({ operation: "draft", head: 1 });
+    const id = threads![0];
+    expect((await request({ operation: "draft", head: 1 })).threads).toEqual(threads);
+    const d = await run(a, (c) => detail(c, { id, side: "buyer" }));
+    expect(d.visible.coalition?.quantity).toBe(150);
+    expect(d.delivered).toBe(false);
+    expect(JSON.stringify(d.visible)).not.toMatch(/budget|4500000|supplierId|other participants/i);
+    await expect(run(s, (c) => detail(c, { id, side: "supplier" }))).rejects.toThrow();
+    const auth = { id, version: d.version, digest: d.review!.digest, explicit: true };
+    await expect(run(a, (c) => approve(c, auth, new Date(Date.now() + 86400000)))).rejects.toThrow();
+    const grant = await run(a, (c) => approve(c, auth));
+    await run(a, (c) => dispatch(c, grant));
+    const v = await run(s, (c) => detail(c, { id, side: "supplier" }));
+    const o = sample(source.graph.tasks[0], "lab");
+    o.quote!.terms!.end = "2099-01-01T00:00:00Z";
+    const data = {
+      answers: v.visible.questions.map((q) => ({
+        id: q.id,
+        state: "CONFIRMED_BY_SUPPLIER",
+        value: "yes",
+      })),
+      quote: o.quote,
+      declaration: o.terms,
+    };
+    const reply = { id, version: v.version, request: crypto.randomUUID(), operation: "submit", data };
+    await expect(
+      run(s, (c) => respond(c, { ...reply, data: { ...data, quote: { ...o.quote, quantity: 75 } } })),
+    ).rejects.toThrow();
+    await run(s, (c) => respond(c, reply));
+    await expect(request({ operation: "read", head: 1 })).rejects.toThrow();
+    const next = await search();
+    expect(next.p.assignments[0].participation).toBe("declared");
+    expect(next.p.status, JSON.stringify(next.p.issues)).toBe("eligible");
+    await run(s, (c) => withdraw(c, { id, version: v.version + 1 }));
+    expect((await search()).p).toBeUndefined();
+  } finally {
+    await cleanup();
+  }
+});

@@ -21,6 +21,7 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
     [message, say] = useState(""),
     [dirty, mark] = useState(false),
     [epoch, advance] = useState(0);
+  const [threads, link] = useState<string[]>([]);
   const active = useRef<AbortController | null>(null);
   const request = useCallback(
     async (operation: string, values: object = {}) => {
@@ -46,6 +47,7 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
         const r: Response = await res.json();
         if (a.signal.aborted) return;
         version(r.head);
+        link(r.threads ?? []);
         open(r.current);
         say(
           operation === "save"
@@ -73,6 +75,7 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
           fail((e as Error).message);
           show(undefined);
           set(undefined);
+          link([]);
           open(undefined);
           say("");
         }
@@ -135,9 +138,29 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
         </div>
       )}
       {message && <p role="status">{message}</p>}
+      {threads.length > 0 && (
+        <section>
+          <h3>Unsent task inquiries</h3>
+          {threads.map((id, i) => (
+            <p key={id}>
+              <a href={"/inquiries?side=buyer&id=" + id}>Review task draft {i + 1}</a>
+            </p>
+          ))}
+        </section>
+      )}
       {saved && (
         <section>
           <h3>Saved plan · revision {head}</h3>
+          <p>
+            Prepare up to five task drafts. Each recipient sees its own work, specifications, location
+            and quantity only after separate approval and internal delivery.
+          </p>
+          <button
+            disabled={busy || saved.selection.length > 5}
+            onClick={() => request("draft", { head })}
+          >
+            Draft task inquiries
+          </button>
           <p>
             Saved {saved.savedAt} · checked {saved.asOf}
           </p>

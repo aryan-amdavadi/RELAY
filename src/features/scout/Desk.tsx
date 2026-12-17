@@ -154,6 +154,17 @@ export function Desk({
               <p>Response deadline · {d.visible.due ?? "Not specified"}</p>
               <h3>Shared requirements</h3>
               <pre>{JSON.stringify(d.visible.fields, null, 2)}</pre>
+              {d.visible.coalition && (
+                <>
+                  <h3>Task disclosure</h3>
+                  <pre>{JSON.stringify(d.visible.coalition, null, 2)}</pre>
+                  {buyer && d.review && (
+                    <a href={"/coalitions?brief=" + d.review.plan.target.id}>
+                      Recheck in coalition planner
+                    </a>
+                  )}
+                </>
+              )}
               {d.visible.questions.map((q) => (
                 <p key={q.id}>
                   <b>{q.category}</b> · {q.prompt}
@@ -187,7 +198,7 @@ export function Desk({
             {d.delivered && (
               <section className="panel block-pad">
                 <Result d={d} />
-                {buyer && d.current?.payload.quote && d.review && (
+                {!d.visible.coalition && buyer && d.current?.payload.quote && d.review && (
                   <a href={"/inquiries?offers=" + d.review.plan.target.id + "&only=" + d.id}>
                     Review delivered cost
                   </a>
@@ -202,19 +213,23 @@ export function Desk({
                     )}
                   </>
                 )}
-                {buyer && d.current && !end && !["APPROVED", "DRAFT"].includes(d.state) && (
-                  <div className="tools">
-                    <button
-                      className="solid"
-                      onClick={() => act("evaluateReply", { reviewed: true, response: d.response })}
-                    >
-                      Reevaluate reviewed answers
-                    </button>
-                    <button className="outline" onClick={() => act("follow")}>
-                      Draft follow-up
-                    </button>
-                  </div>
-                )}
+                {!d.visible.coalition &&
+                  buyer &&
+                  d.current &&
+                  !end &&
+                  !["APPROVED", "DRAFT"].includes(d.state) && (
+                    <div className="tools">
+                      <button
+                        className="solid"
+                        onClick={() => act("evaluateReply", { reviewed: true, response: d.response })}
+                      >
+                        Reevaluate reviewed answers
+                      </button>
+                      <button className="outline" onClick={() => act("follow")}>
+                        Draft follow-up
+                      </button>
+                    </div>
+                  )}
                 {evaluation && (
                   <div role="status">
                     <h3>Changed checks</h3>

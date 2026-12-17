@@ -43,6 +43,7 @@ export async function live(c: Context, raw: unknown, now: Date) {
     t,
     profile: supplier.profile,
     recipient: supplier.recipient,
+    rules: policy.parse(supplier.settings),
     preference: policy.parse(supplier.settings).preference,
   };
 }

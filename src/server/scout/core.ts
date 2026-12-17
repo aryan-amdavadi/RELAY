@@ -9,6 +9,7 @@ import type { Plan } from "../../domain/scout/builder";
 import type { Preview } from "../../domain/scout/disclosure";
 import { fingerprint } from "../intelligence/dna";
 export type Thread = {
+  scope: string;
   id: string;
   org: string;
   brief: string;
@@ -31,7 +32,13 @@ export type Thread = {
   blocked: boolean;
   updated: Date;
 };
-export type Snapshot = { plan: Plan; visible: Preview; preference: string; response: number };
+export type Snapshot = {
+  binding?: import("../../domain/coalition/brief").Binding;
+  plan: Plan;
+  visible: Preview;
+  preference: string;
+  response: number;
+};
 export type Side = "buyer" | "supplier";
 export const key = z.strictObject({ id: z.uuid(), version: z.int().positive() });
 export type Key = z.infer<typeof key>;

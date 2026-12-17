@@ -244,3 +244,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 17. Rendered actual allocations, charge provenance, deposit exposure, time bounds, custody and evidence gaps.
 
 - 18. Added bounded side-by-side comparison, whole-order references, save, revision differences, refresh, archive and authorized export.
+
+- 19. Bound unsent, recipient-specific Scout drafts to saved revisions and rechecked approvals, response quantities, declarations and withdrawal. Up to five tasks per draft operation.

@@ -12,6 +12,7 @@ import { recipe, propose, localDay } from "../../domain/coalition/decompose";
 import { seeds } from "../../domain/coalition/candidates";
 import { topology } from "../../domain/coalition/graph";
 import { project } from "../pricing/project";
+import { reconcile } from "./evidence";
 import { assess } from "../../domain/pricing/assess";
 export const proposal = z.strictObject({ id: z.uuid(), recipe: recipe.prefault({}) });
 export async function context(c: Context, raw: unknown, edit = false, now = new Date()) {
@@ -54,6 +55,7 @@ export async function context(c: Context, raw: unknown, edit = false, now = new 
   const options = graph.tasks.flatMap((task) =>
     active.flatMap((p) => seeds(task, p, scope).slice(0, 1)),
   );
+  await reconcile(c, id, graph.revision, options, t.asOf);
   const offers = await project(c, { brief: id }, () => now);
   const baseline = offers.entries.map((e) => ({
     name: e.name,

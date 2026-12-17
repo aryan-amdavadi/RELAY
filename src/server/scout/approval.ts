@@ -2,7 +2,8 @@ import { logEvent } from "./events";
 import { z } from "zod";
 import { build, options } from "../../domain/scout/builder";
 import { preview } from "../../domain/scout/disclosure";
-import { purposeAllowed } from "../../domain/scout/planning";
+import { localDay } from "../../domain/coalition/decompose";
+import { eligible, purposeAllowed } from "../../domain/scout/planning";
 import { ref } from "../../domain/matching/contracts";
 import { fingerprint } from "../intelligence/dna";
 import { ensure, type Context } from "../services/access";
@@ -19,6 +20,7 @@ export async function revise(
   follow = false,
   prompts: Record<string, string> = {},
   commercial?: ReturnType<typeof questions>,
+  binding?: import("../../domain/coalition/brief").Binding,
 ) {
   const settings = options.parse(raw);
   ensure(settings.purpose === "RESPONSE_FOLLOW_UP" ? follow : !follow, 422);
@@ -49,7 +51,67 @@ export async function revise(
     422,
   );
   const visible = preview(plan, l.b, l.row.checks, l.row.name);
-  if (commercial) {
+  if (binding) {
+    const b = binding.brief;
+    ensure(
+      r.scope === binding.scope &&
+        eligible(
+          l.rules,
+          { ...l.b, quantity: b.quantity, unit: b.unit },
+          l.intent.fields.category.value,
+          l.t.asOf,
+        ),
+      403,
+    );
+    visible.coalition = b;
+    visible.fields = {
+      product: b.product,
+      unit: b.unit,
+      quantity: b.quantity,
+      currency: l.b.currency,
+      packSize: undefined,
+      destinations: [b.location],
+    };
+    const prompts = [
+      "Can you meet this exact process, yield, quality, format and quantity at the stated site?",
+      "Can you meet these transfer, custody and calendar requirements? Include inbound charges separately for each incoming lot.",
+      "Does your scoped quote include all mandatory work and outbound charges, excluding separately declared inbound transfers?",
+    ];
+    plan.asks = prompts.map((prompt, i) => ({
+      id: "task_" + i,
+      ids: ["task"],
+      category: ["specification", "transfer", "cost"][i],
+      prompt,
+      supplier: l.row.ref,
+      reason: ["TASK_SCOPE"],
+      reference: ["task"],
+      kind: "BOOLEAN",
+      priority: i + 1,
+      required: true,
+      source: "RULES_V1",
+      status: "OPEN",
+    }));
+    visible.questions = plan.asks.map(({ id, category, prompt, kind, required }) => ({
+      id,
+      category,
+      prompt,
+      kind,
+      required,
+    }));
+    plan.open = plan.covered = plan.asks.length;
+    plan.matrix = plan.asks.map((a) => ({
+      id: a.id,
+      status: "COVERED",
+      question: a.id,
+      reason: a.reason[0],
+    }));
+    visible.commercial = [
+      "all mandatory charges",
+      "separate inbound cost per lot",
+      "validity",
+      "production and transit days",
+    ];
+  } else if (commercial) {
     ensure(follow && commercial.length > 0 && commercial.length <= 24, 422);
     plan.asks = commercial.map((q, i) => ({
       id: "commercial_" + i,
@@ -92,7 +154,13 @@ export async function revise(
     ensure(visible.questions.length, 422);
     for (const q of visible.questions) if (prompts[q.id]) q.prompt = prompts[q.id] + " " + q.prompt;
   }
-  const dna: Snapshot = { plan, visible, response: r.response, preference: l.preference };
+  const dna: Snapshot = {
+    ...(binding ? { binding } : {}),
+    plan,
+    visible,
+    response: r.response,
+    preference: l.preference,
+  };
   const digest = fingerprint(dna);
   await c.db.query(
     "insert into inquiry_revision(inquiry,revision,actor,dna,digest,disclosure) values($1,$2,$3,$4,$5,$6)",
@@ -110,7 +178,7 @@ export async function revise(
 export async function edit(c: Context, raw: unknown, now = new Date()) {
   const x = edits.parse(raw),
     r = await lock(c, x.id, "buyer", x.version);
-  ensure(["DRAFT", "APPROVED"].includes(r.state) && !r.sent, 409);
+  ensure(r.scope === "whole" && ["DRAFT", "APPROVED"].includes(r.state) && !r.sent, 409);
   const l = await live(c, r.target, now);
   await c.db.query(
     "update inquiry set version=version+1,revision=revision+1,state='DRAFT',updated=now() where id=$1",
@@ -130,6 +198,27 @@ export async function current(c: Context, r: Thread, digest: string, now: Date) 
       l.preference === s.dna.preference,
     409,
   );
+  if (r.scope !== "whole") {
+    const b = s.dna.binding;
+    const { rows } = await c.db.query(
+      "select digest,lifecycle from coalition_plan where org=$1 and brief=$2 and number=$3 order by revision desc limit 1",
+      [c.org, r.brief, r.number],
+    );
+    ensure(
+      b &&
+        b.scope === r.scope &&
+        b.brief.day === localDay(l.t.asOf, l.t.timeZone) &&
+        rows[0]?.digest === b.digest &&
+        rows[0].lifecycle === "reviewed" &&
+        eligible(
+          l.rules,
+          { ...l.b, quantity: b.brief.quantity, unit: b.brief.unit },
+          l.intent.fields.category.value,
+          l.t.asOf,
+        ),
+      409,
+    );
+  }
   ensure(!p.settings.due || p.settings.due >= l.t.asOf.slice(0, 10), 409);
   return s;
 }

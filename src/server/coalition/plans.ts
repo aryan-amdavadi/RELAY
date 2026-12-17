@@ -1,3 +1,4 @@
+import { inquire } from "./inquiries";
 import { z } from "zod";
 import { ensure, type Context } from "../services/access";
 import { context, proposal, verify, type Source } from "./context";
@@ -35,7 +36,7 @@ export const command = z.discriminatedUnion("operation", [
     selection: snapshot.shape.selection,
   }),
   z.strictObject({
-    operation: z.enum(["read", "export", "archive", "refresh"]),
+    operation: z.enum(["read", "export", "archive", "refresh", "draft"]),
     id: z.uuid(),
     head: units,
   }),
@@ -147,6 +148,7 @@ async function operate(c: Context, raw: unknown, cancel = () => false) {
     return { candidate, count: p.count };
   });
   const plan = evaluate(current.graph, parts, current.scope, current.asOf);
+  if (op === "draft") return { head, threads: await inquire(c, current, parts, row.digest) };
   const previous =
     prior?.body?.stamp === current.stamp && prior.digest === fingerprint(prior.body)
       ? snapshot.parse(prior.body)
@@ -184,6 +186,7 @@ async function operate(c: Context, raw: unknown, cancel = () => false) {
 type Outcome = Awaited<ReturnType<typeof operate>>;
 export type Response = {
   head: number;
+  threads?: string[];
   digest?: string;
   changed?: boolean;
   archived?: boolean;

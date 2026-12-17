@@ -54,6 +54,7 @@ export function preview(plan: Plan, b: Buyer, checks: Check[], name: string) {
       mandatory: k.mandatory,
     }));
   return {
+    ...({} as { coalition?: import("../coalition/brief").TaskBrief }),
     reference: plan.id,
     revision: plan.revision,
     recipient: name,

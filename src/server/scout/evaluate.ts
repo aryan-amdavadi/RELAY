@@ -15,7 +15,7 @@ export async function latest(c: Context, r: Thread) {
   return rows.rows;
 }
 export async function inspect(c: Context, r: Thread, now: Date) {
-  ensure(r.active && !terminal(r.state) && r.sent === r.revision, 409);
+  ensure(r.scope === "whole" && r.active && !terminal(r.state) && r.sent === r.revision, 409);
   const entries = await evidence(c, r),
     item = entries[0];
   ensure(item && item.revision === r.sent && item.number === r.response, 409);
