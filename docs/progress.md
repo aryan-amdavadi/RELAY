@@ -292,3 +292,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Added private Simulate fulfillment route, bounded same-origin POST, baseline, explicit disruption controls, refresh, cancellation and versioned save.
 
 - 17. Added causal timelines, text tables, explicit assumption and sensitivity details and the isolated synthetic pickup and sampling laboratory.
+
+- 18. Added same-clock rechecks of previously reviewed allocations and scoped whole-order windows, saved scenario history and weighted comparisons. Unmapped stresses stay separate.

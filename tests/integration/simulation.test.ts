@@ -75,3 +75,25 @@ it("persists minimal authorized revisions and rejects stale saves, retries and c
   }
   await expect(call({ operation: "refresh" })).rejects.toThrow();
 });
+
+it("rejects fabricated comparison keys and keeps different scenarios side by side", async () => {
+  const { ref, a, cleanup } = await reviewed();
+  try {
+    const call = (data: object) => run(a, (c) => simulate(c, { ...ref, ...data }));
+    const { stamp } = await call({ operation: "open" });
+    const input = {
+      operation: "run",
+      stamp,
+      cases: [
+        { name: "A", weight: 4 },
+        { name: "B", weight: 2, reject: 1 },
+      ],
+    };
+    const r = await call(input);
+    expect(r.summary.totalWeight).toBe(6);
+    expect(r.runs[1].status).toBe("CONFLICT");
+    await expect(call({ ...input, compare: ["a".repeat(64)] })).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});

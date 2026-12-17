@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { comparisons } from "./compare";
 import { reference, resolve } from "./source";
 import { ensure, type Context } from "../services/access";
 import { fingerprint } from "../intelligence/dna";
@@ -17,6 +18,7 @@ export const command = reference.extend({
   request: z.uuid().optional(),
   cases: list.optional(),
   probe: ref.optional(),
+  compare: z.array(hash).max(2).default([]),
 });
 export async function simulate(c: Context, raw: unknown, cancel = () => false) {
   const x = command.parse(raw),
@@ -53,6 +55,7 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
   const probe = x.probe ? sensitivity(m, x.probe, 96, stop) : null;
   const signature = fingerprint([stamp, cases.map((s) => canonical(m, s))]);
   if (saved) ensure(saved.body.signature === signature, 409);
+  const comparison = await comparisons(c, source, x.compare, cases, stop);
   const again = await resolve(c, key, edit);
   ensure(again.stamp === stamp && !stop(), 409);
   let current = Number(saved?.revision ?? 0);
@@ -81,6 +84,7 @@ export async function simulate(c: Context, raw: unknown, cancel = () => false) {
   const history = rows.map((r) => Number(r.revision));
   if (current > latest) history.unshift(current);
   return {
+    comparison,
     version,
     stamp,
     signature,

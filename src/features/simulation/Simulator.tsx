@@ -140,10 +140,18 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
                 added: [n("amount"), f.get("open") ? null : n("amount")],
                 reject: n("loss"),
               };
-              void request("run", { stamp: report.stamp, cases: [entry], probe: task });
+              void request("run", {
+                stamp: report.stamp,
+                cases: f.has("append") ? [...report.cases, entry] : [entry],
+                probe: task,
+              });
             }}
           >
             <h3>Hypothetical disruption</h3>
+            <label>
+              <input type="checkbox" name="append" disabled={report.cases.length >= 8} />
+              Add to evaluated set · up to eight
+            </label>
             <fieldset disabled={busy} className="grid10">
               <label>
                 Scenario name
@@ -250,6 +258,95 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
           >
             Save evaluated scenarios
           </button>
+          <section className="panel block-pad">
+            <h3>Evaluated set</h3>
+            <p>
+              {report.summary.evaluated} / {report.summary.total} evaluated ·{" "}
+              {report.summary.coveredWeight} / {report.summary.totalWeight} weight. Selected scenarios
+              only.
+            </p>
+            {Object.entries(report.summary.counts).map(([k, n]) => (
+              <p key={k}>
+                {k} · {n} cases ·{" "}
+                {report.summary.weightByStatus[k as keyof typeof report.summary.counts]} /{" "}
+                {report.summary.totalWeight} weight
+              </p>
+            ))}
+            <p>
+              Last shipment p50 {report.summary.p50H ?? "unknown"} h · p95{" "}
+              {report.summary.p95H ?? "unknown"} h · full order p95{" "}
+              {report.summary.fullP95H ?? "unknown"} h
+            </p>
+            <p>
+              Overlapping weights ·{" "}
+              {Object.entries(report.summary.failures)
+                .map(([k, n]) => k + " " + n)
+                .join(" · ")}
+            </p>
+            <details>
+              <summary>Evaluated assumptions</summary>
+              <pre>{JSON.stringify(report.cases, null, 2)}</pre>
+            </details>
+            <div className="tools">
+              {report.history.map((n) => (
+                <button
+                  key={n}
+                  disabled={busy}
+                  onClick={() => request("view", { revision: n, stamp: report.stamp })}
+                >
+                  Replay revision {n}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="panel block-pad">
+            <h3>Compare existing plans</h3>
+            {report.comparison.choices.length ? (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const compare = new FormData(e.currentTarget).getAll("plan");
+                  void request("run", { compare, stamp: report.stamp, cases: report.cases });
+                }}
+              >
+                <p>Select up to two alternatives for the same confirmed demand.</p>
+                {report.comparison.choices.map((x) => (
+                  <label key={x.key}>
+                    <input name="plan" type="checkbox" value={x.key} />
+                    {x.label}
+                  </label>
+                ))}
+                <button disabled={busy}>Compare plans</button>
+              </form>
+            ) : (
+              <p>No other current selection or scoped offer has enough comparable evidence.</p>
+            )}
+          </section>
+          {report.comparison.columns.length > 0 && (
+            <div className="grid10">
+              <div>
+                <h3>Reviewed selection</h3>
+                {report.runs.map((r, i) => (
+                  <Timeline key={i} title={report.cases[i].name} m={m} result={r} />
+                ))}
+              </div>
+              {report.comparison.columns.map((c) => (
+                <div key={c.key}>
+                  <h3>{c.label}</h3>
+                  <Timeline result={c.baseline} title="Baseline" m={c.source} />
+                  {c.runs.map((r, i) =>
+                    r ? (
+                      <Timeline key={i} result={r} m={c.source} title={report.cases[i].name} />
+                    ) : (
+                      <p key={i}>
+                        Cannot map this stress to a unique equivalent task or verified shared resource.
+                      </p>
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
         </>
       )}
     </div>
