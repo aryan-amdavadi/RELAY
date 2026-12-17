@@ -62,7 +62,14 @@ export function assess(raw: unknown): Decision {
     x.selected.some((key) => !x.terms.extras.some((c) => c.key === key && c.disposition === "OPTIONAL"))
   )
     add("OPTION_UNAVAILABLE");
-  if (!x.terms.delivered) add("DELIVERY_BASIS");
+  if (!x.terms.delivered) {
+    add("DELIVERY_BASIS");
+    if (d.state !== "REVIEW") {
+      d.state = "REVIEW";
+      d.lower = d.upper = null;
+      d.budget = "NOT_EVALUATED";
+    }
+  }
   if (x.openCondition) add("CONDITION_OPEN");
   if (x.technical !== "PASS") add(x.technical === "FAIL" ? "TECHNICAL_CONFLICT" : "TECHNICAL_UNKNOWN");
   for (const key of ["availability", "region"] as const)

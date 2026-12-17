@@ -249,3 +249,104 @@ it("keeps a dual-role buyer scoped to the active workspace and checks revoked me
     await cleanup();
   }
 });
+import { matching } from "../../src/server/matching/service";
+import { settings } from "../../src/server/scout/preferences";
+it("compares three real deliveries, applies a correction, and hides participation changes", async () => {
+  const people = [await setup(), await setup(), await setup()];
+  const { a, x } = people[0];
+  const read = () => run(a, (c) => report(c, { brief: x.id }));
+  try {
+    const spec = { id: x.id, revision: 2, version: 3, limit: 50 };
+    const { state, run: batch } = await run(a, (c) => matching(c, { ...spec, action: "start" }));
+    const ids: string[] = [];
+    for (const [index, { s, x: other }] of people.entries()) {
+      const d = await run(a, (c) =>
+        create(c, {
+          target: { ...spec, ref: other.ref, state, run: batch },
+          settings: { city: true, specs: true, deadline: true },
+        }),
+      );
+      const { id, digest, version } = d;
+      ids.push(id);
+      const proof = await run(a, (c) => approve(c, { id, digest, version, explicit: true }));
+      await run(a, (c) => dispatch(c, proof));
+      const { product, quantity, currency, unit } = d.visible.fields;
+      const day = (n: number) => new Date(Date.now() + 86400000 * n).toISOString();
+      const extras =
+        index === 0
+          ? [
+              ["setup", 180000],
+              ["names", 1500],
+              ["freight", 160000],
+              ["tax", 300000],
+            ]
+          : index === 1
+            ? []
+            : [["freight", null]];
+      const quote = {
+        line: product,
+        quantity,
+        currency,
+        unit,
+        unitPrice: [24500, 29000, 26000][index],
+        earliest: day(2).slice(0, 10),
+        latest: day(4).slice(0, 10),
+        terms: {
+          schema: 1,
+          end: day(5),
+          delivered: true,
+          remainderIncluded: true,
+          extras: extras.map(([key, amount]) => ({
+            key,
+            amount,
+            basis: key === "names" ? "PIECE" : "ORDER",
+            disposition: "EXTRA",
+          })),
+        },
+      };
+      const answers = d.visible.questions
+        .filter((q) => ["product", "capacity", "region", "quantity"].includes(q.id))
+        .map((q) => ({
+          id: q.id,
+          state: "CONFIRMED_BY_SUPPLIER",
+          value: q.id === "capacity" ? "180" : "yes",
+        }));
+      const submit = () =>
+        run(s, (c) =>
+          respond(c, {
+            id,
+            version: 3,
+            operation: "submit",
+            request: crypto.randomUUID(),
+            data: { quote, answers },
+          }),
+        );
+      await submit();
+    }
+    const result = await read();
+    expect(result.rows.map((r) => [r.d.lower, r.d.budget, r.rank]).sort()).toEqual([
+      [3900000, "UNKNOWN", -1],
+      [4350000, "PASS", 0],
+      [4540000, "FAIL", -1],
+    ]);
+    const open = result.rows.find((r) => r.source.inquiry === ids[2])!;
+    expect(open.headroom).toMatchObject({ ceiling: 599999, tie: 450000, beat: 449999 });
+    const seller = people[2].s;
+    const { current } = await run(seller, (c) => view(c, { id: ids[2], side: "supplier" }));
+    expect(JSON.stringify(current)).not.toMatch(/4350000|599999|4500000/);
+    const data = current!.payload;
+    data.quote!.terms!.extras[0].amount = 449999;
+    await run(seller, (c) =>
+      respond(c, { id: ids[2], version: 4, operation: "submit", request: crypto.randomUUID(), data }),
+    );
+    expect((await read()).rows[0].d.lower).toBe(4349999);
+    await run(seller, (c) => settings(c, { version: 1, settings: { enabled: false } }));
+    const visible = await read();
+    expect(visible.rows).toHaveLength(2);
+    expect(visible.rows[0].rank).toBe(0);
+    expect(visible.rows[0].d.lower).toBe(4350000);
+    await expect(run(a, (c) => exportOffers(c, { brief: x.id, ids: [ids[2]] }))).rejects.toThrow();
+  } finally {
+    for (const p of people) await p.cleanup();
+  }
+});

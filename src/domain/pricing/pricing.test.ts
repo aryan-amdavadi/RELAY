@@ -261,3 +261,9 @@ it("does not promote missing facts, alter totals on permutation, or let mandator
     expect(assess(example({}, { extras: [...fees, extra("handling", null)] })).eligible).toBe(false);
   }
 });
+it("keeps an unscoped product subtotal out of delivered price and budget", () => {
+  const d = assess(example({}, { delivered: false }));
+  expect(d).toMatchObject({ eligible: false, state: "REVIEW", lower: null, budget: "NOT_EVALUATED" });
+  expect(d.cost?.base).toBe(4350000);
+  expect(d.reasons).toContain("DELIVERY_BASIS");
+});

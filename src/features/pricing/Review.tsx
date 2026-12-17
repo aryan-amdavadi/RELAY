@@ -47,6 +47,12 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
         {q.quantity} {q.unit} · {q.line} · response {s.number}
       </small>
       <h3>{r.name}</h3>
+      {r.rank === 0 && (
+        <p>
+          All mandatory checks passed for this exact delivered price. An open quote could cost less once
+          confirmed.
+        </p>
+      )}
       <h2>
         {d.state === "EXACT"
           ? money(d.lower!)
@@ -139,7 +145,7 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
                 </small>
               </section>
             ))}
-            {d.cost.effective && (
+            {d.state === "EXACT" && d.cost.effective && (
               <p>
                 Per {q.unit} · {money(d.cost.effective.roundedMinor)} rounded for display
               </p>
@@ -314,6 +320,16 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
             ))}
           </div>
           <p>
+            Revision {data.order.revision} · {data.order.product} · {data.order.quantity}{" "}
+            {data.order.unit} · {data.order.destinations.join(", ")}
+            <br />
+            Arrival {data.order.strict ? "before" : "by"} {data.order.deadline ?? "unconfirmed"} ·{" "}
+            {data.order.zone} ·{" "}
+            {data.order.ceiling == null
+              ? "Ceiling unresolved"
+              : (data.order.operator === "LT" ? "Under " : "Up to ") +
+                display(data.order.ceiling, data.order.currency)}
+            <br />
             As of {data.now} · {data.rows.length} offers evaluated{" "}
             {data.truncated
               ? "· First " + data.cap + " only. More offers exist."
@@ -346,7 +362,12 @@ export function OfferReview({ scope, brief, only }: { scope: Scope; brief: strin
           {!data.rows.length && <p>No current quotations. Review the submitted responses in Scout.</p>}
           <div className="priceGrid">
             {(printing ? data.rows : data.rows.slice(page * 3, page * 3 + 3)).map((r) => (
-              <Card key={r.source.response} row={r} scope={scope} refresh={refresh} />
+              <Card
+                key={r.source.digest + r.d.state + r.d.eligible}
+                row={r}
+                scope={scope}
+                refresh={refresh}
+              />
             ))}
           </div>
         </>

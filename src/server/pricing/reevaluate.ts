@@ -13,8 +13,7 @@ export async function reevaluate(c: Context, raw: unknown) {
     now,
   } = await project(c, { brief: x.brief, ids: [x.id] });
   ensure(row.lockVersion === x.version && row.source.digest === x.digest, 409);
-  const r = await resource(c, x.brief);
-  await resource(c, x.brief, r.version);
+  await resource(c, x.brief, row.version);
   const d = assess(row.input);
   ensure(!["INACTIVE", "STALE", "SCOPE_MISMATCH", "REVIEW"].includes(d.state) && d.expiry, 409);
   const checks = row.checks.map((k) => {
@@ -46,7 +45,10 @@ export async function reevaluate(c: Context, raw: unknown) {
     key,
     source: row.source,
     before: row.previous,
-    after: summarize(checks).outcome,
+    after:
+      summarize(checks).outcome === "COMPATIBLE" && !d.eligible
+        ? "NEEDS_CONFIRMATION"
+        : summarize(checks).outcome,
     changed: checks.filter((k, i) => k !== row.checks[i]).map((k) => ({ id: k.id, verdict: k.verdict })),
     open: checks.filter((k) => k.mandatory && k.verdict === "UNKNOWN").map((k) => k.id),
     asOf: now,

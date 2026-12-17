@@ -1,5 +1,7 @@
 import "server-only";
 import { z } from "zod";
+import { policy, eligible } from "../../domain/scout/planning";
+import { preferences } from "../services/settings";
 import { calculate } from "../../domain/pricing/calculate";
 import { offer, versions } from "../../domain/pricing/contracts";
 import { sourceTerms } from "../../domain/pricing/source";
@@ -30,37 +32,51 @@ type RecordRow = Row &
     disclosure: string;
     prior: unknown;
     priorCreated: Date;
+    settings: unknown;
+    settingsVersion: number;
     state: string;
     deadline: Date | null;
   };
 export const selectSQL = `select i.id thread,i.version "lockVersion",i.profile,i.recipient,i.state,i.deadline,pp.id publication,pp.version,pp.schema,pp."publicView" as view,
-v.dna,v.digest,v.disclosure,a.id,a.number,a.revision,a.created,a.payload,prev.created "priorCreated",prev.payload prior
+f.settings,f.version "settingsVersion",v.dna,v.digest,v.disclosure,a.id,a.number,a.revision,a.created,a.payload,prev.created "priorCreated",prev.payload prior
 from inquiry i join requirement r on r.org=i.org and r.id=i.brief
 join inquiry_delivery d on d.inquiry=i.id and d.recipient=i.recipient and d.revision=i.sent
 join inquiry_revision v on v.inquiry=i.id and v.revision=d.revision
 join inquiry_response a on a.inquiry=i.id and a.revision=i.sent and a.number=i.response
 left join inquiry_response prev on prev.inquiry=i.id and prev.number=a.number-1 and prev.revision=a.revision and not exists(select 1 from inquiry_event e where e.inquiry=i.id and e.kind='WITHDRAWN' and e.body->>'response'=prev.number::text)
 join supplier s on s.id=i.profile and s.org=i.recipient and s.managed and s.lifecycle='PUBLISHED' and s."optIn" and not s.private and s.published=i.publication
-join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
+join scout_settings f on f.org=i.recipient join passport pp on pp.org=s.org and pp.profile=s.id and pp.version=s.published
 where i.org=$1 and (r.creator=$2 or not r.private) and i.brief=$3 and i.number=$4 and i.active and not i.blocked
 and i.state not in ('CANCELLED','DECLINED','CLOSED') and a.payload->'quote' is not null
-and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,s,pp,a,v nowait`;
+and ($7::text is null or i.id>$7) and ($5::text[] is null or i.id=any($5)) order by i.id limit $6 for share of i,s,pp,a,v,f nowait`;
 export async function project(c: Context, raw: unknown, clock = () => new Date()) {
   const x = selection.parse(raw),
     r = await resource(c, x.brief);
   const { intent, dna } = await confirmed(c, x.brief, r.revision, r.version, false);
   const b = demand(intent);
-  const { rows } = await c.db
-    .query<RecordRow>(selectSQL, [c.org, c.uid, x.brief, r.revision, x.ids ?? null, cap + 1])
-    .catch((error: unknown) => {
-      if (error && typeof error === "object" && "code" in error && error.code === "55P03")
-        ensure(false, 409);
-      throw error;
-    });
+  const zone = String((await preferences(c)).zone);
+  const records: RecordRow[] = [];
+  let cursor: string | null = null;
+  const instant = clock().toISOString();
+  do {
+    const batch: { rows: RecordRow[] } = await c.db
+      .query<RecordRow>(selectSQL, [c.org, c.uid, x.brief, r.revision, x.ids ?? null, cap + 1, cursor])
+      .catch((error: unknown) => {
+        if (error && typeof error === "object" && "code" in error && error.code === "55P03")
+          ensure(false, 409);
+        throw error;
+      });
+    for (const row of batch.rows)
+      if (eligible(policy.parse(row.settings), b, intent.fields.category.value, instant))
+        records.push(row);
+    if (batch.rows.length <= cap) break;
+    cursor = batch.rows[batch.rows.length - 1].thread;
+  } while (records.length <= cap);
+  const rows = records;
   if (x.ids) ensure(rows.length === x.ids.length && new Set(x.ids).size === x.ids.length, 404);
   const now = clock().toISOString(),
-    t = { asOf: now, timeZone: "Asia/Kolkata" };
-  const scope = fingerprint([c.org, x.brief, r.revision, dna, b]);
+    t = { asOf: now, timeZone: zone };
+  const scope = fingerprint([c.org, x.brief, r.revision, dna, b, zone]);
   const entries = rows.slice(0, cap).map((a) => {
     const v = a.dna.visible,
       p = a.dna.plan;
@@ -154,7 +170,7 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
           ) ||
           !deliveryScoped
         ),
-        terms: sourceTerms(q),
+        terms: { ...sourceTerms(q), delivered: deliveryScoped },
         expiry: q.validUntil,
         responseEnd: reply.validThrough,
         selected: x.selected,
@@ -193,12 +209,13 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
       response: a.id,
       number: a.number,
       quoted: a.created.toISOString(),
-      digest: fingerprint([a.digest, a.payload, a.id]),
+      digest: fingerprint([a.digest, a.payload, a.id, a.settingsVersion, zone]),
     };
     return {
       previousInput,
       source,
       name: match.name,
+      version: p.target.version,
       lockVersion: a.lockVersion,
       conditions,
       input,
@@ -209,5 +226,24 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
       visible: v,
     };
   });
-  return { entries, now, truncated: rows.length > cap, cap, scope };
+  return {
+    entries,
+    now,
+    truncated: rows.length > cap,
+    cap,
+    scope,
+    order: {
+      product: b.product,
+      quantity: b.quantity,
+      unit: b.unit,
+      destinations: [b.destination, ...b.additional],
+      deadline: b.arriveBy,
+      strict: b.strictDeadline,
+      zone,
+      currency: b.currency,
+      ceiling: b.totalCeilingMinor,
+      operator: b.ceilingOperator,
+      revision: r.revision,
+    },
+  };
 }

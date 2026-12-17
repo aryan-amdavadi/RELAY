@@ -6,7 +6,7 @@ import { versions } from "../../domain/pricing/contracts";
 import type { Context } from "../services/access";
 import { project } from "./project";
 export async function report(c: Context, raw: unknown, clock = () => new Date()) {
-  const { entries, now, cap, truncated } = await project(c, raw, clock);
+  const { entries, now, cap, truncated, order } = await project(c, raw, clock);
   const result = compare(entries.map((r) => ({ id: r.source.inquiry, input: r.input })));
   const rows = entries.map((r) => {
     const d = result.results.get(r.source.inquiry)!;
@@ -48,7 +48,7 @@ export async function report(c: Context, raw: unknown, clock = () => new Date())
       (a.rank < 0 ? Infinity : a.rank) - (b.rank < 0 ? Infinity : b.rank) ||
       a.source.inquiry.localeCompare(b.source.inquiry),
   );
-  return { versions, now, cap, truncated, rows, nonbinding: true };
+  return { order, versions, now, cap, truncated, rows, nonbinding: true };
 }
 export type Report = Awaited<ReturnType<typeof report>>;
 export async function exportOffers(c: Context, raw: unknown) {
