@@ -168,3 +168,21 @@ it("uses half-open validity, supplier timezone and every required delivery fact"
   expect(assess(example({}, { end: null })).reasons).toContain("VALIDITY_UNKNOWN");
   expect(assess(example({ responseEnd: "2026-12-16" })).state).toBe("INACTIVE");
 });
+import { compare } from "./compare";
+it("ranks exact scoped offers including stable ties and hides private records", () => {
+  const item = (id: string, patch: Record<string, unknown> = {}) => ({ id, input: example(patch) });
+  const list = [
+    item("b"),
+    item("a"),
+    item("other", { scope: "other" }),
+    item("foreign", { currency: "USD" }),
+    item("hidden", { visible: false }),
+    item("cheap", { technical: "FAIL", unitMinor: 5 }),
+  ];
+  const { results, groups } = compare(list);
+  expect(results.size).toBe(5);
+  expect(groups.length).toBe(2);
+  expect(groups[0].tiers).toEqual([{ total: 4350000, ids: ["a", "b"] }]);
+  expect(compare(list.slice(3)).groups).toEqual([]);
+  expect(compare([item("a"), item("b", { selected: ["sleeve"] })]).groups).toHaveLength(2);
+});
