@@ -23,16 +23,16 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(41);
+    ).toBe(42);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(12);
+    ).toBe(13);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8, 9, 10, 11])(
+it.each([3, 5, 8, 9, 10, 11, 12])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -56,7 +56,19 @@ it.each([3, 5, 8, 9, 10, 11])(
             "select count(*)::int n from information_schema.tables where table_schema='public'",
           )
         ).rows[0].n,
-      ).toBe(count === 3 ? 17 : count === 5 ? 27 : count === 8 ? 30 : count === 9 ? 32 : 40);
+      ).toBe(
+        count === 3
+          ? 17
+          : count === 5
+            ? 27
+            : count === 8
+              ? 30
+              : count === 9
+                ? 32
+                : count === 12
+                  ? 41
+                  : 40,
+      );
       await check.query(
         "insert into organization(id,name) values ('test','Test'); insert into supplier(id,org,name,category,areas) values ('fixture','test','Old fixture','Paper','{}')",
       );
@@ -71,6 +83,28 @@ insert into inquiry(id,org,brief,number,recipient,profile,publication,campaign,t
 insert into inquiry_revision(inquiry,revision,dna,digest,disclosure) values('thread',1,'{}','old','old');
 insert into inquiry_response(inquiry,revision,number,payload,request) values('thread',1,1,'{"quote":{"base":100,"shipping":null}}','legacy');`);
       await migrate(drizzle(check), { migrationsFolder: src });
+      if (count === 12) {
+        await check.query(
+          "insert into coalition_plan(org,brief,number,revision,lifecycle,digest,body) values ('buyer','brief',1,1,'reviewed','synthetic','{}')",
+        );
+        const sql =
+          "insert into simulation_run(org,brief,number,plan,revision,request,stamp,digest,body) values ('buyer','brief',1,1,1,'retry','fixture','test','{}')";
+        const tx = await check.connect();
+        try {
+          await tx.query("begin");
+          await tx.query(sql);
+          await tx.query("rollback");
+        } finally {
+          tx.release();
+        }
+        await check.query(sql);
+        await expect(check.query(sql)).rejects.toMatchObject({ code: "23505" });
+        await expect(check.query(sql.replace("'buyer'", "'test'"))).rejects.toMatchObject({
+          code: "23503",
+        });
+        await check.query("delete from coalition_plan where digest='synthetic'");
+        expect((await check.query("select revision from simulation_run")).rows).toHaveLength(0);
+      }
       if (count >= 10) {
         expect((await check.query("select scope from inquiry where id='thread'")).rows[0].scope).toBe(
           "whole",

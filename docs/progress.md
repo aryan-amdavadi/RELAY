@@ -284,3 +284,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 12. Added synthetic-only seeded xorshift32 sampling with unbiased bucket selection, explicit population and exact convergence reference.
 
 - 13. Capped graph, event count, horizon, retained trace, trial count and batch size. Cancelled or incomplete runs have no commercial verdict.
+
+- 14. Added tenant-bound immutable scenario revisions with request uniqueness and parent cascade. Tested only disposable installations, upgrades, rollback and deletion.

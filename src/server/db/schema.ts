@@ -678,3 +678,33 @@ export const coalitionPlans = table(
     check("coalition_revision", sql`${t.revision}>0 and ${t.lifecycle} in ('reviewed','archived')`),
   ],
 );
+
+// Immutable buyer hypotheses. Trace rows are rebuilt under current permissions.
+export const simulationRuns = table(
+  "simulation_run",
+  {
+    ...matchingTarget(),
+    id: id(),
+    plan: integer().notNull(),
+    revision: integer().notNull(),
+    request: str(),
+    stamp: str(),
+    digest: str(),
+    body: jsonb().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "simulation_plan_fk",
+      columns: [t.org, t.brief, t.number, t.plan],
+      foreignColumns: [
+        coalitionPlans.org,
+        coalitionPlans.brief,
+        coalitionPlans.number,
+        coalitionPlans.revision,
+      ],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.brief, t.number, t.plan, t.revision),
+    unique().on(t.org, t.request),
+    check("simulation_positive", sql`${t.revision}>0 and ${t.plan}>0`),
+  ],
+);
