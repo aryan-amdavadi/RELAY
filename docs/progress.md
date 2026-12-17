@@ -202,3 +202,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 20. Validated the unmodified 52+8 synthetic cases against assess and compare. Added ten separately labelled holdout orders, issue metrics, safe prompts and CI evaluation.
 - 21. Extended the production restart journey through saved supplier terms, expired quote and correction, keyboard recheck, comparison and an unsent freight clarification.
 - 21a. Refreshed Scout participation and buyer timezone before ranking. Tested a real three-supplier order, correction, threshold, opt-out and competitor isolation.
+- 22. Measured warm synthetic pricing batches, indexed three-offer hydration, comparison and inbox paths with query counts and execution plans.
