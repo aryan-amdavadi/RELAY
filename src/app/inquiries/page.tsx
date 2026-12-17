@@ -1,6 +1,6 @@
 import { privatePage } from "@/features/workspaces/Shell";
 import { Desk } from "@/features/scout/Desk";
-import { view } from "@/server/scout/desk";
+import { view, activity } from "@/server/scout/desk";
 import { inbox } from "@/server/scout/inbox";
 import { manager } from "@/domain/workspaces/policy";
 import { notices } from "@/server/scout/notices";
@@ -9,6 +9,8 @@ export default async function Page({
   searchParams,
 }: {
   searchParams: Promise<{
+    group?: string;
+    activity?: string;
     notice?: string;
     id?: string;
     side?: string;
@@ -27,6 +29,7 @@ export default async function Page({
     return (
       <Desk
         scope={scope}
+        activity={side === "buyer" && !data && p.group ? await activity(c,p.group,Number(p.activity ?? 0)) : null}
         config={await getSettings(c)}
         noticePage={Number(p.notice ?? 0)}
         notices={await notices(c, Number(p.notice ?? 0))}

@@ -258,11 +258,14 @@ it("removes resolved answers from follow-ups and binds a new approval", async ()
     await cleanup();
   }
 });
-import { compare } from "../../src/server/scout/desk";
+import { activity, compare } from "../../src/server/scout/desk";
 it("prevents duplicate comparisons and rejects foreign inquiry IDs", async () => {
-  const { d, send, cleanup } = await prepared();
+  const { a, s, d, send, cleanup } = await prepared();
   try {
     await send();
+    expect((await run(a, c => activity(c, d.id, 0))).events.map(e=>e.kind)).toEqual(["DELIVERED","APPROVED","CREATED"]);
+    await expect(run(s, c => activity(c, d.id, 0))).rejects.toThrow();
+    await expect(run(a, c => compare(c, [d.id,d.id]))).rejects.toThrow();
     await expect(run(await fixture(), (c) => compare(c, [d.id, crypto.randomUUID()]))).rejects.toThrow();
   } finally {
     await cleanup();

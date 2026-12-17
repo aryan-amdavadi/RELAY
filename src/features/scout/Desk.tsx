@@ -11,7 +11,9 @@ import { Studio } from "./Studio";
 import { call, url, type View, type Act } from "./client";
 import "./scout.css";
 import { Preferences, type Config } from "./Preferences";
+import type { compare, activity } from "../../server/scout/desk";
 type Props = {
+  activity: Awaited<ReturnType<typeof activity>> | null;
   config: Config;
   noticePage: number;
   notices: Awaited<ReturnType<typeof import("../../server/scout/notices").notices>>;
@@ -25,6 +27,7 @@ type Props = {
   data: View | null;
 };
 export function Desk({
+  activity: group,
   notices,
   config,
   noticePage,
@@ -40,7 +43,7 @@ export function Desk({
   const buyer = side === "buyer",
     root = "/inquiries?side=" + side;
   const [selected, pick] = useState<string[]>([]),
-    [results, set] = useState<View[]>([]),
+    [results, set] = useState<Awaited<ReturnType<typeof compare>>>([]),
     [busy, wait] = useState(false),
     [error, say] = useState("");
   const [evaluation, show] = useState<Awaited<ReturnType<typeof evaluateReply>>>(),
@@ -270,6 +273,19 @@ export function Desk({
           <>
             <section className="panel block-pad">
               <h2>{buyer ? "Scout campaigns" : "Incoming inquiries"}</h2>
+              {group && (
+                <section className="entry">
+                  <h3>Campaign activity · {group.name} · requirement revision {group.number}</h3>
+                  {group.events.map((e, index) => (
+                    <a key={index} href={url(e.id)}>
+                      {e.name} · {e.kind.replaceAll("_", " ")} · revision {e.revision} · {e.created.toISOString()}
+                    </a>
+                  ))}
+                  {group.page > 0 && <a href={root+"&group="+group.anchor+"&activity="+(group.page-1)}>Newer campaign events</a>}
+                  {group.more && <a href={root+"&group="+group.anchor+"&activity="+(group.page+1)}>Older campaign events</a>}
+                  <a href={root}>Hide activity</a>
+                </section>
+              )}
               <form className="tools">
                 <input type="hidden" name="side" value={side} />
                 <label>
@@ -320,6 +336,7 @@ export function Desk({
                     {r.answered ? "Response received · " : ""}
                     {r.deadline ? String(r.deadline).slice(0, 10) : "No deadline"} · {r.id.slice(0, 8)}
                   </small>
+                  {buyer && <a href={root+"&group="+r.id}>Campaign activity · {r.campaign}</a>}
                   {buyer && r.answered && (
                     <label>
                       <input
@@ -353,7 +370,13 @@ export function Desk({
                 <p>Same requirement revision · preliminary declarations only.</p>
                 <div className="sg">
                   {results.map((r) => (
-                    <Result key={r.id} d={r} />
+                    <div key={r.id}>
+                      <Result d={r} />
+                      <details>
+                        <summary>Checks when this inquiry was sent</summary>
+                        {r.baseline.map((k) => <p key={k.id}>{k.id} · {k.status} · {k.reason.replaceAll("_", " ")}</p>)}
+                      </details>
+                    </div>
                   ))}
                 </div>
               </>

@@ -93,7 +93,7 @@ export function Review({ d, act }: { d: View; act: Act }) {
     </>
   );
 }
-export function Result({ d }: { d: View }) {
+export function Result({ d }: { d: Pick<View, "current" | "visible" | "analysis" | "earlier" | "issues"> }) {
   const r = d.current;
   return (
     <section className="entry">

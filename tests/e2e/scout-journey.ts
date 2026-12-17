@@ -117,6 +117,9 @@ export class Pilot {
     await button(b, "Reevaluate reviewed answers").click();
     await expect(b.getByText("Changed checks")).toBeVisible();
     await b.goto(this.url + "/inquiries");
+    await b.getByRole("link", { name: "Campaign activity · Supplier review" }).first().click();
+    const activity = b.locator("section.entry").filter({hasText:"Campaign activity"});
+    for (const name of this.names) await expect(activity).toContainText(name);
     for (const name of this.names) await b.getByLabel("Compare " + name).check();
     const [compared] = await Promise.all([
       b.waitForResponse((r) => r.url().endsWith("/api/scout") && r.request().method() === "POST"),
