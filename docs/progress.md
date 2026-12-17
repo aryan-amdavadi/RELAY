@@ -185,3 +185,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. Extended Response Studio with structured amounts, inclusions, adjustments, dates, bands and consent to delivered scope. Preserved submitted originals and immutable corrections.
 - 05. Derive current private Offer DNA from locked buyer, submission and publication records. Stable references invalidate corrected responses, without caching.
 - 06. Checked integer extensions, currency precision, conversions and explicit all-unit or graduated tiers. Unsupported conversions require review.
+- 07. Added line and fee contributions with trace, explicit rates and supplier total reconciliation. Covered A and B and one-paise differences.

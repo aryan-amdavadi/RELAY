@@ -49,3 +49,44 @@ it("distinguishes graduated from all-unit bands and rejects missing, stale or ov
   expect(() => band("ALL", [tiers[0], { ...tiers[1], from: 100 }])).toThrow();
   expect(() => band("ALL", [tiers[0], { ...tiers[1], until: "2020-01-01T00:00:00Z" }])).toThrow();
 });
+import { calculate } from "./calculate";
+const extra = (key: string, amount: number | null, disposition = "EXTRA", basis = "ORDER") => ({
+  key,
+  amount,
+  disposition,
+  basis,
+});
+const price = (
+  extras: unknown[],
+  patch: Record<string, unknown> = {},
+  t: Record<string, unknown> = {},
+) => calculate(example(patch, { ...t, extras }));
+it("extends the complete worked order without inflating inclusions", () => {
+  const extras = [
+    extra("setup", 180000),
+    extra("names", 1500, "EXTRA", "PIECE"),
+    extra("freight", 160000),
+    extra("tax", 300000),
+  ];
+  expect(price(extras, { unitMinor: 24500 }).lower).toBe(4540000);
+  expect(price(extras.reverse(), { unitMinor: 24500 }).lower).toBe(4540000);
+  expect(price([extra("tax", 10000, "INCLUDED")]).lower).toBe(4350000);
+  expect(price([extra("shipping", 1000)], { statedTotalMinor: 4351001 }).reasons).toContain(
+    "TOTAL_MISMATCH",
+  );
+  expect(price([extra("fee", 1)], {}, {}).effective?.roundedMinor).toBe(29000);
+});
+it("rounds explicit rates at the stated level only", () => {
+  const fee = { ...extra("fee", null), rateBps: 100, taxBase: "PRODUCT", rounding: "HALF_UP" };
+  expect(price([fee], { unitMinor: 29001 }).lower).toBe(4393652);
+  expect(price([{ ...fee, taxBase: null }]).upper).toBeNull();
+  const tiers = [
+    { from: 1, to: 1, amount: 50 },
+    { from: 2, to: null, amount: 50 },
+  ];
+  const calc = (taxBase: string) =>
+    price([{ ...fee, taxBase }], { unitMinor: null }, { tierMode: "GRADUATED", tiers }).lower;
+  expect(calc("LINES")).toBe(7576);
+  expect(calc("PRODUCT")).toBe(7575);
+  expect(() => price([{ ...fee, rounding: null }], { unitMinor: 29001 })).toThrow();
+});
