@@ -42,3 +42,36 @@ it("resolves current reviewed work, rejects other buyers, participants and super
   }
   await expect(read()).rejects.toThrow();
 });
+
+import { simulate } from "../../src/server/simulation/service";
+it("persists minimal authorized revisions and rejects stale saves, retries and cancellations", async () => {
+  const { ref, a, cleanup } = await reviewed();
+  const call = (x: object) => run(a, (c) => simulate(c, { ...ref, ...x }));
+  try {
+    const { stamp, baseline } = await call({ operation: "open" });
+    expect(baseline.status).toBe("UNRESOLVED");
+    const edit = {
+      stamp,
+      operation: "save",
+      cases: [{ added: [100, 100] }],
+      revision: 0,
+      request: crypto.randomUUID(),
+    };
+    const saved = await call(edit);
+    expect(saved.current).toBe(1);
+    expect((await call(edit)).history).toEqual([1]);
+    await expect(call({ ...edit, request: crypto.randomUUID() })).rejects.toThrow();
+    await expect(call({ ...edit, cases: [{}] })).rejects.toThrow();
+    await expect(
+      run(a, (c) =>
+        simulate(c, { ...edit, ...ref, revision: 1, request: crypto.randomUUID() }, () => true),
+      ),
+    ).rejects.toThrow();
+    const restored = await call({ operation: "view", stamp, revision: 1 });
+    expect(restored.signature).toBe(saved.signature);
+    expect(restored.history).toEqual([1]);
+  } finally {
+    await cleanup();
+  }
+  await expect(call({ operation: "refresh" })).rejects.toThrow();
+});

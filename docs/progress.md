@@ -286,3 +286,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. Capped graph, event count, horizon, retained trace, trial count and batch size. Cancelled or incomplete runs have no commercial verdict.
 
 - 14. Added tenant-bound immutable scenario revisions with request uniqueness and parent cascade. Tested only disposable installations, upgrades, rollback and deletion.
+
+- 15. Added synchronous transactional replay, optimistic revision checks, idempotency and current-source checks before return. Cancelled work cannot save.
