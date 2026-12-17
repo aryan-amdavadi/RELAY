@@ -210,3 +210,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 ## Phase 09 · Coalition planning
 
 - 01. Verified Phase 08 at dbc3f51. All 372 tests and the earlier evaluations passed, including selective inbox profiling. See [plan](coalition.md).
+
+- 02. Defined strict task ports, plan states, resource and quote references, plus exact bounded BOM rounding.
