@@ -36,3 +36,7 @@ All plans belong to the buyer workspace and inherit confirmed-brief access. A pa
 ## Private fulfillment analysis
 
 Keep scenario names and changes tenant-private. No guest import, shared trace cache or supplier-by-supplier disclosure of budget, headroom, alternatives or stress data. The POST is same-origin and no-store. Downloads require fresh authorization and create a local copy beyond subsequent revocation. Refresh or close stale tabs. The fictional lab uses local controls only. See [limits](simulation.md).
+
+## Alternative searches
+
+A signed-in buyer must still hold current source rights. The Finder rebuilds decisions before export, clarification or handoff. Downloads can contain authorized supplier names, commercial figures and case descriptions. Keep them private. See [review boundaries and evidence limits](alternatives.md#security-and-revision-lifecycle).

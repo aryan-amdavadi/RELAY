@@ -66,3 +66,7 @@ In Response Studio select Include quotation and Specify pricing basis and inclus
 ## Scoped planning inquiries
 
 The planner prepares unsent task drafts for separate review. They are distinct from whole-order Scout inquiries. An immutable task projection limits disclosure to one allocation with its process, location, quantity and required interface. Response declarations can specify capacity, working days, custody, acceptance, price and timing. A buyer evaluates them through the [coalition workspace](coalition.md). They cannot supply whole-order prices or bypass the existing explicit delivery controls.
+
+## Alternative clarification
+
+The [Finder](alternatives.md) can prepare explicit, task-specific drafts with capacity, lead time, material, process, certification, transfer and charge questions. Matching, current publication and recipient scope still apply. Disclosure review and any later delivery approval remain separate.

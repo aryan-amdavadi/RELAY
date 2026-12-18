@@ -376,3 +376,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 30a. Corrected missing equipment accounting, compared risk and named dependency changes with the source and verified repeatable advisory handoff on a synthetic response. Re-evaluated changed durations with every coalition calendar and hid results until edited controls are applied.
 
 - 31. Benchmarked authorized end-to-end retrieval, 10–1,000 synthetic suppliers, mixed proposals, allocation, cancellation and bounded replays. Repeated unchanged simulation and 10,000-record inbox and comparison workloads.
+
+- 32. Documented Phase 11 operating limits and migration 0013. Integrated validation passed 469 regressions (310 unit, 120 PostgreSQL, 39 browser), 273 overlapping security checks and 52 scenarios with 65 field assertions. No final gate failures or skips. Owner migration, hosted CI, physical accessibility, native print and calibration remain unverified.

@@ -41,3 +41,7 @@ Use `pnpm coalition:eval` against the local test database after migrations. The 
 ## Fulfillment simulation
 
 Run `pnpm simulation:eval` against the isolated test database. The fixture copy is `tests/fixtures/simulation-cases.json`. Independent oracle checks live under `src/domain/simulation`. PostgreSQL authorization and race tests are also in `pnpm test:security`. After building, use `RELAY_WEBKIT=1 RELAY_FIREFOX=1 pnpm test:e2e` for the supported browser matrix. Use `pnpm simulation:bench` and `pnpm offers:bench` separately for timings. See [validation details](simulation.md).
+
+## Alternative Finder
+
+Use the isolated test database for `pnpm alternatives:eval` and `pnpm alternatives:bench`. The evaluation is part of CI. Restart journeys exercise the buyer workspace and recovery across four projects. See [workloads and measured results](alternatives.md#performance-evidence).

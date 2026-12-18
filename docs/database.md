@@ -52,3 +52,7 @@ Migration 0011 adds coalition_plan with a composite reference to the confirmed b
 ## 0012 · Simulation revisions
 
 The thirteenth migration adds `simulation_run` with an organization-scoped request key, parent plan foreign key and unique revision per plan. Parent and organization deletion cascade, while actor deletion clears attribution. Apply migrations to the intended database only after backup. Automated checks use relay_test and disposable fresh and upgrade databases. No owner reset. See [retention and retry behavior](simulation.md).
+
+## Phase 11 upgrade
+
+Migration 0013 adds the private alternative_run history table with scoped plan references and request uniqueness. The isolated test chain now has 14 migrations and 43 application tables. No owner database migration was performed. See [revision semantics](alternatives.md#security-and-revision-lifecycle).

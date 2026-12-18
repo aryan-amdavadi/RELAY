@@ -50,3 +50,7 @@ The buyer identity and expected workspace are resolved on each operation. Brief 
 ## Simulation access
 
 Every operation resolves the current confirmed brief and reviewed selection under the expected membership, including export, history and comparison. Saves and unsent drafts require edit authority. Recheck scope, active publications, applicable responses, stamps and role before returning results. A fingerprint alone never conveys access. Reject stale comparisons as a unit. See [simulation](simulation.md).
+
+## Alternative reviews
+
+A current authorized buyer can open or view an actor-specific search on the matching plan and simulation. All other operations, including export, require edit access. No search grants access to a supplier workspace. Approval binds the actor, saved parent, evidence stamp, settings and candidate. It authorizes exploration only. See [Alternative Finder](alternatives.md).

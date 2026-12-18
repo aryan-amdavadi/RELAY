@@ -22,3 +22,7 @@ The [coalition workspace](coalition.md) evaluates bounded combinations and handl
 ## Phase 10 handoff
 
 [Simulation](simulation.md) supplies reauthorizable review references, assumptions, scoped bottlenecks and gaps. Future work must revalidate live rights and evidence and retain search limitations. Alternative discovery, negotiations and autonomous recovery remain outside this phase. Production operations, access review and calibration remain open.
+
+## Phase 11 · Advisory alternatives
+
+[Alternative Finder](alternatives.md) is implemented and validated locally. Buyers can review bounded counterfactuals, save private comparisons and prepare unsent questions. The Finder cannot change an order or reserve capacity.

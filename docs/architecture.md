@@ -97,3 +97,7 @@ See [the Phase 09 implementation guide](coalition.md). The private page delegate
 ## Phase 10 · Fulfillment simulation
 
 The [simulation engine](simulation.md) projects scoped Phase 09 allocations and Phase 08 delivered prices into a pure TypeScript event model. Deterministic calendar, flow, sensitivity and aggregation functions sit under `src/domain/simulation`. Protected source resolution, comparison, transactional history and exports live under `src/server/simulation`. The buyer route uses one bounded same-origin POST. The isolated synthetic lab runs locally with versioned finite sampling. There is no scheduler daemon, outbound adapter or replacement search.
+
+## Phase 11 · Alternative Finder
+
+[Alternative Finder](alternatives.md) resolves current plan and simulation sources through the existing private workspace. Pure bounded enumeration, coalition evaluation, Phase 10 replay and Pareto ranking live in `src/domain/alternatives`. The server rechecks source stamps and generates actor-scoped immutable analysis records. React consumes the validated report. Supplier proposals are directional assertions. The only handoff is an advisory record.

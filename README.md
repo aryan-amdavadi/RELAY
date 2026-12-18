@@ -98,3 +98,7 @@ From a confirmed requirement choose **Plan with multiple suppliers**. Review the
 ## Phase 10 · Fulfillment simulation
 
 On a confirmed brief, open a reviewed saved plan and choose **Simulate fulfillment**. Compare disruptions, replay a saved private revision or open `/simulation-lab` for a fictional missed pickup. Results are advisory and never reserve capacity. Apply the local migration before private use. See [simulation setup, controls, evidence and limitations](docs/simulation.md). Run `pnpm simulation:eval` and `pnpm simulation:bench` with the test database available.
+
+## Phase 11 · Alternative Finder
+
+Choose **Find alternatives** on a reviewed coalition plan or from fulfillment simulation. Examine evidence, compare changes and keep private revisions. Scout questions stay unsent. See the [operating guide](docs/alternatives.md) for migration 0013, search limits, replay, evaluation and benchmarks.
