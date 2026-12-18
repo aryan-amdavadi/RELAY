@@ -334,3 +334,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Replayed declared duration, pickup windows and transport charges on a projected copy through Phase 10. No route or capacity is reserved.
 
 - 11. Built complete task rosters for participant additions, removals and redistribution, retaining dependency barriers and explicit pair-search limits.
+
+- 12. Bound specification review to actor, revision, source and change. Approval never changes a confirmed requirement or promotes an unsupported plan.
