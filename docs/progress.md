@@ -450,3 +450,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 33a. Review found that pinning a plan alone omitted its baseline and stress results. Replayed those results, checked a saved search against them and excluded missing delivery evidence and zero-utility packages.
 
 - 34. Measured synthetic negotiation stages, source resolution, multi-round analysis, cancellation and bounded work. Repeated prior comparison, substring, fallback and simulation workloads.
+
+- 34a. Follow-up review found that the service did not forward explicit numeric capacity and that stop guidance left earlier choices eligible. Bound decisions to scoped evidence, blocked reuse after a stop and added non-binding volume questions.

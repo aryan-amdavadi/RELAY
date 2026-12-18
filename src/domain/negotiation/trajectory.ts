@@ -3,7 +3,7 @@ import type { Commercial } from "./normalize";
 import type { Policy } from "./contracts";
 import type { Fallback } from "./fallback";
 import { interpret } from "./response";
-export function trajectory(x: Commercial, p: Policy, entries: Entry[]) {
+export function trajectory(x: Commercial, p: Policy, entries: Entry[], capacity?: number) {
   const s = summary(entries);
   const seen = new Set<string>();
   let last = "",
@@ -11,7 +11,7 @@ export function trajectory(x: Commercial, p: Policy, entries: Entry[]) {
     previous: number | null = x.terms.unitPrice;
   const timeline = entries.flatMap((r) => {
     if (!r.answer || !r.proposal) return [];
-    const reply = interpret(x, r.config, r.proposal, r.answer, spent);
+    const reply = interpret(x, r.config, r.proposal, r.answer, spent, capacity);
     const repeated = seen.has(r.choice!);
     seen.add(r.choice!);
     const value =
@@ -51,7 +51,7 @@ export function advise(
   approval: boolean,
 ) {
   if (t.closed || t.rounds >= p.rounds || t.last?.reply.guidance === "Stop" || x.validity === "EXPIRED")
-    return "Stop · closed, expired, withdrawn or round limit reached";
+    return "Stop · closed, expired, rejected, withdrawn or round limit reached";
   if (t.last?.stalled) return "Hold · repeated proposal and unchanged reported response";
   if (t.last?.reply.guidance === "Clarify") return "Clarify · unresolved or conflicting reported terms";
   if (t.last?.reply.evaluation.fail.length)

@@ -64,6 +64,7 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
     negotiate(
       {
         input: focus.input,
+        capacity: focus.declaredCapacity,
         others: pool.entries.filter((r) => r !== focus).map((r) => r.input),
         previous: focus.previousInput,
         stamp,

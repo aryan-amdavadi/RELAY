@@ -14,3 +14,16 @@ it("checks changed values, conflicts and expiration without authenticating the s
   });
   expect(f({ state: "conditional", until: "2025-01-01" }).guidance).toBe("Stop");
 });
+
+it("flags rejected terms within a report of assent and checks volume against declared limits", () => {
+  const x = normalize(example());
+  const p = policy.parse({ allow: ["unit", "quantity"], concessions: 1 });
+  const read = (a: object) => interpret(x, p, { unit: 25000 }, answer.parse(a), 0, 180);
+  expect(read({ state: "reported-assent", rejected: ["unit"] })).toMatchObject({
+    conflicts: ["unit"],
+    guidance: "Clarify",
+  });
+  expect(read({ state: "changed", terms: { unit: 25000, quantity: 181 } }).evaluation.fail).toContain(
+    "Capacity exceeded",
+  );
+});

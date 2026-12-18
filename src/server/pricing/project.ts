@@ -202,6 +202,22 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
       return { input, conditions, result, q };
     };
     const { input, conditions, result, q } = derive(response.parse(a.payload), a.created, prior);
+    const volume = result.claims.find(
+      (k) => k.question === "capacity" && k.resolved && !k.denied,
+    )?.normalized;
+    const declaredCapacity =
+      typeof volume === "number" &&
+      Number.isSafeInteger(volume) &&
+      volume >= 0 &&
+      !input.openCondition &&
+      result.checks.some(
+        (k) =>
+          k.id === "capacity" &&
+          k.reference === "Inquiry declaration · capacity" &&
+          k.verdict === "PASS",
+      )
+        ? volume
+        : undefined;
     const previousInput = prior?.quote ? derive(prior, a.priorCreated).input : null;
     const source = {
       ...versions,
@@ -219,6 +235,7 @@ export async function project(c: Context, raw: unknown, clock = () => new Date()
     };
     return {
       previousInput,
+      declaredCapacity,
       source,
       name: match.name,
       version: p.target.version,

@@ -24,6 +24,12 @@ export function draft(report: Analysis, selected: string[], approved?: string) {
       r.status !== "FEASIBLE" &&
       !(approved === r.key && r.status === "APPROVAL" && !r.missing.length)
     ) {
+      if (r.change.quantity && !r.fail.length && !r.plan.approval && !r.plan.unmatched)
+        lines.push(
+          "Could you clarify available capacity and volume discounts for " +
+            r.change.quantity +
+            " units? This is a question only and does not change our requested quantity.",
+        );
       lines.push(
         "Please clarify all outstanding conditions and provide supporting quality and inspection evidence before any terms are proposed.",
       );

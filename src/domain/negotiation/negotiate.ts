@@ -31,7 +31,7 @@ export function negotiate(s: Study, raw: unknown, hash: Hash, stop = () => false
     others = s.others.map(normalize);
   const batna = fallback(x, p, others, s.finder),
     limitsNow = limits(x, p),
-    history = trajectory(x, p, s.entries);
+    history = trajectory(x, p, s.entries, s.capacity);
   const menu = search(x, p, s.stamp, hash, stop);
   let simulations = 0,
     termination = menu.termination;
@@ -47,7 +47,7 @@ export function negotiate(s: Study, raw: unknown, hash: Hash, stop = () => false
       break;
     }
     simulations += runsNeeded(a);
-    const oversized = a.terms.quantity > 1000000 && !!runsNeeded(a);
+    const oversized = Math.max(a.terms.quantity, x.terms.quantity) > 1000000 && !!runsNeeded(a);
     const simulation = oversized ? null : replay(x, a, stop);
     if (oversized) {
       a.missing.push("Beyond simulation quantity limit");
@@ -60,6 +60,10 @@ export function negotiate(s: Study, raw: unknown, hash: Hash, stop = () => false
     } else if (simulation && simulation.after.status !== "WITHIN_MODEL") {
       a.missing.push("Unresolved replay");
       if (a.status === "FEASIBLE") a.status = "CONDITIONAL";
+    }
+    if (history.last?.reply.guidance === "Stop") {
+      a.fail.push("Reported rejection, expiry or withdrawal");
+      a.status = "INFEASIBLE";
     }
     if (history.closed || history.rounds >= p.rounds) {
       a.fail.push("Closed or round limit");

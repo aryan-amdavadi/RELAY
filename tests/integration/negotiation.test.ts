@@ -254,3 +254,35 @@ it("retains a reviewed plan without requiring a saved search, then rechecks a sa
     await cleanup();
   }
 });
+
+it("uses only declared numerical capacity and blocks a previous proposal following withdrawal", async () => {
+  const { a, ref, cleanup } = await commercial(true);
+  try {
+    const call = (params: object) => run(a, (c) => negotiation(c, { source: ref, ...params }));
+    const { stamp, session } = await call({ operation: "open" });
+    const q = {
+      stamp,
+      session,
+      config: { allow: ["unit", "quantity"], request: { unit: 25000, quantity: 181 }, concessions: 1 },
+    };
+    const { report } = await call({ ...q, operation: "run" });
+    expect(report.rows.find((r) => r.change.quantity)?.fail).toContain("Capacity exceeded");
+    const choice = report.rows.find((r) => r.status === "FEASIBLE")!.key;
+    const data = { ...q, selected: [choice], choice, explicit: true };
+    await call({ ...data, operation: "save", revision: 0, request: crypto.randomUUID() });
+    const next = await call({
+      ...data,
+      operation: "response",
+      revision: 1,
+      request: crypto.randomUUID(),
+      answer: { state: "withdrawn" },
+    });
+    expect(next.report.scope.feasible).toBe(0);
+    expect(next.report.advice).toMatch(/^Stop/);
+    await expect(
+      call({ ...data, operation: "handoff", revision: 2, request: crypto.randomUUID() }),
+    ).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
