@@ -374,3 +374,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 30. Extended restart journeys with keyboard navigation, simulation selection, explicit cancellation, no results, ranking, print, export, private restoration, blocked handoff and scoped unsent drafts.
 
 - 30a. Corrected missing equipment accounting, compared risk and named dependency changes with the source and verified repeatable advisory handoff on a synthetic response. Re-evaluated changed durations with every coalition calendar and hid results until edited controls are applied.
+
+- 31. Benchmarked authorized end-to-end retrieval, 10–1,000 synthetic suppliers, mixed proposals, allocation, cancellation and bounded replays. Repeated unchanged simulation and 10,000-record inbox and comparison workloads.
