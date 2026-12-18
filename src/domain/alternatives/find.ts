@@ -15,13 +15,15 @@ export function find(x: Study, config: unknown, hash: (v: unknown) => string, st
   const b = original(x);
   const base = replay(assess(x, s, b), x.cases, undefined, stop);
   const gaps = [base.run, ...base.trials].flatMap((r) => (r ? diagnose(r, base.plan.suppliers) : []));
+  const source = compare(x, b, base, base);
   const baseline = {
-    ...compare(x, b, base, base),
+    ...source,
+    risk: strategy(base, source, s, stop).risk,
     status: base.status,
     checks: base.checks,
     metrics: metrics(base.run),
   };
-  let simulations = 1 + x.cases.length;
+  let simulations = 2 + x.cases.length;
   function inspect(a: Choice) {
     const key = hash([engine, x.stamp, canonical(a)]);
     choices.set(key, a);

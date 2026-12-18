@@ -78,6 +78,16 @@ export function Compare({
                 {p?.waits ?? "Unknown"} queues · {p?.pickups ?? "Unknown"} missed pickups ·{" "}
                 {p?.path.join(" → ")}
               </p>
+              <p>
+                {a.risk.shared} repeated resource references · {a.risk.missing} missing ·{" "}
+                {a.risk.saturated} saturated pools · largest share of task units{" "}
+                {Math.round(a.risk.concentration * 100)}%
+              </p>
+              <p>
+                Delivery slack · {p?.slack == null ? "Unknown" : p.slack + " h"} · One-day release delay
+                · {a.risk.oneDay}
+              </p>
+              <p>Carrier independence is unknown.</p>
               {row && (
                 <>
                   <p>
@@ -88,11 +98,13 @@ export function Compare({
                     {row.difference.participants} participants changed · {row.difference.added} new
                     dependencies · {row.difference.removed} removed
                   </p>
-                  <p>
-                    {row.risk.shared} repeated resource references · {row.risk.saturated} saturated pools
-                    · largest share of task units {Math.round(row.risk.concentration * 100)}%
-                  </p>
-                  <p>One-day release delay · {row.risk.oneDay}</p>
+                  {(["added", "removed"] as const).map((k) =>
+                    row.dependencies[k].map((edge, j) => (
+                      <p key={k + j}>
+                        {k} · {edge.from} → {edge.to} · {edge.remote ? "Transfer" : "On site"}
+                      </p>
+                    )),
+                  )}
                   <p>{row.why.join(" · ") || "All modeled checks passed"}</p>
                   {row.change.proposals.map((v, i) => (
                     <p key={i}>

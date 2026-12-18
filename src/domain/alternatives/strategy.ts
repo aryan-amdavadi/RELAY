@@ -8,7 +8,8 @@ export function strategy(r: Evaluation, c: ReturnType<typeof compare>, s: Settin
     suppliers.set(p.supplier, (suppliers.get(p.supplier) ?? 0) + p.count);
   const share = Math.max(...suppliers.values()) / r.plan.assignments.reduce((n, p) => n + p.count, 0);
   const fragile = r.plan.pools.filter((p) => p.used >= p.capacity).length;
-  const common = r.plan.assignments.length - new Set(r.plan.assignments.map((p) => p.resource)).size;
+  const known = r.plan.assignments.flatMap((p) => (p.resource ? [p.resource] : []));
+  const common = known.length - new Set(known).size;
   const first = r.model.tasks.find((t) => !t.after.length);
   const shock = first
     ? execute(r.model, { changes: [{ task: first.id, delay: 24 }] }, { traceLimit: 0 }, stop)
@@ -16,6 +17,7 @@ export function strategy(r: Evaluation, c: ReturnType<typeof compare>, s: Settin
   const risk = {
     concentration: share,
     shared: common,
+    missing: r.plan.assignments.length - known.length,
     saturated: fragile,
     narrow: c.after?.slack == null ? null : c.after.slack <= 24,
     oneDay: shock?.status ?? "UNKNOWN",

@@ -372,3 +372,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 29. Added adversarial service, cancellation, malformed input, graph bounds and split property tests. Preserved all negative logistics checks and separated proposed deadline effects from binding verdicts.
 
 - 30. Extended restart journeys with keyboard navigation, simulation selection, explicit cancellation, no results, ranking, print, export, private restoration, blocked handoff and scoped unsent drafts.
+
+- 30a. Corrected missing equipment accounting, compared risk and named dependency changes with the source and verified repeatable advisory handoff on a synthetic response. Re-evaluated changed durations with every coalition calendar and hid results until edited controls are applied.

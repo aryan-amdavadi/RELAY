@@ -21,6 +21,7 @@ it("derives only an authorized confirmed graph and rechecks publication", async 
   expect(after.options.some((o) => o.supplier === x.ref)).toBe(false);
 });
 
+import { alternatives } from "../../src/server/alternatives/service";
 import { plans } from "../../src/server/coalition/plans";
 it("rebuilds decisions on save, rejects stale and forged commands and preserves audit revisions", async () => {
   const { a, s, x, cleanup } = await setup();
@@ -103,7 +104,23 @@ it("isolates unsent drafts, reconciles only the exact approved response and revo
         value: "yes",
       })),
       quote: o.quote,
-      declaration: o.terms,
+      declaration: {
+        ...o.terms,
+        alternates: [
+          {
+            schema: 1,
+            kind: "schedule",
+            from: source.graph.tasks[0].id,
+            to: "Later slot",
+            process: o.process,
+            validThrough: "2099-01-01",
+            attributes: { quality: true },
+            approval: false,
+            duration: 5,
+            extra: 100,
+          },
+        ],
+      },
     };
     const reply = { id, version: v.version, request: crypto.randomUUID(), operation: "submit", data };
     await expect(
@@ -114,6 +131,35 @@ it("isolates unsent drafts, reconciles only the exact approved response and revo
     const next = await search();
     expect(next.p.assignments[0].participation).toBe("declared");
     expect(next.p.status, JSON.stringify(next.p.issues)).toBe("eligible");
+    // Reuse the existing approved synthetic response. No additional delivery.
+    await request({
+      ...next.input,
+      operation: "save",
+      head: 1,
+      choice: next.p.choice,
+      selection: next.p.assignments.map(({ id, count }) => ({ id, count })),
+    });
+    const finder = (p: object) =>
+      run(a, (c) => alternatives(c, { ...p, source: { id: x.id, head: 2 } }));
+    const { stamp } = await finder({ operation: "open" });
+    const config = { categories: ["schedule"] };
+    const report = (await finder({ operation: "run", stamp, config })).report!;
+    expect(report.rows[0].status).toBe("FEASIBLE");
+    expect(report.rows[0].difference.hours).toBe(24);
+    const draft = {
+      operation: "handoff",
+      explicit: true,
+      choice: report.rows[0].key,
+      config,
+      stamp,
+      revision: 0,
+      request: crypto.randomUUID(),
+    };
+    const receipt = await finder(draft);
+    expect(receipt.handoff?.state).toBe("Advisory draft only");
+    expect((await finder(draft)).latest).toBe(1);
+    expect((await finder({ operation: "view", stamp, revision: 1 })).handoff).toEqual(receipt.handoff);
+    expect((await request({ operation: "read", head: 2 })).head).toBe(2);
     // Start the buyer request while withdrawal is uncommitted. Let
     // the supplier release workspace locks before awaiting the buyer.
     let concurrent: Promise<unknown> | undefined;

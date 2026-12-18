@@ -35,6 +35,15 @@ export function compare(x: Study, a: Choice, b: Evaluation, r: Evaluation) {
   const participants =
     [...suppliers(r)].filter((id) => !suppliers(b).has(id)).length +
     [...suppliers(b)].filter((id) => !suppliers(r).has(id)).length;
+  function routes(p: Evaluation, other: Evaluation) {
+    const describe = (id: string) => {
+      const a = p.plan.assignments.find((t) => t.id === id)!;
+      return a.task + " · " + a.name;
+    };
+    return p.plan.edges
+      .filter((e) => !edge(other).includes(e.key))
+      .map((e) => ({ from: describe(e.from), to: describe(e.to), remote: e.remote }));
+  }
   const difference = {
     low: sub(after?.cost[0], before?.cost[0]),
     high: sub(after?.cost[1], before?.cost[1]),
@@ -60,6 +69,7 @@ export function compare(x: Study, a: Choice, b: Evaluation, r: Evaluation) {
           )
         : "UNKNOWN",
     difference,
+    dependencies: { added: routes(r, b), removed: routes(b, r) },
     after,
     suppliers: r.plan.suppliers,
     transfers: r.plan.handoffs,

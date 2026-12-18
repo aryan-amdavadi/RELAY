@@ -6,19 +6,21 @@ import { rules, verdict } from "./constraints";
 import { technical } from "./process";
 import { adjust } from "./logistics";
 export function assess(x: Study, s: Settings, a: Choice) {
-  const plan = evaluate(x.graph, a.parts, x.scope, x.asOf);
-  if (a.edits.some((e) => e.proposal.duration !== undefined)) {
-    // Only timing changes are recomputed. Preserve every other original blocker.
-    plan.issues = plan.issues.filter(
-      (i) =>
-        !["Arrival too late", "Arrival window unresolved", "No declared calendar slot"].includes(
-          i.reason,
-        ),
-    );
-  }
+  // Re-evaluate the proposed timing in both engines, including every unchanged lot.
+  const parts = a.parts.map((p) => {
+    const v = a.edits.find((e) => e.id === p.candidate.id)?.proposal;
+    if (v?.duration === undefined) return p;
+    const range: [number, number] = [v.duration, v.duration];
+    const terms = {
+      ...p.candidate.terms,
+      ...(v.kind === "transport" ? { arrival: range } : { duration: range }),
+    };
+    return { ...p, candidate: { ...p.candidate, terms } };
+  });
+  const plan = evaluate(x.graph, parts, x.scope, x.asOf);
   const model = project({
     ...x,
-    parts: a.parts,
+    parts,
     plan,
     search: { complete: false, termination: "Selected alternative" },
   });

@@ -14,6 +14,8 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
     [notice, say] = useState("Ready for review"),
     [hidden, hide] = useState(false),
     [selected, pick] = useState<string[]>([]);
+  const [changed, mark] = useState(false),
+    [formKey, resetForm] = useState(0);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   async function request(operation: string, extra: object = {}) {
@@ -56,6 +58,8 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
       const next: View = await res.json();
       if (a.signal.aborted) return;
       set(next);
+      mark(false);
+      resetForm((k) => k + 1);
       hide(false);
       pick(
         operation === "run" && Reflect.has(extra, "config")
@@ -145,7 +149,8 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
           </section>
           <form
             className="panel block-pad"
-            key={JSON.stringify(s)}
+            key={formKey}
+            onChange={() => mark(true)}
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
@@ -245,6 +250,9 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
               <button className="solid">Find alternatives</button>
             </fieldset>
           </form>
+          {changed && (
+            <p role="note">Run the search to apply edited settings. Previous results are hidden.</p>
+          )}
           {busy === "run" && (
             <button onClick={() => request("cancel", { selected: [] })}>Cancel search</button>
           )}
@@ -259,7 +267,7 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
               </button>
             ))}
           </div>
-          {r && (
+          {r && !changed && (
             <>
               <section className="facts">
                 <h2>Review outcomes</h2>
@@ -272,8 +280,9 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                 <p>Source · {r.baseline.status}</p>
                 <p>{[...new Set(r.gaps.map((g) => g.cause))].join(" · ") || "No modeled blocker"}</p>
                 <p className={r.scope.termination === "EXHAUSTIVE" ? "" : "warn"}>
-                  {r.scope.termination} · {r.scope.evaluated} evaluated · {r.feasible} feasible ·{" "}
-                  {r.scope.retained} retained · {r.scope.simulations} replays. Only within this scope.
+                  {r.scope.termination} · {r.scope.considered} considered · {r.scope.evaluated} evaluated
+                  · {r.feasible} feasible · {r.scope.retained} retained · {r.scope.simulations} replays.
+                  Only within this scope.
                 </p>
                 <p>{r.explanation}</p>
               </section>
@@ -308,9 +317,9 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                     ))}
                     {a.window && (
                       <p>
-                        Day {a.window.original} → {a.window.proposed} · {a.window.benefit} ·{" "}
-                        {a.window.downside} · {a.window.evidence} · {a.window.approval} Hypothetical
-                        timing · {a.proposedTiming}
+                        Day {a.window.original} → {a.window.proposed} · {a.window.reason} ·{" "}
+                        {a.window.benefit} · {a.window.downside} · {a.window.evidence} ·{" "}
+                        {a.window.approval} Hypothetical timing · {a.proposedTiming}
                       </p>
                     )}
                     <p>

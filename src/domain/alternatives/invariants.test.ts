@@ -63,3 +63,37 @@ it("retains declared negatives in logistics proposals and never erases a failed 
   expect(a.status).toBe("REJECTED");
   expect(a.proposedTiming).toBe("PASS");
 });
+
+it("separates missing equipment from repeated identifiers and describes changed routes", () => {
+  const x = fixture(true);
+  for (const o of x.options) o.terms.resource = null;
+  const r = find(x, { categories: ["coalition"] }, JSON.stringify).report;
+  expect(r.baseline.risk).toMatchObject({ shared: 0, missing: 2 });
+  const a = r.rows.find((y) => y.difference.participants === 1)!;
+  expect(a.dependencies.added).toHaveLength(1);
+  expect(a.dependencies.added[0].remote).toBe(true);
+  expect(a.dependencies.removed[0].remote).toBe(false);
+  expect(JSON.stringify(a.dependencies)).not.toContain("make.one");
+});
+it("recalculates coalition calendars without removing another task's scheduling conflict", () => {
+  const x = fixture(true);
+  x.options[2].terms.calendar = [0];
+  x.options[0].terms.alternates = [
+    {
+      schema: 1,
+      kind: "schedule",
+      from: "make",
+      to: "Fast",
+      process: "Manufacture",
+      validThrough: x.day,
+      approval: false,
+      attributes: { quality: true },
+      duration: 2,
+      extra: 0,
+    },
+  ];
+  const row = find(x, { categories: ["schedule"] }, JSON.stringify).report.rows[0];
+  expect(row.status).toBe("REJECTED");
+  expect(row.why).toContain("No declared calendar slot");
+  expect(x.options[0].terms.duration).toEqual([4, 4]);
+});
