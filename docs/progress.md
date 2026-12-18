@@ -330,3 +330,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 08. Added process-specific compatibility, tooling, throughput and incremental terms. Added bounded optional alternatives to the task declaration form.
 
 - 09. Added bounded quantity breakpoints for declared quantities, capacities, lot limits and balanced splits. Pair enumeration stays within a capped pool.
+
+- 10. Replayed declared duration, pickup windows and transport charges on a projected copy through Phase 10. No route or capacity is reserved.
