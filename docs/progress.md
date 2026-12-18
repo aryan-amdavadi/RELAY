@@ -402,3 +402,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Separated confirmed, conditional and hypothetical agreement intervals. The live buyer interface can only supply hypothetical floors.
 
 - 11. Described old and new terms, reciprocal interests, evidence and operational implications for ten issue types.
+
+- 12. Generated single requests and multi-issue bundles deterministically from the buyer’s explicit changes. Empty permissions yield no proposal.
