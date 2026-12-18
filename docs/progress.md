@@ -448,3 +448,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 33. Exercised a real private synthetic response on desktop and mobile, including eligibility, equivalent packages with equal price and delivery weights, denial, cancellation, restoration, unsent preview, handoff and private export.
 
 - 33a. Review found that pinning a plan alone omitted its baseline and stress results. Replayed those results, checked a saved search against them and excluded missing delivery evidence and zero-utility packages.
+
+- 34. Measured synthetic negotiation stages, source resolution, multi-round analysis, cancellation and bounded work. Repeated prior comparison, substring, fallback and simulation workloads.
