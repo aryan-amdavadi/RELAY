@@ -304,6 +304,38 @@ export function Desk({ initial, scope }: { initial: View; scope: Scope }) {
                   </article>
                 ))}
               </div>
+              <section>
+                <h3>Internal negotiation record</h3>
+                <p>
+                  Private buyer strategy · never forward · {r.engine} · response {ref.number} · maximum{" "}
+                  {money(r.limits.max)} · advance limit {money(p.maxDeposit ?? null)}
+                </p>
+                <button
+                  disabled={!!busy}
+                  onClick={async () => {
+                    const next = await call("export");
+                    if (!next?.internal) return;
+                    const a = document.createElement("a");
+                    a.download = "private-negotiation.json";
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(next.internal, null, 2)], { type: "application/json" }),
+                    );
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+                  }}
+                >
+                  Download private JSON
+                </button>
+                <button
+                  disabled={!!busy}
+                  onClick={async () => {
+                    if ((await call("export"))?.internal)
+                      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+                  }}
+                >
+                  Print private summary
+                </button>
+              </section>
               <WarRoom
                 v={v}
                 selected={selected}
@@ -312,6 +344,25 @@ export function Desk({ initial, scope }: { initial: View; scope: Scope }) {
               />
               <fieldset disabled={!!busy || r.history.closed}>
                 <legend>Private record</legend>
+                {selected.length === 1 &&
+                  r.rows.some(
+                    (a) =>
+                      a.key === selected[0] &&
+                      (a.status === "FEASIBLE" ||
+                        (a.status === "APPROVAL" && v.action === "approval" && v.choice === a.key)),
+                  ) && (
+                    <button onClick={() => call("handoff", { choice: selected[0], explicit: true })}>
+                      Create advisory handoff
+                    </button>
+                  )}
+                {v.handoff && (
+                  <section className="facts">
+                    <h3>{v.handoff.label}</h3>
+                    <p>{v.handoff.notice}</p>
+                    <pre>{JSON.stringify(v.handoff.proposal, null, 2)}</pre>
+                    <a href={"/inquiries?offers=" + ref.brief}>Return to offer review</a>
+                  </section>
+                )}
                 <button
                   disabled={
                     !selected.length ||

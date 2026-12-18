@@ -18,6 +18,8 @@ export const command = z.strictObject({
     "approval",
     "cancel",
     "close",
+    "export",
+    "handoff",
     "preview",
     "draft",
   ]),
@@ -53,7 +55,7 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
   const config = saved?.config ?? policy.parse(q.config ?? {}),
     selected = saved?.selected ?? q.selected;
   const prior = saved?.parent ?? q.revision ?? h.latest;
-  const write = !["open", "run", "view", "preview"].includes(op);
+  const write = !["open", "run", "view", "preview", "export"].includes(op);
   if (write)
     ensure(q.request && q.revision !== undefined && (prior === h.latest || prior === h.latest - 1), 409);
   const analyze = (end: number) =>
@@ -121,6 +123,48 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
     if (saved) ensure(saved.preview === proof, 409);
     preview = { text, proof };
   }
+  const eligible =
+    item &&
+    (item.status === "FEASIBLE" ||
+      (item.status === "APPROVAL" && approved === item.key && !item.missing.length));
+  if (op === "handoff")
+    ensure(q.explicit && eligible && selected.includes(item!.key) && !report.history.closed, 422);
+  const handoff =
+    (op === "handoff" || saved?.action === "handoff") && eligible
+      ? {
+          label: "Advisory commercial review only",
+          binding: false,
+          source: ref,
+          stamp,
+          proposal: item!.change,
+          estimated: item!.cost,
+          approved: approved === item!.key,
+          notice: "Confirm every term independently. No order or capacity hold.",
+        }
+      : null;
+  if (op === "export")
+    await c.db.query("insert into audit(org,actor,kind) values($1,$2,'Negotiation export')", [
+      c.org,
+      c.uid,
+    ]);
+  const internal =
+    op === "export"
+      ? {
+          label: "Private buyer strategy · never forward",
+          schema: 1,
+          source: ref,
+          selected,
+          config,
+          report,
+          history: h.versions.map((v, i) => ({
+            ...v,
+            config: h.entries[i].config,
+            proposal: h.entries[i].proposal,
+            response: h.entries[i].answer,
+            selected: h.entries[i].selected,
+          })),
+        }
+      : null;
   let latest = h.latest;
   if (write) {
     const body = record.parse({
@@ -152,6 +196,8 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
     stamp,
     latest,
     sessions,
+    internal,
+    handoff,
     preview,
     versions: h.versions,
     ref,

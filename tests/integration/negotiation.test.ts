@@ -117,3 +117,32 @@ it("requires an exact preview before saving an internal unsent draft", async () 
     await cleanup();
   }
 });
+
+it("exports private history and records an idempotent advisory handoff on a complete quotation", async () => {
+  const { ref, a, cleanup } = await commercial(true);
+  try {
+    const call = (data: object) => run(a, (c) => negotiation(c, { source: ref, ...data }));
+    const { stamp, session } = await call({ operation: "open" }),
+      q = { stamp, session, config: { allow: ["unit"], request: { unit: 25000 } } };
+    const r = await call({ ...q, operation: "run" }),
+      choice = r.report.rows[0].key;
+    expect(r.report.rows[0].status, r.report.rows[0].reasons.join(",")).toBe("FEASIBLE");
+    const handoff = {
+      ...q,
+      selected: [choice],
+      choice,
+      operation: "handoff",
+      explicit: true,
+      revision: 0,
+      request: crypto.randomUUID(),
+    };
+    expect((await call(handoff)).handoff?.binding).toBe(false);
+    expect((await call(handoff)).latest).toBe(1);
+    const data = (await call({ ...q, operation: "export", revision: 1 })).internal;
+    expect(data?.history).toHaveLength(1);
+    expect(data?.report.baseline.terms.unitPrice).toBe(26000);
+    expect(JSON.stringify(data)).not.toMatch(/"actor"|@example.test|"org"|"payload"/);
+  } finally {
+    await cleanup();
+  }
+});

@@ -41,8 +41,33 @@ export async function delivered() {
     );
   return { ...t, d, quote, reply, id: d.id };
 }
-export async function commercial() {
+export async function commercial(complete = false) {
   const t = await delivered();
-  await t.reply(3);
+  if (!complete) await t.reply(3);
+  else {
+    const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+    const quote = {
+      ...t.quote,
+      earliest: day(2),
+      latest: day(4),
+      terms: { ...t.quote.terms, extras: [] },
+    };
+    const answers = t.d.visible.questions
+      .filter((q) => ["product", "capacity", "region", "quantity"].includes(q.id))
+      .map((q) => ({
+        id: q.id,
+        state: "CONFIRMED_BY_SUPPLIER",
+        value: q.id === "capacity" ? "180" : "yes",
+      }));
+    await run(t.s, (c) =>
+      respond(c, {
+        id: t.id,
+        version: 3,
+        operation: "submit",
+        request: crypto.randomUUID(),
+        data: { quote, answers },
+      }),
+    );
+  }
   return { ...t, ref: { brief: t.x.id, inquiry: t.id, revision: 1, number: 1 } };
 }

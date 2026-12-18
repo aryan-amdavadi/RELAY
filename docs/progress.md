@@ -438,3 +438,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 28. Compared original, shortlisted, equivalent and fallback options, no deal, ranking sensitivity, cash, delivery and reported movements using accessible text.
 
 - 29. Added a strict static supplier-facing allowlist and exact-preview check for private unsent proposals or clarification. No Scout delivery operation exists.
+
+- 30. Added private audited exports and explicit advisory handoff. Confirmed source preservation and exact request replay on a fully scoped synthetic quotation.
