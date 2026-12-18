@@ -428,3 +428,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 23. Integrated price, evidence, fallback, trajectory, simulation, scope and decision explanations. Ineligible proposals have no score.
 
 - 24. Added scoped negotiation revisions and response integrity constraints in migration 0014. Checked empty installation and nine upgrade paths on disposable databases.
+
+- 25. Rechecked immutable history digests, exact request retries and parent numbers inside the authorized transaction. Verified rollback and duplicate cancellation.

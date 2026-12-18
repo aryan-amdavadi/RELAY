@@ -29,3 +29,34 @@ it("rejects unavailable simulation and alternative pins before reading a fallbac
     await cleanup();
   }
 });
+
+import { history } from "../../src/server/negotiation/history";
+import { record } from "../../src/domain/negotiation/rounds";
+it("rolls back interrupted writes and serializes duplicate cancellations", async () => {
+  const { a, ref, cleanup } = await commercial();
+  try {
+    const session = crypto.randomUUID(),
+      req = crypto.randomUUID();
+    const body = record.parse({
+      schema: 1,
+      action: "cancel",
+      selected: [],
+      parent: 0,
+      config: {},
+      source: ref,
+      signature: "a".repeat(64),
+      results: [],
+      conceded: 0,
+    });
+    const save = (stop = () => false, request: string = req) =>
+      run(a, async (c) =>
+        (await history(c, await context(c, ref), session)).append(request, body, stop),
+      );
+    let n = 0;
+    await expect(save(() => ++n === 2)).rejects.toThrow();
+    expect(await Promise.all([save(), save()])).toEqual([1, 1]);
+    await expect(save(undefined, crypto.randomUUID())).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
