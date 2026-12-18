@@ -440,3 +440,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 29. Added a strict static supplier-facing allowlist and exact-preview check for private unsent proposals or clarification. No Scout delivery operation exists.
 
 - 30. Added private audited exports and explicit advisory handoff. Confirmed source preservation and exact request replay on a fully scoped synthetic quotation.
+
+- 31. Added versioned offline expectations for 80 scenario families spanning exact cost, scope, limits, trade-offs, replay, response movement, privacy and handoff.
