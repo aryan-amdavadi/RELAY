@@ -21,6 +21,27 @@ export function Declaration({ saved: s, day }: { saved?: Terms; day: string }) {
   return (
     <fieldset>
       <legend>Task declaration</legend>
+      <details>
+        <summary>Optional alternative proposals</summary>
+        <p>
+          Offer up to six scoped options as a JSON array. Use the exact original specification for
+          material, product for component, process for process or task name for logistics. Give
+          incremental cost in minor units, duration in days and departures in elapsed hours. No buyer
+          approval is implied.
+        </p>
+        <label>
+          Proposed options
+          <textarea
+            name="task.alternates"
+            maxLength={6000}
+            defaultValue={s?.alternates ? JSON.stringify(s.alternates) : ""}
+          />
+        </label>
+        <small>
+          Each option needs schema 1, kind, from, to, process, validThrough, approval (true or false),
+          attributes and extra (null if unknown).
+        </small>
+      </details>
       <p>
         Use common identifiers for shared equipment. Capacity covers this entire calendar. List working
         day offsets from {day}, separated by commas. Enter yield in basis points, setup in days, and
@@ -81,6 +102,7 @@ export function readDeclaration(f: FormData) {
       .map((v) => (/^\d+$/.test(v.trim()) ? Number(v) : NaN));
   }
   return declaration.parse({
+    ...(str("alternates") ? { alternates: JSON.parse(str("alternates")) } : {}),
     facility: str("facility") || null,
     resource: str("resource") || null,
     ...Object.fromEntries(Object.keys(checks).map((k) => [k, flag(k)])),

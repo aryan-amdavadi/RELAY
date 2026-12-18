@@ -326,3 +326,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 06. Restricted discovery to current eligible Phase 09 options, applying buyer exclusions before enumeration.
 
 - 07. Added directional material and component rules. Scoped responses can carry optional proposals without a verified flag.
+
+- 08. Added process-specific compatibility, tooling, throughput and incremental terms. Added bounded optional alternatives to the task declaration form.
