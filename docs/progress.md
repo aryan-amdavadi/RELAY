@@ -408,3 +408,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. Bound concessions to a cumulative sequence, reciprocal requests, explicit approval dependencies and remaining capacity.
 
 - 14. Grouped up to three distinct feasible frontier packages within the buyer’s absolute point tolerance. Withheld unsupported equivalence.
+
+- 15. Bounded the strategy menu, canonicalized proposal identity by evidence and changes, suppressed duplicates and discarded cancellation results.
