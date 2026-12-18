@@ -29,6 +29,19 @@ export async function context(c: Context, raw: unknown) {
         })
       : null;
   if (ref.alternative) ensure(saved?.report, 409);
+  const finder =
+    saved?.report ??
+    (open
+      ? (
+          await alternatives(c, {
+            operation: "run",
+            source,
+            stamp: open.stamp,
+            config: { categories: ["specification"], budget: 1 },
+          })
+        ).report
+      : undefined);
+  if (open) ensure(finder, 409);
   return {
     pool,
     focus,
@@ -36,7 +49,7 @@ export async function context(c: Context, raw: unknown) {
     plan,
     simulations: open?.simulations ?? [],
     versions: open?.versions.filter((v) => v.action === "save") ?? [],
-    finder: saved?.report ?? undefined,
-    stamp: fingerprint([stamp, open?.stamp, saved?.report]),
+    finder: finder ?? undefined,
+    stamp: fingerprint([stamp, open?.stamp, finder]),
   };
 }

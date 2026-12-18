@@ -10,3 +10,10 @@ it("tightens strict ceilings and preserves missing deposit evidence", () => {
   expect(barriers(x, p).missing).toContain("Deposit ceiling");
   expect(barriers(x, policy.parse({ maximum: 1 })).fail).toContain("Total ceiling");
 });
+
+it("blocks a missing requested delivery window", () => {
+  expect(
+    barriers(normalize(example({ arrivalWindow: null })), policy.parse({ deadline: "2028-01-01" }))
+      .missing,
+  ).toContain("Delivery window");
+});

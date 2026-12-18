@@ -26,7 +26,7 @@ export function fallback(x: Commercial, p: Policy, others: Commercial[], finder?
         validity: a.validity,
       };
     });
-  const plans = (finder?.rows ?? []).map((r) => {
+  const plans = (finder ? [finder.baseline, ...finder.rows] : []).map((r) => {
     const cost = r.after?.cost[1],
       usable =
         r.status === "FEASIBLE" &&
@@ -39,18 +39,21 @@ export function fallback(x: Commercial, p: Policy, others: Commercial[], finder?
         !!r.after &&
         r.after.usable >= (p.minimum ?? x.input.buyerQuantity);
     return {
-      kind: "Plan",
-      key: r.key,
+      kind: "key" in r ? "Plan" : "Reviewed plan",
+      key: "key" in r ? r.key : null,
       usable,
       low: r.after?.cost[0] ?? null,
       high: cost ?? null,
       arrival: r.after?.arrival,
       quantity: r.after?.usable,
       status: r.status,
-      reason: usable ? r.why : [...r.why, "Recheck private limits and scope"],
+      reason: [
+        ...("why" in r ? r.why : r.checks.filter((c) => c.outcome !== "pass").map((c) => c.reason)),
+        ...(usable ? [] : ["Recheck private limits and scope"]),
+      ],
       risk: r.risk,
-      burden: r.burden,
-      frontier: r.frontier,
+      burden: "burden" in r ? r.burden : 0,
+      frontier: "frontier" in r && r.frontier,
       suppliers: r.suppliers,
       transfers: r.transfers,
       changes: r.change.delta.map((d) => d.task),

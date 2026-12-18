@@ -213,3 +213,44 @@ it("denies crossover, cancelled writes, stale disclosure proofs and forged hando
     if (!removed) await cleanup();
   }
 });
+
+import { plans } from "../../src/server/coalition/plans";
+import { alternatives } from "../../src/server/alternatives/service";
+it("retains a reviewed plan without requiring a saved search, then rechecks a saved alternative", async () => {
+  const { a, x, ref, cleanup } = await commercial(true);
+  try {
+    const call = (body: object) => run(a, (c) => plans(c, { id: x.id, ...body }));
+    const { source } = await call({ operation: "preview" });
+    const settings = { confirmed: true, stamp: source!.stamp, filters: { suppliers: [x.ref] } };
+    const { result } = await call({ operation: "search", ...settings });
+    const p = result!.plans[0];
+    await call({
+      ...settings,
+      operation: "save",
+      choice: p.choice,
+      selection: p.assignments.map(({ id, count }) => ({ id, count })),
+      head: 0,
+    });
+    const read = (alternative?: number) =>
+      run(a, (c) => negotiation(c, { operation: "open", source: { ...ref, plan: 1, alternative } }));
+    const first = await read();
+    expect(first.report.plan?.scope.simulations).toBeGreaterThan(0);
+    expect(first.report.batna.choices.some((o) => o.kind === "Reviewed plan")).toBe(true);
+    const alt = (body: object) =>
+      run(a, (c) => alternatives(c, { source: { id: x.id, head: 1 }, ...body }));
+    const { stamp } = await alt({ operation: "open" });
+    const saved = await alt({
+      operation: "save",
+      stamp,
+      revision: 0,
+      request: crypto.randomUUID(),
+      config: { categories: ["specification"], extension: 2 },
+    });
+    const next = await read(saved.latest);
+    expect(next.report.plan?.after).toEqual(saved.report!.baseline.after);
+    expect(next.report.batna.choices.some((o) => o.kind === "Plan" && !o.usable)).toBe(true);
+    expect(next.stamp).not.toEqual(first.stamp);
+  } finally {
+    await cleanup();
+  }
+});

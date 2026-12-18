@@ -136,6 +136,25 @@ export function WarRoom({
         })}
       </div>
       <h3>Fallback comparison</h3>
+      {r.plan && (
+        <article>
+          <h4>Reviewed plan · {r.plan.status}</h4>
+          <p>
+            Plan slack {r.plan.after?.slack ?? "unknown"} hours · {r.plan.scope.simulations} simulations
+            · {r.plan.scope.termination}
+          </p>
+          {r.plan.stress.map((s, i) => (
+            <p key={i}>
+              {s.name} · {s.status} · usable units {s.metrics?.usable ?? "unknown"}
+            </p>
+          ))}
+          {r.plan.gaps.map((g, i) => (
+            <p key={i}>
+              {g.cause} · review {g.target.join(", ")}
+            </p>
+          ))}
+        </article>
+      )}
       {r.batna.choices.map((b, i) => (
         <p key={i}>
           {b.kind} · {money(b.high)} · {b.quantity} units · {b.arrival?.join(" – ") ?? "Unknown arrival"}{" "}

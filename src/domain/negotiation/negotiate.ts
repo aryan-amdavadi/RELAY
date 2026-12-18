@@ -101,6 +101,15 @@ export function negotiate(s: Study, raw: unknown, hash: Hash, stop = () => false
       prior: prior ? { cost: exposure(prior), validity: prior.validity } : null,
     },
     limits: limitsNow,
+    plan: s.finder
+      ? {
+          status: s.finder.baseline.status,
+          after: s.finder.baseline.after,
+          stress: s.finder.baseline.stress,
+          gaps: s.finder.gaps,
+          scope: s.finder.scope,
+        }
+      : null,
     batna,
     history,
     prices: prices(x, others),

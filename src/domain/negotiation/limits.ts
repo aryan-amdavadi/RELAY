@@ -27,6 +27,7 @@ export function barriers(x: Commercial, p: Policy) {
     missing.push("Cost ceiling uncertain");
   ceiling("Deposit ceiling", p.maxDeposit, t.deposit);
   if (t.quantity < min) fail.push("Insufficient order quantity");
+  if (latest && !t.window) missing.push("Delivery window");
   if (latest && t.window && t.window[1] > latest) fail.push("Delivery boundary");
   if (p.certificate) missing.push("Independent certification required");
   return { fail, missing };
