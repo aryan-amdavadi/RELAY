@@ -340,3 +340,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. Canonicalized allocation and proposal identity independently of input order. Buyer deltas expose scoped names and quantities.
 
 - 14. Enumerated distinct single and joint changes breadth first with depth, expansion and candidate limits. Partial and cancelled work remain explicit.
+
+- 15. Rebuilt complete coalition, cost, custody and capacity constraints before simulation. Scoped adjustments cannot override a failed buyer rule.
