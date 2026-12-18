@@ -708,3 +708,33 @@ export const simulationRuns = table(
     check("simulation_positive", sql`${t.revision}>0 and ${t.plan}>0`),
   ],
 );
+
+// Append-only buyer analysis. References are rechecked on every read.
+export const alternativeRuns = table(
+  "alternative_run",
+  {
+    ...matchingTarget(),
+    id: id(),
+    plan: integer().notNull(),
+    revision: integer().notNull(),
+    request: str(),
+    stamp: str(),
+    digest: str(),
+    body: jsonb().notNull(),
+  },
+  (t) => [
+    foreignKey({
+      name: "alternative_plan_fk",
+      columns: [t.org, t.brief, t.number, t.plan],
+      foreignColumns: [
+        coalitionPlans.org,
+        coalitionPlans.brief,
+        coalitionPlans.number,
+        coalitionPlans.revision,
+      ],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.brief, t.number, t.plan, t.actor, t.revision),
+    unique().on(t.org, t.request),
+    check("alternative_positive", sql`${t.revision}>0 and ${t.plan}>0`),
+  ],
+);
