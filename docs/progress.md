@@ -346,3 +346,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Replayed unchanged and selected saved stresses through Phase 10. Unmappable task or shared equipment changes remain unresolved.
 
 - 17. Computed signed cost endpoints, full-order hours, units, queue and participant changes, added and removed dependencies and scenario results.
+
+- 18. Ranked feasible candidates only. Used lower-is-better Pareto dominance, observed-range normalization and stable keys to break ties.
