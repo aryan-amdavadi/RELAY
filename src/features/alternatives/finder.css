@@ -62,3 +62,21 @@
 .finder .tools {
   margin: 0.7rem 0;
 }
+
+@media print {
+  body:has(.finder) :is(aside, nav, button, form, select, a, .tools),
+  .finder input {
+    display: none !important;
+  }
+  .finder,
+  .finder .grid {
+    display: block;
+  }
+  .finder article {
+    break-inside: avoid;
+  }
+  .finder .panel {
+    box-shadow: none;
+    margin-bottom: 1rem;
+  }
+}

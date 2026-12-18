@@ -354,6 +354,14 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                         Prepare unsent questions for option {i + 1}
                       </button>
                     )}
+                    {a.status === "FEASIBLE" && (
+                      <button
+                        disabled={!!busy}
+                        onClick={() => request("handoff", { explicit: true, choice: a.key })}
+                      >
+                        Create advisory draft for option {i + 1}
+                      </button>
+                    )}
                     {v.approved === a.key && <p>Exploration approved only</p>}
                     {a.status === "APPROVAL" &&
                       v.versions[0]?.action === "save" &&
@@ -371,6 +379,41 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
               <button disabled={!!busy} onClick={() => request("save")}>
                 Save private search
               </button>
+              {v.handoff && (
+                <section className="facts">
+                  <h3>Advisory draft only</h3>
+                  <p>{v.handoff.notice}</p>
+                  <pre>{JSON.stringify(v.handoff, null, 2)}</pre>
+                  <a href={"/coalitions?brief=" + v.source.id}>Return to draft planning</a>
+                </section>
+              )}
+              <div className="tools">
+                <button
+                  disabled={!!busy}
+                  onClick={async () => {
+                    const x = await request("export");
+                    if (!x?.record) return;
+                    const a = document.createElement("a");
+                    a.download = "alternative-review.json";
+                    a.href = URL.createObjectURL(
+                      new Blob([JSON.stringify(x.record, null, 2)], { type: "application/json" }),
+                    );
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+                  }}
+                >
+                  Download alternative JSON
+                </button>
+                <button
+                  disabled={!!busy}
+                  onClick={async () => {
+                    if ((await request("export"))?.record)
+                      requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
+                  }}
+                >
+                  Print comparison
+                </button>
+              </div>
               <Compare
                 v={v}
                 selected={selected}

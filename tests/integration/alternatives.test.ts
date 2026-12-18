@@ -112,3 +112,30 @@ it("creates recipient-scoped unsent questions and preserves the reviewed plan", 
     await cleanup();
   }
 });
+
+it("exports reauthorized decision records and refuses unresolved draft handoff", async () => {
+  const { ref, a, x, cleanup } = await reviewed();
+  try {
+    const call = (p: object) => run(a, (c) => alternatives(c, { source: ref, ...p }));
+    const { stamp } = await call({ operation: "open" });
+    const body = { operation: "export", stamp, config: { extension: 1, categories: ["specification"] } };
+    const result = await call(body);
+    const record = JSON.stringify(result.record);
+    for (const hidden of [a.uid, x.ref, ref.id, "@example", "recipient", "actor", "thread"])
+      expect(record.includes(hidden)).toBe(false);
+    expect(result.record?.report.engine).toBe("finder-1");
+    await expect(
+      call({
+        ...body,
+        operation: "handoff",
+        choice: result.report!.rows[0].key,
+        explicit: true,
+        revision: 0,
+        request: crypto.randomUUID(),
+      }),
+    ).rejects.toThrow();
+    expect((await call({ operation: "open" })).latest).toBe(0);
+  } finally {
+    await cleanup();
+  }
+});

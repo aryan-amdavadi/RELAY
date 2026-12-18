@@ -12,7 +12,7 @@ import { resolve } from "../simulation/source";
 import { fingerprint } from "../intelligence/dna";
 export const command = z.strictObject({
   source: reference,
-  operation: z.enum(["open", "run", "save", "view", "approve", "cancel", "draft"]),
+  operation: z.enum(["open", "run", "save", "view", "approve", "cancel", "draft", "export", "handoff"]),
   config: settings.optional(),
   stamp: hash.optional(),
   request: z.uuid().optional(),
@@ -67,9 +67,56 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
     ensure(candidate && candidate.parts.length <= 5, 422);
     threads = await inquire(c, again.src, candidate.parts, fingerprint([c.uid, stamp, q.choice]), true);
   }
+  if (op === "handoff") ensure(q.explicit && item?.status === "FEASIBLE" && item.dimensions, 422);
+  const handoff =
+    (op === "handoff" || saved?.action === "handoff") && item?.status === "FEASIBLE"
+      ? {
+          state: "Advisory draft only",
+          proposal: item.change,
+          plan: x.ref.head,
+          simulation: x.ref.simulation,
+          key: item.key,
+          scope: stamp,
+          assignments: item.sources,
+          notice: "Reopen planning and review this allocation. No commitments or capacity holds.",
+        }
+      : null;
+  if (op === "export")
+    await c.db.query("insert into audit(org,actor,kind) values($1,$2,'Alternative export')", [
+      c.org,
+      c.uid,
+    ]);
+  const name = (id: string) => s.options.find((o) => o.supplier === id)?.name;
+  const record =
+    op === "export" && report
+      ? {
+          schema: 1,
+          report,
+          selected,
+          config: {
+            ...config,
+            preferred: config.preferred ? name(config.preferred) : undefined,
+            exclude: config.exclude.map(name),
+          },
+          asOf: s.asOf,
+          source: {
+            plan: x.ref.head,
+            simulation: x.ref.simulation,
+            scope: stamp,
+            revision: s.graph.revision,
+            quantity: s.graph.quantity,
+            unit: s.graph.unit,
+            currency: s.graph.currency,
+            day: s.day,
+            zone: s.zone,
+            cases: s.cases,
+          },
+          notice: "Advisory review only. No capacity reserved.",
+        }
+      : null;
   let latest = h.latest;
   const versions = h.versions;
-  if (op !== "open" && op !== "view" && op !== "run") {
+  if (op !== "open" && op !== "view" && op !== "run" && op !== "export") {
     ensure(q.request && q.revision !== undefined, 422);
     const body = snapshot.parse({
       action: op,
@@ -78,7 +125,7 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
       selected,
       simulation: x.ref.simulation,
       threads,
-      choice: op === "approve" || op === "draft" ? choice : undefined,
+      choice: op === "approve" || op === "draft" || op === "handoff" ? choice : undefined,
       signature,
       results: report?.rows.map(({ key, status, score }) => ({ key, status, score })) ?? [],
     });
@@ -104,6 +151,8 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
   ensure(!stop(), 409);
   return {
     threads,
+    handoff,
+    record,
     source: x.ref,
     simulations: x.history,
     stamp,

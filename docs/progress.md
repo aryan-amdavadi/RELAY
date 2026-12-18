@@ -364,3 +364,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 25. Added side-by-side comparison and transparent strategy presets with measured impacts, dependency exposure and dominance explanations.
 
 - 26. Used existing scoped Scout drafts with additional task questions, separate disclosure review, explicit action and replay protection. No messages sent by the finder.
+
+- 27. Implemented audited authorized JSON and print records plus explicit advisory draft handoff for feasible candidates. No independent coalition draft state exists.
