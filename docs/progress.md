@@ -424,3 +424,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 21. Evaluated reported changes, omissions, conditions, conflicting fields and validity without inferring assent or authenticating the source.
 
 - 22. Tracked buyer concessions, reported unit movements, distance, repeated or stalled proposals, round limits and reasons to hold or stop.
+
+- 23. Integrated price, evidence, fallback, trajectory, simulation, scope and decision explanations. Ineligible proposals have no score.
