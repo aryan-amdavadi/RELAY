@@ -356,3 +356,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 21. Added immutable actor-private alternative revisions with scoped plan linkage, uniqueness and deletion tests on isolated PostgreSQL.
 
 - 22. Recorded immutable selections, validated result references and configuration. Verified rollback after insert, concurrent retries and stale revision checks.
+
+- 23. Connected the bounded no-store API. Recomputed saved results and checked exact source, selection and explicit change-review approval before writing.

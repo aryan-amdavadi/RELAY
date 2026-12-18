@@ -42,3 +42,42 @@ it("rolls back interrupted inserts and serializes identical requests", async () 
     await cleanup();
   }
 });
+
+import { alternatives } from "../../src/server/alternatives/service";
+it("recalculates saved searches and only records explicit, scoped approvals", async () => {
+  const { a, ref, cleanup } = await reviewed();
+  try {
+    const call = (p: object) => run(a, (c) => alternatives(c, { source: ref, ...p }));
+    const { stamp } = await call({ operation: "open" });
+    const config = { categories: ["specification"], extension: 2 };
+    const r = await call({ operation: "run", config, stamp });
+    const key = r.report!.rows[0].key;
+    expect(r.report!.rows[0].status).toBe("APPROVAL");
+    const data = {
+      stamp,
+      config,
+      selected: [key],
+      request: crypto.randomUUID(),
+      revision: 0,
+      operation: "save",
+    };
+    const saved = await call(data);
+    expect(saved.latest).toBe(1);
+    expect((await call({ ...data, operation: "view", revision: 1 })).report).toEqual(r.report);
+    const approval = {
+      ...data,
+      operation: "approve",
+      revision: 1,
+      choice: key,
+      request: crypto.randomUUID(),
+    };
+    await expect(call(approval)).rejects.toThrow();
+    await expect(
+      call({ ...approval, explicit: true, config: { ...config, extension: 1 } }),
+    ).rejects.toThrow();
+    expect((await call({ ...approval, explicit: true })).approved).toBe(key);
+    expect((await call({ operation: "view", stamp, revision: 2 })).approved).toBe(key);
+  } finally {
+    await cleanup();
+  }
+});
