@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { proposal as variant } from "../alternatives/substitution";
 import { quote } from "../scout/quote";
 import { minor } from "../pricing/contracts";
 export const policy = 1;
@@ -55,6 +56,7 @@ export const graph = z.strictObject({
 });
 const flag = z.boolean().nullable().default(null);
 export const declaration = z.strictObject({
+  alternates: z.array(variant).max(6).optional(),
   facility: label.nullable().default(null),
   resource: label.nullable().default(null),
   capacity: units.nullable().default(null),

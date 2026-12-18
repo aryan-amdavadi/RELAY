@@ -324,3 +324,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Mapped Phase 10 waits, failures and unresolved dimensions to targeted search categories.
 
 - 06. Restricted discovery to current eligible Phase 09 options, applying buyer exclusions before enumeration.
+
+- 07. Added directional material and component rules. Scoped responses can carry optional proposals without a verified flag.
