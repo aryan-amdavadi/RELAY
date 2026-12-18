@@ -77,10 +77,15 @@ export async function revise(
       "Can you meet these transfer, custody and calendar requirements? Include inbound charges separately for each incoming lot.",
       "Does your scoped quote include all mandatory work and outbound charges, excluding separately declared inbound transfers?",
     ];
+    if (binding.clarify)
+      prompts.push(
+        "Can you confirm available capacity, working dates and lead time for this lot?",
+        "Can you document material equivalence, process compatibility, tolerances and required certification?",
+      );
     plan.asks = prompts.map((prompt, i) => ({
       id: "task_" + i,
       ids: ["task"],
-      category: ["specification", "transfer", "cost"][i],
+      category: ["specification", "transfer", "cost", "capacity", "specification"][i],
       prompt,
       supplier: l.row.ref,
       reason: ["TASK_SCOPE"],

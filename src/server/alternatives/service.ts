@@ -1,4 +1,5 @@
 import "server-only";
+import { inquire } from "../coalition/inquiries";
 import { z } from "zod";
 import { settings, hash, reference } from "../../domain/alternatives/contracts";
 import { find } from "../../domain/alternatives/find";
@@ -11,7 +12,7 @@ import { resolve } from "../simulation/source";
 import { fingerprint } from "../intelligence/dna";
 export const command = z.strictObject({
   source: reference,
-  operation: z.enum(["open", "run", "save", "view", "approve", "cancel"]),
+  operation: z.enum(["open", "run", "save", "view", "approve", "cancel", "draft"]),
   config: settings.optional(),
   stamp: hash.optional(),
   request: z.uuid().optional(),
@@ -59,6 +60,13 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
   }
   const again = await resolve(c, x.current.ref, edit);
   ensure(again.stamp === x.current.stamp && !stop(), 409);
+  let threads: string[] = [];
+  if (op === "draft") {
+    ensure(q.explicit && item && item.status !== "FEASIBLE" && result && q.choice, 422);
+    const candidate = result.choices.get(q.choice);
+    ensure(candidate && candidate.parts.length <= 5, 422);
+    threads = await inquire(c, again.src, candidate.parts, fingerprint([c.uid, stamp, q.choice]), true);
+  }
   let latest = h.latest;
   const versions = h.versions;
   if (op !== "open" && op !== "view" && op !== "run") {
@@ -69,7 +77,8 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
       config,
       selected,
       simulation: x.ref.simulation,
-      choice: op === "approve" ? choice : undefined,
+      threads,
+      choice: op === "approve" || op === "draft" ? choice : undefined,
       signature,
       results: report?.rows.map(({ key, status, score }) => ({ key, status, score })) ?? [],
     });
@@ -94,6 +103,7 @@ export async function alternatives(c: Context, raw: unknown, abort = () => false
   ];
   ensure(!stop(), 409);
   return {
+    threads,
     source: x.ref,
     simulations: x.history,
     stamp,

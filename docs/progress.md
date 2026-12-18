@@ -362,3 +362,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 24. Integrated reviewed plan and saved simulation entry points, bounded filters, cancellable requests, evidence cards, private revision restoration and explicit review controls.
 
 - 25. Added side-by-side comparison and transparent strategy presets with measured impacts, dependency exposure and dominance explanations.
+
+- 26. Used existing scoped Scout drafts with additional task questions, separate disclosure review, explicit action and replay protection. No messages sent by the finder.

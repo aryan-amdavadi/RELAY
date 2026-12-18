@@ -9,4 +9,10 @@ export type TaskBrief = Pick<
   inputs: Omit<Task["inputs"][number], "from">[];
   final: boolean;
 };
-export type Binding = { brief: TaskBrief; scope: string; digest: string; option: string };
+export type Binding = {
+  clarify?: boolean;
+  brief: TaskBrief;
+  scope: string;
+  digest: string;
+  option: string;
+};

@@ -263,6 +263,12 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
             <>
               <section className="facts">
                 <h2>Review outcomes</h2>
+                {v.threads.map((id, i) => (
+                  <p key={id}>
+                    <a href={"/inquiries?side=buyer&id=" + id}>Review unsent clarification {i + 1}</a> ·
+                    Separate disclosure approval required
+                  </p>
+                ))}
                 <p>Source · {r.baseline.status}</p>
                 <p>{[...new Set(r.gaps.map((g) => g.cause))].join(" · ") || "No modeled blocker"}</p>
                 <p className={r.scope.termination === "EXHAUSTIVE" ? "" : "warn"}>
@@ -340,6 +346,14 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                       />
                       Shortlist option {i + 1}
                     </label>
+                    {a.status !== "FEASIBLE" && a.sources.length <= 5 && (
+                      <button
+                        disabled={!!busy}
+                        onClick={() => request("draft", { choice: a.key, explicit: true })}
+                      >
+                        Prepare unsent questions for option {i + 1}
+                      </button>
+                    )}
                     {v.approved === a.key && <p>Exploration approved only</p>}
                     {a.status === "APPROVAL" &&
                       v.versions[0]?.action === "save" &&

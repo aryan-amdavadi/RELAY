@@ -81,3 +81,34 @@ it("recalculates saved searches and only records explicit, scoped approvals", as
     await cleanup();
   }
 });
+
+import { detail } from "../../src/server/scout/inbox";
+it("creates recipient-scoped unsent questions and preserves the reviewed plan", async () => {
+  const { a, s, ref, cleanup } = await reviewed();
+  try {
+    const call = (p: object) => run(a, (c) => alternatives(c, { source: ref, ...p }));
+    const { stamp } = await call({ operation: "open" });
+    const config = { categories: ["specification"], extension: 2 };
+    const report = (await call({ operation: "run", config, stamp })).report!;
+    const data = {
+      operation: "draft",
+      request: crypto.randomUUID(),
+      revision: 0,
+      stamp,
+      config,
+      choice: report.rows[0].key,
+      explicit: true,
+    };
+    const d = await call(data);
+    const id = d.threads[0];
+    expect((await call(data)).threads).toEqual([id]);
+    const view = await run(a, (c) => detail(c, { id, side: "buyer" }));
+    expect(view.delivered).toBe(false);
+    expect(JSON.stringify(view.visible)).toMatch(/certification/);
+    expect(JSON.stringify(view.visible)).not.toMatch(/budget|4500000|shortlist/i);
+    await expect(run(s, (c) => detail(c, { id, side: "supplier" }))).rejects.toThrow();
+    expect((await call({ operation: "open" })).stamp).toBe(stamp);
+  } finally {
+    await cleanup();
+  }
+});
