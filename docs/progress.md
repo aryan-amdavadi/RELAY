@@ -394,3 +394,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 06. Kept private limits separate from aspirations. Applied the tighter of buyer and source boundaries including strict integer ceilings.
 
 - 07. Compared retained, competing and Phase 11 fallback rows on common scope, feasibility, cost, risk and change burden. Included a defer option.
+
+- 08. Classified leverage from eligible comparisons, volume evidence and explicit buyer flexibility with disclosure off.
