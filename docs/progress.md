@@ -412,3 +412,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 15. Bounded the strategy menu, canonicalized proposal identity by evidence and changes, suppressed duplicates and discarded cancellation results.
 
 - 16. Repriced hypothetical terms without source edits. Preserved technical failures, uncertainty, minimum lots, capacity restrictions and approvals.
+
+- 17. Replayed operational changes using Phase 10 at the observed whole-order boundary, with an independent one-day diagnostic. Pure price changes use no replay.
