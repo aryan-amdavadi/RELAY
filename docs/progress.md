@@ -336,3 +336,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Built complete task rosters for participant additions, removals and redistribution, retaining dependency barriers and explicit pair-search limits.
 
 - 12. Bound specification review to actor, revision, source and change. Approval never changes a confirmed requirement or promotes an unsupported plan.
+
+- 13. Canonicalized allocation and proposal identity independently of input order. Buyer deltas expose scoped names and quantities.
