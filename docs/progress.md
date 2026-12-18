@@ -318,3 +318,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 02. Defined versioned, bounded settings, source and result contracts. The authoritative graph supplies immutable commercial, destination and quality requirements.
 
 - 03. Resolved only reauthorized plans and optional saved simulations, with matching stamps and authorized lookup scope.
+
+- 04. Separated mandatory failures, unresolved evidence, explicit approval and preferences. Missing independent certification blocks feasibility.
