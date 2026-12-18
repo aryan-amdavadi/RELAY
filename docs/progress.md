@@ -382,3 +382,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 ## Phase 12 · Negotiation intelligence
 
 - 01. Verified the Phase 11 handoff against 33 commits and 111 events. Recorded the offline implementation plan and isolated database baseline.
+
+- 02. Defined strict negotiation-1 source pins, permissions, private limits, strategies and revision envelopes. Permission defaults to none.
