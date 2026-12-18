@@ -354,3 +354,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 20. Integrated deterministic explanations, source lineage, baseline changes, retained coverage and explicit no-result guidance. Limited total replay work to 512 per search.
 
 - 21. Added immutable actor-private alternative revisions with scoped plan linkage, uniqueness and deletion tests on isolated PostgreSQL.
+
+- 22. Recorded immutable selections, validated result references and configuration. Verified rollback after insert, concurrent retries and stale revision checks.
