@@ -328,3 +328,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 07. Added directional material and component rules. Scoped responses can carry optional proposals without a verified flag.
 
 - 08. Added process-specific compatibility, tooling, throughput and incremental terms. Added bounded optional alternatives to the task declaration form.
+
+- 09. Added bounded quantity breakpoints for declared quantities, capacities, lot limits and balanced splits. Pair enumeration stays within a capped pool.
