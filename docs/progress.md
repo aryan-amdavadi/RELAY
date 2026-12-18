@@ -378,3 +378,7 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 31. Benchmarked authorized end-to-end retrieval, 10–1,000 synthetic suppliers, mixed proposals, allocation, cancellation and bounded replays. Repeated unchanged simulation and 10,000-record inbox and comparison workloads.
 
 - 32. Documented Phase 11 operating limits and migration 0013. Integrated validation passed 469 regressions (310 unit, 120 PostgreSQL, 39 browser), 273 overlapping security checks and 52 scenarios with 65 field assertions. No final gate failures or skips. Owner migration, hosted CI, physical accessibility, native print and calibration remain unverified.
+
+## Phase 12 · Negotiation intelligence
+
+- 01. Verified the Phase 11 handoff against 33 commits and 111 events. Recorded the offline implementation plan and isolated database baseline.
