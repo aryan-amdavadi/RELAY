@@ -7,6 +7,15 @@ import { technical } from "./process";
 import { adjust } from "./logistics";
 export function assess(x: Study, s: Settings, a: Choice) {
   const plan = evaluate(x.graph, a.parts, x.scope, x.asOf);
+  if (a.edits.some((e) => e.proposal.duration !== undefined)) {
+    // Only timing changes are recomputed. Preserve every other original blocker.
+    plan.issues = plan.issues.filter(
+      (i) =>
+        !["Arrival too late", "Arrival window unresolved", "No declared calendar slot"].includes(
+          i.reason,
+        ),
+    );
+  }
   const model = project({
     ...x,
     parts: a.parts,
