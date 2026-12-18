@@ -2,6 +2,7 @@
 import { useState, useRef, useEffect } from "react";
 import type { Scope } from "../workspaces/client";
 import type { View } from "../../server/negotiation/service";
+import { WarRoom } from "./WarRoom";
 import { Controls } from "./Controls";
 import { display } from "../../domain/pricing/money";
 import "../alternatives/finder.css";
@@ -303,6 +304,12 @@ export function Desk({ initial, scope }: { initial: View; scope: Scope }) {
                   </article>
                 ))}
               </div>
+              <WarRoom
+                v={v}
+                selected={selected}
+                busy={!!busy}
+                apply={(weights) => call("run", { config: { ...p, weights }, selected: [] })}
+              />
               <fieldset disabled={!!busy || r.history.closed}>
                 <legend>Private record</legend>
                 <button className="solid" onClick={() => call("save")}>

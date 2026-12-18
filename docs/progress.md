@@ -434,3 +434,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 26. Integrated the same-origin, no-store API, actor-private sessions, fresh source checks, exact approval binding and manual response flow.
 
 - 27. Linked authorized quotations to the buyer desk with offer and scenario selection, explicit objectives, private limits, cancellation, revision recovery and structured observations.
+
+- 28. Compared original, shortlisted, equivalent and fallback options, no deal, ranking sensitivity, cash, delivery and reported movements using accessible text.
