@@ -88,3 +88,32 @@ it("replays exact private selections, records a buyer report, and rejects fabric
     await cleanup();
   }
 });
+
+it("requires an exact preview before saving an internal unsent draft", async () => {
+  const { ref, a, cleanup } = await commercial();
+  try {
+    const call = (data: object) => run(a, (c) => negotiation(c, { source: ref, ...data }));
+    const { stamp, session } = await call({ operation: "open" }),
+      q = { stamp, session, config: { allow: ["unit"], request: { unit: 25000 }, maximum: 4444123 } };
+    const r = await call({ ...q, operation: "run" }),
+      selected = [r.report.rows[0].key];
+    const args = {
+      ...q,
+      selected,
+      revision: 0,
+      operation: "draft",
+      explicit: true,
+      request: crypto.randomUUID(),
+    };
+    await expect(call(args)).rejects.toThrow();
+    const d = await call({ ...args, operation: "preview" });
+    expect(d.preview?.text).toMatch(/UNSENT/);
+    expect(d.preview?.text).not.toMatch(/4444123/);
+    expect((await call({ ...args, proof: d.preview?.proof })).latest).toBe(1);
+    expect((await call({ ...q, operation: "view", revision: 1 })).preview?.text).toEqual(
+      d.preview?.text,
+    );
+  } finally {
+    await cleanup();
+  }
+});

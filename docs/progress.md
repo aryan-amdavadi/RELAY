@@ -436,3 +436,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 27. Linked authorized quotations to the buyer desk with offer and scenario selection, explicit objectives, private limits, cancellation, revision recovery and structured observations.
 
 - 28. Compared original, shortlisted, equivalent and fallback options, no deal, ranking sensitivity, cash, delivery and reported movements using accessible text.
+
+- 29. Added a strict static supplier-facing allowlist and exact-preview check for private unsent proposals or clarification. No Scout delivery operation exists.

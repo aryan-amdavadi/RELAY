@@ -312,6 +312,26 @@ export function Desk({ initial, scope }: { initial: View; scope: Scope }) {
               />
               <fieldset disabled={!!busy || r.history.closed}>
                 <legend>Private record</legend>
+                <button
+                  disabled={
+                    !selected.length ||
+                    (selected.length > 1 && !selected.every((k) => r.packages.set.includes(k)))
+                  }
+                  onClick={() => call("preview")}
+                >
+                  Preview unsent draft
+                </button>
+                {v.preview && selected.join() === v.selected.join() && (
+                  <section className="facts">
+                    <h3>Supplier-facing preview</h3>
+                    <pre>{v.preview.text}</pre>
+                    {v.action === "preview" && (
+                      <button onClick={() => call("draft", { explicit: true, proof: v.preview?.proof })}>
+                        Save unsent draft
+                      </button>
+                    )}
+                  </section>
+                )}
                 <button className="solid" onClick={() => call("save")}>
                   Save private revision
                 </button>

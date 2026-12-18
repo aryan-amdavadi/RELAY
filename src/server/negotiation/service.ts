@@ -6,10 +6,23 @@ import { negotiate } from "../../domain/negotiation/negotiate";
 import { fingerprint } from "../intelligence/dna";
 import { ensure, type Context } from "../services/access";
 import { context } from "./alternatives";
+import { draft } from "../../domain/negotiation/draft";
 import { history } from "./history";
 export const command = z.strictObject({
-  operation: z.enum(["open", "run", "view", "save", "response", "approval", "cancel", "close"]),
+  operation: z.enum([
+    "open",
+    "run",
+    "view",
+    "save",
+    "response",
+    "approval",
+    "cancel",
+    "close",
+    "preview",
+    "draft",
+  ]),
   source,
+  proof: digest.optional(),
   stamp: digest.optional(),
   session: z.uuid().optional(),
   request: z.uuid().optional(),
@@ -40,7 +53,7 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
   const config = saved?.config ?? policy.parse(q.config ?? {}),
     selected = saved?.selected ?? q.selected;
   const prior = saved?.parent ?? q.revision ?? h.latest;
-  const write = !["open", "run", "view"].includes(op);
+  const write = !["open", "run", "view", "preview"].includes(op);
   if (write)
     ensure(q.request && q.revision !== undefined && (prior === h.latest || prior === h.latest - 1), 409);
   const analyze = (end: number) =>
@@ -92,11 +105,28 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
       422,
     );
   if (op === "close") ensure(q.explicit, 422);
+  const approved =
+    parent?.action === "approval" && parent.signature === signature ? parent.choice : undefined;
+  let preview: { text: string; proof: string } | null = null;
+  if (op === "preview" || op === "draft" || saved?.action === "draft") {
+    ensure(
+      selected.length > 0 &&
+        (selected.length === 1 || selected.every((k) => report.packages.set.includes(k))) &&
+        !report.history.closed,
+      422,
+    );
+    const text = draft(report, selected, approved);
+    const proof = fingerprint([session, c.uid, prior, signature, selected, text]);
+    if (op === "draft") ensure(q.explicit && q.proof === proof, 422);
+    if (saved) ensure(saved.preview === proof, 409);
+    preview = { text, proof };
+  }
   let latest = h.latest;
   if (write) {
     const body = record.parse({
       schema: 1,
       action: op,
+      preview: preview?.proof,
       config,
       parent: prior,
       selected,
@@ -122,6 +152,7 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
     stamp,
     latest,
     sessions,
+    preview,
     versions: h.versions,
     ref,
     config,
