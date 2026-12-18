@@ -406,3 +406,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 12. Generated single requests and multi-issue bundles deterministically from the buyer’s explicit changes. Empty permissions yield no proposal.
 
 - 13. Bound concessions to a cumulative sequence, reciprocal requests, explicit approval dependencies and remaining capacity.
+
+- 14. Grouped up to three distinct feasible frontier packages within the buyer’s absolute point tolerance. Withheld unsupported equivalence.
