@@ -404,3 +404,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Described old and new terms, reciprocal interests, evidence and operational implications for ten issue types.
 
 - 12. Generated single requests and multi-issue bundles deterministically from the buyer’s explicit changes. Empty permissions yield no proposal.
+
+- 13. Bound concessions to a cumulative sequence, reciprocal requests, explicit approval dependencies and remaining capacity.
