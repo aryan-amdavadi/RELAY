@@ -350,3 +350,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Ranked feasible candidates only. Used lower-is-better Pareto dominance, observed-range normalization and stable keys to break ties.
 
 - 19. Added minimum-change burden and exposure dimensions. A 24-hour first-task shock is a diagnostic, separate from buyer-selected stresses.
+
+- 20. Integrated deterministic explanations, source lineage, baseline changes, retained coverage and explicit no-result guidance. Limited total replay work to 512 per search.
