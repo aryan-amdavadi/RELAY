@@ -432,3 +432,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 25. Rechecked immutable history digests, exact request retries and parent numbers inside the authorized transaction. Verified rollback and duplicate cancellation.
 
 - 26. Integrated the same-origin, no-store API, actor-private sessions, fresh source checks, exact approval binding and manual response flow.
+
+- 27. Linked authorized quotations to the buyer desk with offer and scenario selection, explicit objectives, private limits, cancellation, revision recovery and structured observations.

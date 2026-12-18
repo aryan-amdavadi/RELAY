@@ -47,6 +47,20 @@ function Card({ row: r, scope, refresh }: { row: Row; scope: Scope; refresh: () 
         {q.quantity} {q.unit} · {q.line} · response {s.number}
       </small>
       <h3>{r.name}</h3>
+      <a
+        href={
+          "/negotiation?brief=" +
+          s.brief +
+          "&inquiry=" +
+          s.inquiry +
+          "&revision=" +
+          s.revision +
+          "&number=" +
+          s.number
+        }
+      >
+        Explore negotiation
+      </a>
       {r.rank === 0 && (
         <p>
           All mandatory checks passed for this exact delivered price. An open quote could cost less once

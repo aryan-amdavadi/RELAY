@@ -1,0 +1,62 @@
+.negotiation .term {
+  display: grid;
+  grid-template-columns: 1fr minmax(7rem, 0.6fr) 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #dbe5df;
+}
+.negotiation input:not([type="checkbox"]),
+.negotiation select {
+  display: block;
+  width: 100%;
+  background: white;
+  border: 1px solid #a4b9ae;
+  border-radius: 8px;
+  color: inherit;
+  font: inherit;
+}
+.negotiation .decision {
+  padding: 1.5rem;
+  border-radius: 14px;
+  background: #163d35;
+  color: #fff;
+}
+.negotiation .decision h2 {
+  color: inherit;
+}
+.negotiation .money {
+  font-variant-numeric: tabular-nums;
+  font-size: 1.35rem;
+  font-weight: 600;
+}
+.negotiation h3 {
+  margin-top: 1rem;
+}
+.negotiation button {
+  margin: 0.3rem 0.4rem 0.3rem 0;
+}
+.negotiation .items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.negotiation pre {
+  font: inherit;
+}
+@media (max-width: 720px) {
+  .negotiation .term {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+@media print {
+  .negotiation .internal-only {
+    display: none;
+  }
+  .negotiation .decision {
+    color: black;
+    background: white;
+  }
+}
