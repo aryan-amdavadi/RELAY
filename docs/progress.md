@@ -418,3 +418,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Bound alternative and stress selection to the authorized current plan and exact saved report. Rejected unrelated or missing pins.
 
 - 19. Extracted the lower-is-better frontier, relative points and stable tie order. Excluded axes with incomplete evidence across eligible proposals.
+
+- 20. Defined typed attributed observations, proposals, revision summaries, closure and approval records. No binding acceptance state exists.
