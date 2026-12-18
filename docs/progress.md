@@ -420,3 +420,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 19. Extracted the lower-is-better frontier, relative points and stable tie order. Excluded axes with incomplete evidence across eligible proposals.
 
 - 20. Defined typed attributed observations, proposals, revision summaries, closure and approval records. No binding acceptance state exists.
+
+- 21. Evaluated reported changes, omissions, conditions, conflicting fields and validity without inferring assent or authenticating the source.
