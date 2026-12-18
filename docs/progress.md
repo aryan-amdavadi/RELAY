@@ -320,3 +320,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03. Resolved only reauthorized plans and optional saved simulations, with matching stamps and authorized lookup scope.
 
 - 04. Separated mandatory failures, unresolved evidence, explicit approval and preferences. Missing independent certification blocks feasibility.
+
+- 05. Mapped Phase 10 waits, failures and unresolved dimensions to targeted search categories.
