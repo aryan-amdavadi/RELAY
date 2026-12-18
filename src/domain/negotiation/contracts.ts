@@ -32,7 +32,7 @@ const period = minor.max(365);
 export const change = z
   .strictObject({
     unit: minor,
-    quantity: id.max(1e9),
+    quantity: id.max(1000000),
     deposit: minor,
     days: period,
     shift: z.int().min(-30).max(30),

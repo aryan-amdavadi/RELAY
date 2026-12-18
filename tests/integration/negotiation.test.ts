@@ -146,3 +146,70 @@ it("exports private history and records an idempotent advisory handoff on a comp
     await cleanup();
   }
 });
+
+it("denies crossover, cancelled writes, stale disclosure proofs and forged handoffs", async () => {
+  const { a, s, ref, cleanup } = await commercial(true);
+  let removed = false;
+  try {
+    const call = (data: object, u = a, stop = () => false) =>
+      run(u, (c) => negotiation(c, { source: ref, ...data }, stop));
+    const { stamp, session } = await call({ operation: "open" });
+    expect(
+      (
+        await call({
+          operation: "cancel",
+          session: crypto.randomUUID(),
+          stamp,
+          revision: 0,
+          request: crypto.randomUUID(),
+        })
+      ).latest,
+    ).toBe(1);
+    const args = {
+      session,
+      stamp,
+      config: { allow: ["unit"], request: { unit: 24500 }, approve: ["unit"] },
+    };
+    const r = await call({ ...args, operation: "run" }),
+      choice = r.report.rows[0].key;
+    const q = {
+      ...args,
+      choice,
+      selected: [choice],
+      revision: 0,
+      request: crypto.randomUUID(),
+      explicit: true,
+    };
+    await expect(call({ ...q, operation: "save" }, a, () => true)).rejects.toThrow();
+    await expect(call({ ...q, operation: "handoff" })).rejects.toThrow();
+    await expect(call({ ...q, operation: "draft", proof: "0".repeat(64) })).rejects.toThrow();
+    await expect(call({ ...q, operation: "run", stamp: "0".repeat(64) })).rejects.toThrow();
+    await call({ ...q, operation: "save" });
+    const approve = { ...q, operation: "approval", revision: 1, request: crypto.randomUUID() };
+    await expect(call({ ...approve, config: { ...q.config, maximum: 1 } })).rejects.toThrow();
+    await call(approve);
+    const handoff = { ...approve, operation: "handoff", revision: 2, request: crypto.randomUUID() };
+    expect((await call(handoff)).handoff?.approved).toBe(true);
+    for (const operation of [
+      "view",
+      "run",
+      "approval",
+      "response",
+      "preview",
+      "draft",
+      "export",
+      "handoff",
+      "close",
+    ]) {
+      for (const user of [s, await fixture()])
+        await expect(call({ ...handoff, operation }, user)).rejects.toThrow();
+    }
+    await expect(call({ ...handoff, operation: "preview" })).rejects.toThrow();
+    await cleanup();
+    removed = true;
+    for (const operation of ["view", "preview", "export", "handoff"])
+      await expect(call({ ...handoff, operation })).rejects.toThrow();
+  } finally {
+    if (!removed) await cleanup();
+  }
+});

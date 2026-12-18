@@ -442,3 +442,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 30. Added private audited exports and explicit advisory handoff. Confirmed source preservation and exact request replay on a fully scoped synthetic quotation.
 
 - 31. Added versioned offline expectations for 80 scenario families spanning exact cost, scope, limits, trade-offs, replay, response movement, privacy and handoff.
+
+- 32. Enforced current preview heads, replay quantity limits and cancellation. Tested 32 money invariants, input abuse, revocation, buyer isolation and revision-bound approvals.

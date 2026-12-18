@@ -47,7 +47,13 @@ export function negotiate(s: Study, raw: unknown, hash: Hash, stop = () => false
       break;
     }
     simulations += runsNeeded(a);
-    const simulation = replay(x, a, stop);
+    const oversized = a.terms.quantity > 1000000 && !!runsNeeded(a);
+    const simulation = oversized ? null : replay(x, a, stop);
+    if (oversized) {
+      a.missing.push("Beyond simulation quantity limit");
+      if (a.status === "FEASIBLE") a.status = "INSUFFICIENT";
+      simulations -= runsNeeded(a);
+    }
     if (simulation?.after.status === "CONFLICT") {
       a.fail.push("Operational conflict");
       a.status = "INFEASIBLE";

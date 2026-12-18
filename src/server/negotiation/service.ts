@@ -55,6 +55,8 @@ export async function negotiation(c: Context, raw: unknown, abort = () => false)
   const config = saved?.config ?? policy.parse(q.config ?? {}),
     selected = saved?.selected ?? q.selected;
   const prior = saved?.parent ?? q.revision ?? h.latest;
+  if (op === "preview" || op === "export") ensure(prior === h.latest, 409);
+  if (op === "cancel") ensure(!selected.length && !q.choice && !config.allow.length, 422);
   const write = !["open", "run", "view", "preview", "export"].includes(op);
   if (write)
     ensure(q.request && q.revision !== undefined && (prior === h.latest || prior === h.latest - 1), 409);
