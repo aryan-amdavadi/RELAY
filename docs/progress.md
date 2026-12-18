@@ -388,3 +388,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03. Pinned current commercial source to the authorized whole-order inquiry, sent revision, response number and publication. Verified foreign actors and stale submissions are denied.
 
 - 04. Normalized source schedules, tiers, extras, unknown obligations, contradictory totals and expiry through Phase 08.
+
+- 05. Calculated exact cost endpoints, exposure, per-unit values and break-even differences. Discounted balances only with explicit timing and rate assumptions.
