@@ -316,3 +316,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 01. Verified main and Phase 10 history. Recorded the execution plan and isolated test baseline. See [Alternative Finder](alternatives.md).
 
 - 02. Defined versioned, bounded settings, source and result contracts. The authoritative graph supplies immutable commercial, destination and quality requirements.
+
+- 03. Resolved only reauthorized plans and optional saved simulations, with matching stamps and authorized lookup scope.
