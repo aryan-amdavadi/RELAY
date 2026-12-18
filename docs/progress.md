@@ -398,3 +398,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 08. Classified leverage from eligible comparisons, volume evidence and explicit buyer flexibility with disclosure off.
 
 - 09. Compared delivered unit costs within equivalent product and commercial groups. Reported exclusions, dispersion and small samples.
+
+- 10. Separated confirmed, conditional and hypothetical agreement intervals. The live buyer interface can only supply hypothetical floors.
