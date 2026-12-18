@@ -414,3 +414,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Repriced hypothetical terms without source edits. Preserved technical failures, uncertainty, minimum lots, capacity restrictions and approvals.
 
 - 17. Replayed operational changes using Phase 10 at the observed whole-order boundary, with an independent one-day diagnostic. Pure price changes use no replay.
+
+- 18. Bound alternative and stress selection to the authorized current plan and exact saved report. Rejected unrelated or missing pins.

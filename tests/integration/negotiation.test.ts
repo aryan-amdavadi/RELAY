@@ -17,3 +17,15 @@ it("resolves current whole-order evidence only for the authorized buyer", async 
     await cleanup();
   }
 });
+
+import { context } from "../../src/server/negotiation/alternatives";
+it("rejects unavailable simulation and alternative pins before reading a fallback", async () => {
+  const { ref, a, cleanup } = await commercial();
+  try {
+    expect((await run(a, (c) => context(c, ref))).finder).toBeUndefined();
+    for (const pin of [{ simulation: 1 }, { alternative: 1 }])
+      await expect(run(a, (c) => context(c, { ...ref, plan: 1, ...pin }))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
