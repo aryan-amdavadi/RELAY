@@ -738,3 +738,31 @@ export const alternativeRuns = table(
     check("alternative_positive", sql`${t.revision}>0 and ${t.plan}>0`),
   ],
 );
+
+// Actor-scoped commercial review. Rebuild decisions from the pinned response.
+export const negotiationRuns = table(
+  "negotiation_run",
+  {
+    ...matchingTarget(),
+    id: id(),
+    inquiry: str(),
+    response: integer().notNull(),
+    session: str(),
+    revision: integer().notNull(),
+    request: str(),
+    digest: str(),
+    stamp: str(),
+    body: jsonb().notNull(),
+  },
+  (t) => [
+    confirmedLink(t),
+    foreignKey({
+      name: "negotiation_response_fk",
+      columns: [t.inquiry, t.response],
+      foreignColumns: [replies.inquiry, replies.number],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.actor, t.session, t.revision),
+    unique().on(t.org, t.request),
+    check("negotiation_positive", sql`${t.revision} between 1 and 100 and ${t.response}>0`),
+  ],
+);

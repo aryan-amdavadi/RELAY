@@ -426,3 +426,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22. Tracked buyer concessions, reported unit movements, distance, repeated or stalled proposals, round limits and reasons to hold or stop.
 
 - 23. Integrated price, evidence, fallback, trajectory, simulation, scope and decision explanations. Ineligible proposals have no score.
+
+- 24. Added scoped negotiation revisions and response integrity constraints in migration 0014. Checked empty installation and nine upgrade paths on disposable databases.
