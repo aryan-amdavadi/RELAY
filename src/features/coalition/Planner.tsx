@@ -154,7 +154,8 @@ export function Planner({ scope, id }: { scope: Scope; id: string }) {
           <h3>Saved plan · revision {head}</h3>
           <a className="solid" href={"/simulation?brief=" + id + "&plan=" + head}>
             Simulate fulfillment
-          </a>
+          </a>{" "}
+          <a href={"/alternatives?brief=" + id + "&plan=" + head}>Find alternatives</a>
           <p>
             Prepare up to five task drafts. Each recipient sees its own work, specifications, location
             and quantity only after separate approval and internal delivery.

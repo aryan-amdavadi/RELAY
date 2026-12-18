@@ -358,3 +358,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 22. Recorded immutable selections, validated result references and configuration. Verified rollback after insert, concurrent retries and stale revision checks.
 
 - 23. Connected the bounded no-store API. Recomputed saved results and checked exact source, selection and explicit change-review approval before writing.
+
+- 24. Integrated reviewed plan and saved simulation entry points, bounded filters, cancellable requests, evidence cards, private revision restoration and explicit review controls.

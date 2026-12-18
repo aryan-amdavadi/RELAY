@@ -71,6 +71,19 @@ export function Simulator({ scope, source }: { scope: Scope; source: Reference }
           stay unchanged.
         </p>
         <a href={"/coalitions?brief=" + source.id}>Back to planning</a>{" "}
+        {report && (
+          <a
+            href={
+              "/alternatives?brief=" +
+              source.id +
+              "&plan=" +
+              source.head +
+              (report.current ? "&simulation=" + report.current : "")
+            }
+          >
+            Find alternatives
+          </a>
+        )}{" "}
         <a href="/simulation-lab">Explore the synthetic lab</a>
         <div className="tools">
           <button disabled={busy} onClick={() => request("refresh")}>

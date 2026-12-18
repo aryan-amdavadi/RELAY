@@ -1,0 +1,64 @@
+.finder {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  color: #193a34;
+}
+.finder .grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+}
+.finder :is(fieldset, select, input, .panel, .grid > *) {
+  min-width: 0;
+  max-width: 100%;
+}
+.finder fieldset {
+  border: 1px solid #bacbc4;
+  border-radius: 12px;
+  padding: 1rem;
+}
+.finder :is(button, a) {
+  white-space: normal;
+}
+.finder label {
+  display: block;
+  margin: 0.4rem 0;
+}
+.finder :is(input, select) {
+  padding: 0.5rem;
+}
+.finder input[type="checkbox"] {
+  width: auto;
+  margin-right: 0.6rem;
+}
+.finder :focus-visible {
+  outline: 3px solid #08715d;
+  outline-offset: 3px;
+}
+.finder .tag {
+  font-weight: bold;
+  letter-spacing: 0.04em;
+  color: #3a514b;
+}
+.finder .warn {
+  background: #fff4d8;
+  border-radius: 10px;
+  padding: 0.9rem;
+}
+.finder .facts {
+  background: #e7f3ed;
+  padding: 1rem;
+  border-radius: 12px;
+}
+.finder summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.finder pre {
+  white-space: pre-wrap;
+}
+.finder .tools {
+  margin: 0.7rem 0;
+}
