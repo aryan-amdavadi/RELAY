@@ -416,3 +416,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 17. Replayed operational changes using Phase 10 at the observed whole-order boundary, with an independent one-day diagnostic. Pure price changes use no replay.
 
 - 18. Bound alternative and stress selection to the authorized current plan and exact saved report. Rejected unrelated or missing pins.
+
+- 19. Extracted the lower-is-better frontier, relative points and stable tie order. Excluded axes with incomplete evidence across eligible proposals.
