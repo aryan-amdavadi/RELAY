@@ -390,3 +390,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. Normalized source schedules, tiers, extras, unknown obligations, contradictory totals and expiry through Phase 08.
 
 - 05. Calculated exact cost endpoints, exposure, per-unit values and break-even differences. Discounted balances only with explicit timing and rate assumptions.
+
+- 06. Kept private limits separate from aspirations. Applied the tighter of buyer and source boundaries including strict integer ceilings.
