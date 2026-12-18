@@ -310,3 +310,7 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 23. Measured isolated hydration, serialization, full protected requests, CPU replay and aggregate batches. Retained only aggregate inputs per trial and repeated the unchanged Phase 08 query benchmark.
 
 - 24. Completed the integrated offline gate at 22c4091. Passed 286 unit, 113 integration and 39 browser tests, 243 overlapping security checks and all six evaluations. Recorded controls, benchmarks, remaining limitations and handoff in [the guide](simulation.md).
+
+## Phase 11 · Alternative Finder
+
+- 01. Verified main and Phase 10 history. Recorded the execution plan and isolated test baseline. See [Alternative Finder](alternatives.md).
