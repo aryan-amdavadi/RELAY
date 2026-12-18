@@ -392,3 +392,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Calculated exact cost endpoints, exposure, per-unit values and break-even differences. Discounted balances only with explicit timing and rate assumptions.
 
 - 06. Kept private limits separate from aspirations. Applied the tighter of buyer and source boundaries including strict integer ceilings.
+
+- 07. Compared retained, competing and Phase 11 fallback rows on common scope, feasibility, cost, risk and change burden. Included a defer option.
