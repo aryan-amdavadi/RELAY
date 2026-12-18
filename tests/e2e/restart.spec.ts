@@ -26,7 +26,8 @@ test("PostgreSQL draft and session survive a production server restart", async (
   const pilot = new Pilot(page, seller, db, url, names, ids);
   let path = "",
     planner = "",
-    simUrl = "";
+    simUrl = "",
+    finderUrl = "";
   const keyboard = async (name: string) => {
     const button = page.getByRole("button", { name, exact: true });
     await expect(button).toBeEnabled();
@@ -187,6 +188,77 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await expect(evaluated).toBeVisible();
           await expect(page.getByRole("heading", { name: "Evaluated assumptions" })).toBeVisible();
           await page.emulateMedia({ media: "screen" });
+          await page.getByRole("link", { name: "Find alternatives" }).press("Enter");
+          await expect(page.getByRole("heading", { name: "Alternative Finder" })).toBeVisible();
+          const review = page.getByLabel("Review source");
+          await review.selectOption("1");
+          await expect(page.getByText(/Required stress/).first()).toBeVisible();
+          finderUrl = page.url();
+          expect((await seller.goto(finderUrl))?.status()).toBe(404);
+          const status = page.locator(".finder [role=status]");
+          let resume!: () => void;
+          const delayed = new Promise<void>((r) => {
+            resume = r;
+          });
+          await page.route(
+            "**/api/alternatives",
+            async (route) => {
+              await delayed;
+              await route.abort().catch(() => {});
+            },
+            { times: 1 },
+          );
+          const started = page.waitForRequest((r) => r.url().endsWith("/api/alternatives"));
+          await keyboard("Find alternatives");
+          await started;
+          try {
+            await keyboard("Cancel search");
+          } finally {
+            resume();
+          }
+          await expect(status).toHaveText("Search cancelled", { timeout: 15000 });
+          for (const box of await page.locator(".finder [name=category]").all())
+            if ((await box.inputValue()) !== "specification") await box.uncheck();
+          await keyboard("Find alternatives");
+          await expect(page.getByText(/No distinct option/)).toBeVisible({ timeout: 15000 });
+          await page.getByLabel("Extra days for review").fill("1");
+          await page.locator(".finder [name=category][value=supplier]").check();
+          await keyboard("Find alternatives");
+          await expect(page.getByText(/No feasible alternative in/)).toBeVisible({ timeout: 15000 });
+          await page.getByText("Checks and evidence").first().press("Enter");
+          await expect(page.locator(".finder article details").first()).toContainText("unknown");
+          await expect(page.getByRole("button", { name: /Create advisory draft/ })).toHaveCount(0);
+          await page.getByLabel("Shortlist option 1", { exact: true }).press("Space");
+          await page.getByLabel("Ranking preference").selectOption("Delivery");
+          await expect(page.getByLabel("Ranking preference")).toHaveValue("Delivery", {
+            timeout: 15000,
+          });
+          await expect(page.getByRole("heading", { name: "Option 1", exact: true })).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+            true,
+          );
+          await keyboard("Save private search");
+          await expect(status).toHaveText("Saved search 2");
+          const altDownload = page.waitForEvent("download");
+          await keyboard("Download alternative JSON");
+          const altText = await readFile(await (await altDownload).path(), "utf8");
+          const alt = JSON.parse(altText);
+          expect(alt.report.engine).toBe("finder-1");
+          expect(alt.selected).toHaveLength(1);
+          expect(alt.source.simulation).toBe(1);
+          for (const id of [...ids, "@example.test", '"org"', '"actor"'])
+            expect(altText.includes(id)).toBe(false);
+          await page.evaluate(() => {
+            window.print = () => {
+              document.body.dataset.printed = "yes";
+            };
+          });
+          await keyboard("Print comparison");
+          await expect(page.locator("body")).toHaveAttribute("data-printed", "yes");
+          await page.emulateMedia({ media: "print" });
+          await expect(page.locator(".finder form")).toBeHidden();
+          await expect(page.getByText("Compare shortlisted options")).toBeVisible();
+          await page.emulateMedia({ media: "screen" });
           await page.goto(url + "/simulation-lab");
           const missed = page.getByText(
             /Missed pickup · deliver ready at 193 h, departs at 288 h, arrives at 336 h/,
@@ -224,6 +296,13 @@ test("PostgreSQL draft and session survive a production server restart", async (
           await keyboard("Replay revision 1");
           await expect(page.getByText("Replayed revision 1")).toBeVisible();
           await expect(page.getByText(/2 \/ 2 evaluated/)).toBeVisible();
+          await page.goto(finderUrl);
+          await keyboard("Restore save 2");
+          await expect(page.getByText("Restored search 2")).toBeVisible({ timeout: 15000 });
+          await expect(page.getByLabel("Shortlist option 1", { exact: true })).toBeChecked();
+          await keyboard("Prepare unsent questions for option 1");
+          await page.getByText("Review unsent clarification 1").click();
+          await expect(page.getByText(/DRAFT · Not delivered/)).toBeVisible();
           await pilot.resume();
         } else {
           await pilot.compareQuotes();

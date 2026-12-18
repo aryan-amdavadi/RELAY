@@ -370,3 +370,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 28. Added independently specified field expectations for all 52 acceptance families, including PostgreSQL access, staleness, approval scope and zero delivery. Integrated the offline evaluator into CI.
 
 - 29. Added adversarial service, cancellation, malformed input, graph bounds and split property tests. Preserved all negative logistics checks and separated proposed deadline effects from binding verdicts.
+
+- 30. Extended restart journeys with keyboard navigation, simulation selection, explicit cancellation, no results, ranking, print, export, private restoration, blocked handoff and scoped unsent drafts.
