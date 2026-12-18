@@ -396,3 +396,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 07. Compared retained, competing and Phase 11 fallback rows on common scope, feasibility, cost, risk and change burden. Included a defer option.
 
 - 08. Classified leverage from eligible comparisons, volume evidence and explicit buyer flexibility with disclosure off.
+
+- 09. Compared delivered unit costs within equivalent product and commercial groups. Reported exclusions, dispersion and small samples.
