@@ -338,3 +338,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 12. Bound specification review to actor, revision, source and change. Approval never changes a confirmed requirement or promotes an unsupported plan.
 
 - 13. Canonicalized allocation and proposal identity independently of input order. Buyer deltas expose scoped names and quantities.
+
+- 14. Enumerated distinct single and joint changes breadth first with depth, expansion and candidate limits. Partial and cancelled work remain explicit.
