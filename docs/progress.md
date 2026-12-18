@@ -430,3 +430,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 24. Added scoped negotiation revisions and response integrity constraints in migration 0014. Checked empty installation and nine upgrade paths on disposable databases.
 
 - 25. Rechecked immutable history digests, exact request retries and parent numbers inside the authorized transaction. Verified rollback and duplicate cancellation.
+
+- 26. Integrated the same-origin, no-store API, actor-private sessions, fresh source checks, exact approval binding and manual response flow.

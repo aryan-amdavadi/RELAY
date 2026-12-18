@@ -60,3 +60,31 @@ it("rolls back interrupted writes and serializes duplicate cancellations", async
     await cleanup();
   }
 });
+
+import { negotiation } from "../../src/server/negotiation/service";
+it("replays exact private selections, records a buyer report, and rejects fabricated grants", async () => {
+  const { ref, a, cleanup } = await commercial();
+  try {
+    const call = (data: object) => run(a, (c) => negotiation(c, { source: ref, ...data }));
+    const { stamp, session } = await call({ operation: "open" }),
+      args = { stamp, session, config: { allow: ["unit"], request: { unit: 25000 } } };
+    const r = await call({ ...args, operation: "run" }),
+      choice = r.report.rows[0].key;
+    const save = {
+      ...args,
+      operation: "save",
+      revision: 0,
+      request: crypto.randomUUID(),
+      selected: [choice],
+    };
+    expect((await call(save)).latest).toBe(1);
+    expect((await call({ ...args, operation: "view", revision: 1 })).selected).toEqual([choice]);
+    const next = { ...save, choice, explicit: true, revision: 1, request: crypto.randomUUID() };
+    await expect(call({ ...next, operation: "approval" })).rejects.toThrow();
+    const result = await call({ ...next, operation: "response", answer: { state: "ambiguous" } });
+    expect(result.report.history.last?.reply.guidance).toBe("Clarify");
+    expect(result.latest).toBe(2);
+  } finally {
+    await cleanup();
+  }
+});
