@@ -360,3 +360,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 23. Connected the bounded no-store API. Recomputed saved results and checked exact source, selection and explicit change-review approval before writing.
 
 - 24. Integrated reviewed plan and saved simulation entry points, bounded filters, cancellable requests, evidence cards, private revision restoration and explicit review controls.
+
+- 25. Added side-by-side comparison and transparent strategy presets with measured impacts, dependency exposure and dominance explanations.

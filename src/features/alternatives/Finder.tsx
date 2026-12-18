@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import type { Scope } from "../workspaces/client";
 import type { View } from "../../server/alternatives/service";
 import { categories, settings } from "../../domain/alternatives/contracts";
+import { Compare } from "./Compare";
 import { display } from "../../domain/pricing/money";
 import "./finder.css";
 export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
@@ -56,7 +57,11 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
       if (a.signal.aborted) return;
       set(next);
       hide(false);
-      pick(next.selected);
+      pick(
+        operation === "run" && Reflect.has(extra, "config")
+          ? selected.filter((k) => next.report?.rows.some((r) => r.key === k))
+          : next.selected,
+      );
       say(
         operation === "save"
           ? "Saved search " + next.latest
@@ -272,6 +277,17 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                     <p className="tag">
                       Option {i + 1} · {a.status}
                     </p>
+                    <p>
+                      {a.frontier
+                        ? "Pareto frontier"
+                        : a.dominatedBy
+                          ? r.rows.some((y) => y.key === a.dominatedBy)
+                            ? "Dominated by option " +
+                              (r.rows.findIndex((y) => y.key === a.dominatedBy) + 1)
+                            : "Dominated by another evaluated option"
+                          : "Unranked"}
+                      {a.score !== null ? " · " + a.score.toFixed(2) + " heuristic points" : ""}
+                    </p>
                     <h3>{a.sources.map((p) => p.name).join(" + ")}</h3>
                     <p>Targets · {a.target.join(", ")}</p>
                     {a.change.delta.map((d) => (
@@ -341,6 +357,12 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
               <button disabled={!!busy} onClick={() => request("save")}>
                 Save private search
               </button>
+              <Compare
+                v={v}
+                selected={selected}
+                busy={!!busy}
+                apply={(weights) => request("run", { config: { ...s, weights }, selected: [] })}
+              />
             </>
           )}
         </>
