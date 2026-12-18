@@ -4,8 +4,8 @@ import { create } from "../../src/server/scout/threads";
 import { approve } from "../../src/server/scout/approval";
 import { dispatch } from "../../src/server/scout/dispatch";
 import { respond } from "../../src/server/scout/responses";
-export async function delivered() {
-  const t = await setup();
+export async function delivered(identity?: Parameters<typeof setup>[1]) {
+  const t = await setup(true, identity);
   const d = await run(t.a, (c) =>
     create(c, { target: t.x, settings: { city: true, deadline: true, specs: true } }),
   );
@@ -41,8 +41,8 @@ export async function delivered() {
     );
   return { ...t, d, quote, reply, id: d.id };
 }
-export async function commercial(complete = false) {
-  const t = await delivered();
+export async function commercial(complete = false, identity?: Parameters<typeof setup>[1]) {
+  const t = await delivered(identity);
   if (!complete) await t.reply(3);
   else {
     const day = (n: number) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);

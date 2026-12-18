@@ -444,3 +444,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 31. Added versioned offline expectations for 80 scenario families spanning exact cost, scope, limits, trade-offs, replay, response movement, privacy and handoff.
 
 - 32. Enforced current preview heads, replay quantity limits and cancellation. Tested 32 money invariants, input abuse, revocation, buyer isolation and revision-bound approvals.
+
+- 33. Exercised a real private synthetic response on desktop and mobile, including eligibility, equivalent packages with equal price and delivery weights, denial, cancellation, restoration, unsent preview, handoff and private export.

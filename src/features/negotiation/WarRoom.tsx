@@ -27,16 +27,23 @@ export function WarRoom({
         Ranking focus
         <select
           disabled={busy}
-          value={axes.find((k) => v.config.weights[k] === 100) ?? ""}
+          value={
+            v.config.weights.cost === 50 && v.config.weights.delivery === 50
+              ? "tradeoff"
+              : (axes.find((k) => v.config.weights[k] === 100) ?? "")
+          }
           onChange={(e) =>
             apply(
-              e.target.value
-                ? (Object.fromEntries(axes.map((k) => [k, k === e.target.value ? 100 : 0])) as Vector)
-                : balanced,
+              e.target.value === "tradeoff"
+                ? { cost: 50, delivery: 50, cash: 0, timing: 0, risk: 0, burden: 0, change: 0 }
+                : e.target.value
+                  ? (Object.fromEntries(axes.map((k) => [k, k === e.target.value ? 100 : 0])) as Vector)
+                  : balanced,
             )
           }
         >
           <option value="">Balanced</option>
+          <option value="tradeoff">Equal cost and delivery</option>
           {axes.map((k) => (
             <option key={k}>{k}</option>
           ))}
