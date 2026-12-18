@@ -1,3 +1,4 @@
+import { compare as testLimit } from "../simulation/outcome";
 import type { replay } from "./replay";
 import type { Run } from "./diagnose";
 import type { Choice } from "./changes";
@@ -50,6 +51,14 @@ export function compare(x: Study, a: Choice, b: Evaluation, r: Evaluation) {
   return {
     change,
     window: extension(x.graph.deadline, a.extra),
+    proposedTiming:
+      a.extra && x.graph.deadline != null && after?.arrival[0] != null
+        ? testLimit(
+            [after.arrival[0], after.arrival[1]],
+            (x.graph.deadline + a.extra) * 24,
+            r.model.deadlineOp,
+          )
+        : "UNKNOWN",
     difference,
     after,
     suppliers: r.plan.suppliers,

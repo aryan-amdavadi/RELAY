@@ -368,3 +368,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 27. Implemented audited authorized JSON and print records plus explicit advisory draft handoff for feasible candidates. No independent coalition draft state exists.
 
 - 28. Added independently specified field expectations for all 52 acceptance families, including PostgreSQL access, staleness, approval scope and zero delivery. Integrated the offline evaluator into CI.
+
+- 29. Added adversarial service, cancellation, malformed input, graph bounds and split property tests. Preserved all negative logistics checks and separated proposed deadline effects from binding verdicts.

@@ -139,3 +139,31 @@ it("exports reauthorized decision records and refuses unresolved draft handoff",
     await cleanup();
   }
 });
+
+it("rechecks protected export and approved detail after withdrawal, rejecting forged operations and actor crossover", async () => {
+  const { ref, a, s, cleanup } = await reviewed();
+  const call = (p: object, who = a) => run(who, (c) => alternatives(c, { source: ref, ...p }));
+  const { stamp } = await call({ operation: "open" });
+  const data = { stamp, operation: "save", revision: 0, request: crypto.randomUUID() };
+  try {
+    const res = await Promise.allSettled([call(data), call({ ...data, request: crypto.randomUUID() })]);
+    expect(res.filter((r) => r.status === "fulfilled")).toHaveLength(1);
+    for (const op of ["view", "approve", "export", "draft", "handoff"])
+      await expect(call({ ...data, operation: op, revision: 1 }, s)).rejects.toThrow();
+    for (const field of [
+      { results: [] },
+      { approved: true },
+      { source: { ...ref, head: -1 } },
+      { choice: "x" },
+      { operation: "dispatch" },
+    ])
+      await expect(call({ ...data, ...field })).rejects.toThrow();
+    await expect(
+      run(a, (c) => alternatives(c, { ...data, source: ref, operation: "export" }, () => true)),
+    ).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+  for (const op of ["view", "export", "draft", "handoff"])
+    await expect(call({ ...data, operation: op, revision: 1 })).rejects.toThrow();
+});

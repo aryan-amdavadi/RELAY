@@ -309,7 +309,8 @@ export function Finder({ initial, scope }: { initial: View; scope: Scope }) {
                     {a.window && (
                       <p>
                         Day {a.window.original} → {a.window.proposed} · {a.window.benefit} ·{" "}
-                        {a.window.downside} · {a.window.evidence} · {a.window.approval}
+                        {a.window.downside} · {a.window.evidence} · {a.window.approval} Hypothetical
+                        timing · {a.proposedTiming}
                       </p>
                     )}
                     <p>

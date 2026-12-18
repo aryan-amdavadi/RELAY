@@ -40,8 +40,8 @@ export function assess(x: Study, s: Settings, a: Choice) {
       }
       if (v.approval)
         checks.push({ kind: "conditional", outcome: "approval", reason: "Review logistics change" });
-      if (v.attributes.quality === false)
-        checks.push({ kind: "hard", outcome: "fail", reason: "Quality incompatible" });
+      if (Object.values(v.attributes).includes(false))
+        checks.push({ kind: "hard", outcome: "fail", reason: "Logistics requirement incompatible" });
       if (v.attributes.quality !== true || p.count !== p.candidate.quantity)
         checks.push({
           kind: "unknown",
