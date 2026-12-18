@@ -8,43 +8,7 @@ import { respond } from "../../src/server/scout/responses";
 import { view } from "../../src/server/scout/desk";
 import { close } from "../../src/server/db";
 afterAll(close);
-async function delivered() {
-  const t = await setup();
-  const d = await run(t.a, (c) =>
-    create(c, { target: t.x, settings: { city: true, deadline: true, specs: true } }),
-  );
-  const proof = await run(t.a, (c) =>
-    approve(c, { id: d.id, version: 1, explicit: true, digest: d.digest }),
-  );
-  await run(t.a, (c) => dispatch(c, proof));
-  const { product, quantity, unit, currency } = d.visible.fields;
-  const quote = {
-    line: product,
-    quantity,
-    unit,
-    currency,
-    unitPrice: 26000,
-    earliest: "2026-12-20",
-    latest: "2026-12-21",
-    terms: {
-      schema: 1,
-      remainderIncluded: true,
-      delivered: true,
-      end: "2099-01-01T00:00:00Z",
-      extras: [{ key: "freight", amount: null, disposition: "EXTRA" }],
-    },
-  };
-  const reply = (
-    version: number,
-    q: unknown = quote,
-    operation = "submit",
-    request = crypto.randomUUID(),
-  ) =>
-    run(t.s, (c) =>
-      respond(c, { id: d.id, version, operation, request, data: { answers: [], quote: q } }),
-    );
-  return { ...t, d, quote, reply, id: d.id };
-}
+import { delivered } from "./negotiation-fixture";
 it("retains structured supplier drafts and submitted corrections without replacing source", async () => {
   const { a, s, id, quote, reply, cleanup } = await delivered();
   try {
