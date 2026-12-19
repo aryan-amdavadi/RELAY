@@ -37,6 +37,8 @@ Checkpoint 06 introduces a pure centralized policy evaluator with ordered checks
 
 Checkpoint 07 adds twelve stable capability definitions with explicit typed inputs, output validation, permissions, permitted source types, side-effect class, resource estimates, cancellation semantics, failure behavior, evidence requirements and objective categories. No dynamic registration exists. The three registry tests, lint and strict typecheck pass.
 
+Checkpoint 09 decomposes each objective family into distinct supplier, capability, capacity, coalition, commercial, risk, evidence-gap and feasibility steps. It deduplicates canonical tasks, wires available prerequisites, and reports omissions for missing permission, source, pin or nested-engine budget. Comprehensive objectives coordinate these families while respecting task limits. Three decomposition tests, lint and strict typecheck pass. Initial tests observed earlier source-gate precedence than expected and were corrected to assert the actual policy order.
+
 Corrective checkpoint 03a binds optional offer, fulfillment-plan, simulation, alternative and negotiation IDs to explicit revisions. A review found IDs alone could accept stale pins. The contract, normalizer and server context resolver now reject missing or unauthorized revision pairs; all 31 domain tests plus the PostgreSQL source-context test, lint and typecheck pass.
 
 Checkpoint 08 creates versioned canonical tasks from the validated capability input, objective identity, capability version and dependencies. Stable task IDs use an injected digest function over canonical JSON; invalid non-JSON data and duplicate dependencies are rejected. Three task identity/state tests, lint and strict typecheck pass.
