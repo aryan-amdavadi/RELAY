@@ -459,4 +459,6 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 
 ## Phase 13 · Autonomous Discovery
 
-- 01. Independently verified the Phase 12 handoff at `76ede37`, preserved the unrelated untracked `Phase 10/`, read the Phase 13 operating contract and recorded the execution plan and sanitized validation ledger. Baseline lint, typecheck, 337 unit tests, test database check and 130 PostgreSQL tests passed. The first sandboxed database check hit a local socket permission error; the approved isolated test-target rerun passed. The prior two timeout incidents remain without a confirmed root cause. See [Phase 13 operating plan](phase-13.md).
+- 01. Independently verified the Phase 12 handoff at `76ede37`, preserved the unrelated untracked `Phase 10/`, read the Phase 13 operating contract and recorded the execution plan and sanitized validation ledger. Baseline lint, typecheck, 337 unit tests, test database check and 130 PostgreSQL tests passed. The first sandboxed database check hit a local socket permission error; the approved isolated test-target rerun passed. The prior two timeout incidents remain without a confirmed root cause.
+
+- 02. Added a fail-closed `relay_test` preflight to the integration command without changing sequential execution, the 20-second timeout, or retry behavior. Preflight and all 130 PostgreSQL tests passed in 80.87 seconds; both checkpoint runner failure tests passed. No timeout was reproduced. See [Phase 13 operating plan](phase-13.md).

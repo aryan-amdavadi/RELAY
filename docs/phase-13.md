@@ -25,6 +25,8 @@ Each checkpoint is validated, recorded in the ignored local `.relay/phase13-vali
 | 36–39 | Acceptance, security/no-network, browser/accessibility and performance |
 | 40 | Documentation, full regression and commit/ledger reconciliation |
 
+Checkpoint 02 added a fail-closed isolated database check to `pnpm test:integration`. The check validates only the configured `relay_test` identity before starting the sequential Vitest run. The 20-second per-test timeout and no-retry behavior are unchanged. The updated command passed 130 PostgreSQL tests and the checkpoint runner sentinel passed both tests. The run took 80.87 seconds including preflight; the earlier timeout cause remains unconfirmed.
+
 The complete acceptance scenario families, task definitions and safeguards are specified in the supplied Phase 13 master prompt. No separate companion JSON file was present beside the supplied prompt at baseline; scenario coverage will be implemented from its 100 named families and assertions documented with the evaluation artifacts.
 
 ## Evidence and boundaries

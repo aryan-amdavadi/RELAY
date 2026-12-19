@@ -38,7 +38,7 @@
     "db:migrate": "tsx scripts/database.ts migrate",
     "db:keys": "tsx scripts/database.ts keys",
     "db:generate": "drizzle-kit generate",
-    "test:integration": "RELAY_TARGET=test vitest run --config vitest.integration.mts",
+    "test:integration": "node scripts/checkpoint.mjs env RELAY_TARGET=test node_modules/.bin/tsx scripts/database.ts check :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts",
     "db:verify": "tsx scripts/database.ts verify",
     "db:seed": "tsx scripts/seed.ts"
   },
