@@ -470,3 +470,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Added server-only discovery context resolution using the existing locked workspace and confirmed inquiry source. Actor and tenant are derived from application context; optional engine pins fail closed until a current source resolver is available. Integration suite passed 131 tests, including cross-tenant and forged identity denial; lint and strict typecheck passed.
 
 - 06. Added the fail-closed policy decision layer. Cancellation, authority, tenant, capability/source grants, data access, commercial boundary, approvals, evidence, freshness and budget are independently enforced; only `allowed` executes. Fourteen policy tests, lint and strict typecheck passed.
+
+- 07. Added a closed registry of twelve typed discovery capabilities with input/output contracts, permissions, source categories, effects, budget estimates and cancellation/failure semantics. Arbitrary SQL, URLs, commands and dynamic registration are rejected. Three registry tests, lint and strict typecheck passed.
