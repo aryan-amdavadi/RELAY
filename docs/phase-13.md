@@ -39,6 +39,8 @@ Checkpoint 07 adds twelve stable capability definitions with explicit typed inpu
 
 Checkpoint 13 adds server-side adapters for the authorized confirmed inquiry and existing supplier discovery sources. Every call re-resolves the current confirmed brief and source revision, and uses only approved opted-in public snapshots. It projects a strict allowlist without contact or description fields. The PostgreSQL adapter test and registry tests passed.
 
+Checkpoint 19 adds a material evidence-gap analyzer. It elevates unknown mandatory facts, groups repeated supplier check gaps, classifies disputed/expired/future sources, and exposes incomplete retrieval. Recommended next tasks are emitted only when their capabilities are permitted; any clarification draft remains explicitly approval-gated and unsent. Three gap tests, lint and strict typecheck pass.
+
 Checkpoint 18 adds a bounded evidence provenance graph with source category, hashed source reference, source revision, field, claim digest, support classification, freshness, contradictions, supersession and derived-from relations. Raw source references and values never enter the projection. Missing timestamps or expiry remain unknown; future observations are not current. Three evidence tests, lint and strict typecheck pass.
 
 Checkpoint 17 adds typed opportunity discovery over supplier compatibility, unresolved supplier evidence, hypothetical allocations, simulation risk and explicit commercial issues. A technical compatibility statement explicitly keeps capacity, quotation and acceptance separate. Unconfirmed commercial amounts are withheld; confirmed amounts remain integer paise. Conflicting allocations are not promoted. Three opportunity tests, lint and strict typecheck pass.

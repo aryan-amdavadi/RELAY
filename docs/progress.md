@@ -496,3 +496,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 17. Added typed opportunity extraction for compatible claims, material evidence gaps, hypothetical coalitions, simulation risk and commercial review. Unconfirmed charges do not yield amounts or savings; confirmed amounts remain paise. Three tests, lint and strict typecheck passed.
 
 - 18. Added a sanitized bounded evidence graph with hashed source references, revisions, support/freshness states, contradiction and derivation edges. Raw references and claim text are excluded; absent expiry remains unknown. Three evidence tests, lint and strict typecheck passed.
+
+- 19. Added evidence-gap intelligence for mandatory unknowns, repeated candidate gaps, disputed and stale claims, and retrieval truncation. Next-capability recommendations respect objective permission and no communication is sent. Three tests, lint and strict typecheck passed after disambiguating a test assertion.
