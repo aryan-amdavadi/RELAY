@@ -478,3 +478,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03a. Corrective review bound all optional intelligence source IDs to explicit revisions, preventing unversioned or stale pins. The complete discovery domain test set passed 31 tests and the PostgreSQL source-context test passed; lint and typecheck passed. Earlier parser failures were recorded in the ledger and corrected.
 
 - 09. Added deterministic category-based decomposition, dependency wiring, task deduplication, comprehensive coordination and explicit omission reasons for denied sources/pins/budgets. Three tests, lint and strict typecheck passed after aligning assertions with source-policy precedence.
+
+- 10. Added deterministic dependency-aware scheduling with cycle/dangling/self-reference rejection, stable ready batches and explicit success/failure propagation. Three planner tests, lint and strict typecheck passed.
