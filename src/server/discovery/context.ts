@@ -6,12 +6,14 @@ import { demand } from "../matching/map";
 import type { Context } from "../services/access";
 import { ensure } from "../services/access";
 import { resource } from "../services/authorization";
+import { fingerprint } from "../intelligence/dna";
 
 export type AuthorizedDiscoveryContext = {
   tenantId: string;
   actorId: string;
   inquiryId: string;
   inquiryRevision: number;
+  sourceStamp: string;
   source: SourceContext;
 };
 
@@ -51,6 +53,7 @@ export async function resolve(c: Context, raw: unknown, now = new Date()): Promi
     actorId: c.uid,
     inquiryId: input.inquiryId,
     inquiryRevision: current.revision,
+    sourceStamp: fingerprint(["discovery-source-v1", c.org, input.inquiryId, current.version, current.revision, authorized]),
     source: authorized,
   };
 }

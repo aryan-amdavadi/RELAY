@@ -766,3 +766,57 @@ export const negotiationRuns = table(
     check("negotiation_positive", sql`${t.revision} between 1 and 100 and ${t.response}>0`),
   ],
 );
+
+// Private, buyer-initiated discovery objectives and immutable run revisions.
+export const discoveryObjectives = table(
+  "discovery_objective",
+  {
+    id: id(),
+    org: tenant().notNull(),
+    brief: str().notNull(),
+    number: integer().notNull(),
+    actor: uid().notNull(),
+    revision: integer().notNull(),
+    request: str().notNull(),
+    digest: str().notNull(),
+    body: jsonb().notNull(),
+    created: stamp(),
+  },
+  (t) => [
+    confirmedLink(t),
+    unique().on(t.org, t.brief, t.number, t.actor, t.id, t.revision),
+    unique().on(t.org, t.actor, t.request),
+    index().on(t.org, t.brief, t.number, t.actor, t.created),
+    check("discovery_objective_positive", sql`${t.revision} between 1 and 1000000`),
+  ],
+);
+export const discoveryRuns = table(
+  "discovery_run",
+  {
+    id: id(),
+    org: tenant().notNull(),
+    brief: str().notNull(),
+    number: integer().notNull(),
+    actor: uid().notNull(),
+    objective: str().notNull(),
+    objectiveRevision: integer().notNull(),
+    revision: integer().notNull(),
+    request: str().notNull(),
+    stamp: str().notNull(),
+    digest: str().notNull(),
+    body: jsonb().notNull(),
+    created: stamp(),
+  },
+  (t) => [
+    confirmedLink(t),
+    foreignKey({
+      name: "discovery_run_objective_fk",
+      columns: [t.org, t.brief, t.number, t.actor, t.objective, t.objectiveRevision],
+      foreignColumns: [discoveryObjectives.org, discoveryObjectives.brief, discoveryObjectives.number, discoveryObjectives.actor, discoveryObjectives.id, discoveryObjectives.revision],
+    }).onDelete("cascade"),
+    unique().on(t.org, t.actor, t.request),
+    unique().on(t.org, t.objective, t.objectiveRevision, t.revision),
+    index().on(t.org, t.brief, t.number, t.actor, t.created),
+    check("discovery_run_positive", sql`${t.objectiveRevision}>0 and ${t.revision} between 1 and 1000000`),
+  ],
+);

@@ -1,0 +1,1 @@
+ALTER TABLE "discovery_objective" DROP CONSTRAINT "discovery_objective_org_brief_number_actor_revision_unique";
