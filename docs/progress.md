@@ -468,3 +468,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. Added deterministic objective normalization against authorized inquiry identity, source pins, quantity/unit, delivery and commercial boundaries. Unknown source facts remain explicit. Five tests, lint and strict typecheck passed after fixing a local identifier shadowing issue found by the first test run.
 
 - 05. Added server-only discovery context resolution using the existing locked workspace and confirmed inquiry source. Actor and tenant are derived from application context; optional engine pins fail closed until a current source resolver is available. Integration suite passed 131 tests, including cross-tenant and forged identity denial; lint and strict typecheck passed.
+
+- 06. Added the fail-closed policy decision layer. Cancellation, authority, tenant, capability/source grants, data access, commercial boundary, approvals, evidence, freshness and budget are independently enforced; only `allowed` executes. Fourteen policy tests, lint and strict typecheck passed.

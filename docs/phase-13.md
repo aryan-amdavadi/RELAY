@@ -33,6 +33,8 @@ Checkpoint 04 canonicalizes objectives against a server-authorized inquiry conte
 
 Checkpoint 05 adds a server-only source resolver. It locks the workspace, loads the current confirmed inquiry through the Phase 06 source boundary, derives actor/tenant and constraints server-side, and rejects external optional pins until a source-specific resolver exists. The integration suite passed 131 tests, including same-tenant resolution, foreign-tenant denial and forged buyer ID rejection; lint and strict typecheck passed.
 
+Checkpoint 06 introduces a pure centralized policy evaluator with ordered checks for cancellation, authority, tenant scope, capability/source grants, data access, commercial bounds, approval, evidence sufficiency, source freshness and remaining budget. Only `allowed` is executable; malformed policy input fails closed. Fourteen policy cases, lint and strict typecheck pass.
+
 The complete acceptance scenario families, task definitions and safeguards are specified in the supplied Phase 13 master prompt. No separate companion JSON file was present beside the supplied prompt at baseline; scenario coverage will be implemented from its 100 named families and assertions documented with the evaluation artifacts.
 
 ## Evidence and boundaries
