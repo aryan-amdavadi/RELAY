@@ -35,10 +35,15 @@ export async function resolve(c: Context, raw: unknown, now = new Date()): Promi
     maxTotalPaise: ceiling?.basis === "total" ? ceiling.paise : null,
     // Additional source pins remain unavailable until a source-specific resolver validates them.
     authorizedOfferId: null,
+    authorizedOfferRevision: null,
     authorizedFulfillmentPlanId: null,
+    authorizedFulfillmentPlanRevision: null,
     authorizedSimulationId: null,
+    authorizedSimulationRevision: null,
     authorizedAlternativeId: null,
+    authorizedAlternativeRevision: null,
     authorizedNegotiationId: null,
+    authorizedNegotiationRevision: null,
   };
   ensure(now instanceof Date && Number.isFinite(now.valueOf()), 422);
   return {

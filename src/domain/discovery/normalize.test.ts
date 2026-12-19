@@ -21,10 +21,15 @@ const source = {
   destination: "Pune",
   maxTotalPaise: 500_000_00,
   authorizedOfferId: null,
+  authorizedOfferRevision: null,
   authorizedFulfillmentPlanId: null,
+  authorizedFulfillmentPlanRevision: null,
   authorizedSimulationId: null,
+  authorizedSimulationRevision: null,
   authorizedAlternativeId: null,
+  authorizedAlternativeRevision: null,
   authorizedNegotiationId: null,
+  authorizedNegotiationRevision: null,
 };
 const now = new Date("2026-12-16T10:00:00.000Z");
 

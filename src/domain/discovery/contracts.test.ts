@@ -47,6 +47,17 @@ describe("discovery objective contracts", () => {
     ).toBe(false);
   });
 
+  it("requires source revisions to accompany every optional pinned source", () => {
+    expect(objective.safeParse({ ...base, offerId: "018f5c4a-4a1b-7c21-90ab-8b83afbd2204" }).success).toBe(false);
+    expect(
+      objective.safeParse({
+        ...base,
+        offerId: "018f5c4a-4a1b-7c21-90ab-8b83afbd2204",
+        offerRevision: 3,
+      }).success,
+    ).toBe(true);
+  });
+
   it("keeps task states and run termination separately validated", () => {
     const value = {
       id: "a".repeat(64),

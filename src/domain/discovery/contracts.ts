@@ -85,10 +85,15 @@ export const objective = z
     revision: z.int().min(1).max(1_000_000),
     inquiryId: z.uuid(),
     offerId: z.uuid().optional(),
+    offerRevision: z.int().min(1).optional(),
     fulfillmentPlanId: z.uuid().optional(),
+    fulfillmentPlanRevision: z.int().min(1).optional(),
     simulationId: z.uuid().optional(),
+    simulationRevision: z.int().min(1).optional(),
     alternativeId: z.uuid().optional(),
+    alternativeRevision: z.int().min(1).optional(),
     negotiationId: z.uuid().optional(),
+    negotiationRevision: z.int().min(1).optional(),
     categories: unique(category, 10).min(1),
     requiredCapabilities: unique(label, 20).default([]),
     quantity: z.int().min(1).max(1_000_000),
@@ -133,7 +138,18 @@ export const objective = z
   .refine((x) => (x.commercial.maxTotalPaise === null) === (x.commercial.priceOperator === null), {
     message: "Commercial price limit and operator must be provided together",
     path: ["commercial"],
-  });
+  })
+  .refine(
+    (x) =>
+      [
+        [x.offerId, x.offerRevision],
+        [x.fulfillmentPlanId, x.fulfillmentPlanRevision],
+        [x.simulationId, x.simulationRevision],
+        [x.alternativeId, x.alternativeRevision],
+        [x.negotiationId, x.negotiationRevision],
+      ].every(([id, revision]) => Boolean(id) === Boolean(revision)),
+    { message: "Every pinned source requires an explicit revision", path: ["offerRevision"] },
+  );
 export type Objective = z.infer<typeof objective>;
 
 export const taskState = z.enum([

@@ -10,10 +10,15 @@ const sourceContext = z.strictObject({
   destination: z.string().trim().min(1).max(120).nullable(),
   maxTotalPaise: z.int().min(0).max(Number.MAX_SAFE_INTEGER).nullable(),
   authorizedOfferId: z.uuid().nullable(),
+  authorizedOfferRevision: z.int().min(1).nullable(),
   authorizedFulfillmentPlanId: z.uuid().nullable(),
+  authorizedFulfillmentPlanRevision: z.int().min(1).nullable(),
   authorizedSimulationId: z.uuid().nullable(),
+  authorizedSimulationRevision: z.int().min(1).nullable(),
   authorizedAlternativeId: z.uuid().nullable(),
+  authorizedAlternativeRevision: z.int().min(1).nullable(),
   authorizedNegotiationId: z.uuid().nullable(),
+  authorizedNegotiationRevision: z.int().min(1).nullable(),
 });
 export type SourceContext = z.infer<typeof sourceContext>;
 
@@ -80,17 +85,19 @@ export function normalizeObjective(raw: unknown, rawSource: unknown, instant = n
     issue("SCOPE_CONFLICT", "deliveryBy", "The discovery deadline cannot relax the confirmed inquiry deadline.");
   if (normalized.destination && inquiry.destination && normalized.destination.toLowerCase() !== inquiry.destination.toLowerCase())
     issue("SCOPE_CONFLICT", "destination", "Destination must match the confirmed inquiry.");
-  const refs: Array<[keyof Objective, keyof SourceContext]> = [
-    ["offerId", "authorizedOfferId"],
-    ["fulfillmentPlanId", "authorizedFulfillmentPlanId"],
-    ["simulationId", "authorizedSimulationId"],
-    ["alternativeId", "authorizedAlternativeId"],
-    ["negotiationId", "authorizedNegotiationId"],
+  const refs: Array<[keyof Objective, keyof Objective, keyof SourceContext, keyof SourceContext]> = [
+    ["offerId", "offerRevision", "authorizedOfferId", "authorizedOfferRevision"],
+    ["fulfillmentPlanId", "fulfillmentPlanRevision", "authorizedFulfillmentPlanId", "authorizedFulfillmentPlanRevision"],
+    ["simulationId", "simulationRevision", "authorizedSimulationId", "authorizedSimulationRevision"],
+    ["alternativeId", "alternativeRevision", "authorizedAlternativeId", "authorizedAlternativeRevision"],
+    ["negotiationId", "negotiationRevision", "authorizedNegotiationId", "authorizedNegotiationRevision"],
   ];
-  for (const [objectiveKey, sourceKey] of refs) {
+  for (const [objectiveKey, revisionKey, sourceKey, sourceRevisionKey] of refs) {
     const requested = normalized[objectiveKey];
     const authorized = inquiry[sourceKey];
-    if (requested && requested !== authorized)
+    const requestedRevision = normalized[revisionKey];
+    const authorizedRevision = inquiry[sourceRevisionKey];
+    if ((requested && (requested !== authorized || requestedRevision !== authorizedRevision)) || (!requested && requestedRevision))
       issue("SOURCE_MISMATCH", String(objectiveKey), "A referenced source is not authorized for this inquiry.");
   }
   if (normalized.commercial.maxTotalPaise !== null && inquiry.maxTotalPaise !== null && normalized.commercial.maxTotalPaise > inquiry.maxTotalPaise)
