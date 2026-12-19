@@ -101,3 +101,7 @@ The [simulation engine](simulation.md) projects scoped Phase 09 allocations and 
 ## Phase 11 · Alternative Finder
 
 [Alternative Finder](alternatives.md) resolves current plan and simulation sources through the existing private workspace. Pure bounded enumeration, coalition evaluation, Phase 10 replay and Pareto ranking live in `src/domain/alternatives`. The server rechecks source stamps and generates actor-scoped immutable analysis records. React consumes the validated report. Supplier proposals are directional assertions. The only handoff is an advisory record.
+
+## Phase 12 · Negotiation Intelligence
+
+[Negotiation](negotiation.md) uses the current pricing projection and optional reviewed plan, simulation and Alternative Finder pins. The server validates access and stamps on both sides of deterministic evaluation. Domain modules accept a hash function and cancellation predicate. They operate on copies and produce bounded comparisons. Private history stores validated inputs, provenance and result fingerprints. Restore reconstructs results. A handoff appends a buyer advisory record only.

@@ -45,3 +45,7 @@ Run `pnpm simulation:eval` against the isolated test database. The fixture copy 
 ## Alternative Finder
 
 Use the isolated test database for `pnpm alternatives:eval` and `pnpm alternatives:bench`. The evaluation is part of CI. Restart journeys exercise the buyer workspace and recovery across four projects. See [workloads and measured results](alternatives.md#performance-evidence).
+
+## Negotiation
+
+Run `pnpm negotiation:eval` against the isolated test database and `pnpm negotiation:bench` separately for timing. The [operating guide](negotiation.md) explains the 80 families, regression counts and limits. Security reruns overlap the unit and database suites. Browser coverage uses a synthetic delivered inquiry and never delivers a negotiation.

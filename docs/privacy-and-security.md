@@ -40,3 +40,7 @@ Keep scenario names and changes tenant-private. No guest import, shared trace ca
 ## Alternative searches
 
 A signed-in buyer must still hold current source rights. The Finder rebuilds decisions before export, clarification or handoff. Downloads can contain authorized supplier names, commercial figures and case descriptions. Keep them private. See [review boundaries and evidence limits](alternatives.md#security-and-revision-lifecycle).
+
+## Commercial confidentiality
+
+Reservation boundaries, comparisons and reports of supplier responses are private to the authorized buyer. JSON and printed summaries contain private strategy. Keep them off supplier channels. The separate [unsent draft](negotiation.md#private-records-drafts-and-handoff) is rebuilt from a short allowlist and fixed questions. There is no negotiation delivery adapter.

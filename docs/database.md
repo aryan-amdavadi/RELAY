@@ -56,3 +56,7 @@ The thirteenth migration adds `simulation_run` with an organization-scoped reque
 ## Phase 11 upgrade
 
 Migration 0013 adds the private alternative_run history table with scoped plan references and request uniqueness. The isolated test chain now has 14 migrations and 43 application tables. No owner database migration was performed. See [revision semantics](alternatives.md#security-and-revision-lifecycle).
+
+## Phase 12 upgrade
+
+Migration 0014 adds `negotiation_run`. Organization, confirmation and response deletions cascade. Actor deletion clears attribution. A session has unique organization, actor and revision coordinates and requests are unique per organization. See [operating instructions](negotiation.md#migration-validation-and-benchmarks) for the 15-migration test chain and deployment limits.

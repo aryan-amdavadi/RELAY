@@ -102,3 +102,7 @@ On a confirmed brief, open a reviewed saved plan and choose **Simulate fulfillme
 ## Phase 11 · Alternative Finder
 
 Choose **Find alternatives** on a reviewed coalition plan or from fulfillment simulation. Examine evidence, compare changes and keep private revisions. Scout questions stay unsent. See the [operating guide](docs/alternatives.md) for migration 0013, search limits, replay, evaluation and benchmarks.
+
+## Phase 12 · Negotiation Intelligence
+
+Open **Explore negotiation** from a submitted quotation to review total cost, test permitted changes, compare fallbacks and save an unsent draft. The [buyer and operator guide](docs/negotiation.md) covers private records, migration 0014, evaluation and benchmarks. This workflow cannot send or accept an offer.

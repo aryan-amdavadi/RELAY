@@ -26,3 +26,7 @@ The [coalition workspace](coalition.md) evaluates bounded combinations and handl
 ## Phase 11 · Advisory alternatives
 
 [Alternative Finder](alternatives.md) is implemented and validated locally. Buyers can review bounded counterfactuals, save private comparisons and prepare unsent questions. The Finder cannot change an order or reserve capacity.
+
+## Phase 12 · Commercial review
+
+[Negotiation Intelligence](negotiation.md) supports bounded private strategy comparison and manual response records. Independent commercial verification, production calibration and planner draft lifecycle design remain open. No supplier communication or execution is part of this workflow.

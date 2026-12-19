@@ -133,3 +133,7 @@ The PostgreSQL suite tests two buyer identities, separate suppliers, an actor sw
 Local synthetic validation does not establish hosted CI, Docker or PostgreSQL 17 runtime behavior, production-scale availability, physical mobile behavior, Safari or assistive technology support. Production authentication, verified email ownership, recovery, backup and restore drills, retention and deletion policy, secret rotation, distributed rate limits, private evidence storage, malware screening, abuse response, moderation, provider governance and independent security and load reviews remain outstanding. Authorization is application-enforced. PostgreSQL RLS remains off. Regional tax, currency, rounding and fulfillment policy need qualified review. External processing, sending, orders, reservations and payment are outside this work.
 
 A later separately authorized phase may use scoped versioned references, exact requirement constraints, expiry, charge bases and applicability. It must reauthorize the user, workspace, membership, recipient access, latest active reply, publication, preferences, requirement revision, validity, capacity and destination at use time. Recompute prices. Setup, batch fees, tiers, thresholds, tax, freight, rebates and shared capacity are potentially nonadditive. Preserve uncertainty. No offers were combined.
+
+## Private review
+
+Use **Explore negotiation** on a current whole-order quotation for [negotiation analysis](negotiation.md). Proposed terms live in a separate review. They never replace the quotation or its original calculation.

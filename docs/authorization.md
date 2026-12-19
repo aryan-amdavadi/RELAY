@@ -54,3 +54,7 @@ Every operation resolves the current confirmed brief and reviewed selection unde
 ## Alternative reviews
 
 A current authorized buyer can open or view an actor-specific search on the matching plan and simulation. All other operations, including export, require edit access. No search grants access to a supplier workspace. Approval binds the actor, saved parent, evidence stamp, settings and candidate. It authorizes exploration only. See [Alternative Finder](alternatives.md).
+
+## Private negotiation reviews
+
+The review requires both current authority over every source and an actor match within the active organization. Session identifiers, exported keys and approval proofs confer no access. The service checks the latest parent, regenerated result and explicit intent before an approval, unsent draft save, response or advisory handoff. See [the review lifecycle](negotiation.md#private-records-drafts-and-handoff).
