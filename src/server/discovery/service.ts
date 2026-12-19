@@ -10,6 +10,7 @@ import { getCapability } from "../../domain/discovery/registry";
 import { analyzeEvidenceGaps } from "../../domain/discovery/gaps";
 import { fingerprint } from "../intelligence/dna";
 import { ensure, type Context } from "../services/access";
+import { requireWriter } from "../services/authorization";
 import { resolve } from "./context";
 import { history } from "./history";
 import { searchAuthorizedSuppliers } from "./adapters";
@@ -40,6 +41,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
     return { objective: goal, sourceStamp: authorized.sourceStamp, tasks: planned.tasks, omissions: plan.omissions, history: { objectives: store.objectives.map(({ objective: saved }) => ({ id: saved.id, revision: saved.revision, categories: saved.categories })), runs: store.runs.map(({ id, objectiveId, revision, result }) => ({ id, objectiveId, revision, state: result.state, termination: result.termination })) } };
 
   if (request.operation === "save") {
+    requireWriter(c);
     ensure(request.request, 422);
     const revision = await store.saveObjective(request.request, goal, abort);
     return { objectiveId: goal.id, revision, sourceStamp: authorized.sourceStamp, saved: true };
@@ -51,6 +53,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
     return { objective: savedObjective.objective, sourceStamp: authorized.sourceStamp, history: store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).map(({ result }) => result) };
 
   ensure(request.runRequest, 422);
+  requireWriter(c);
   const existing = store.lookupRun(request.runRequest, goal.id, goal.revision);
   if (existing) return { result: existing, idempotent: true, sourceStamp: authorized.sourceStamp };
   const startedAtMs = Date.now();

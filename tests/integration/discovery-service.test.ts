@@ -15,6 +15,10 @@ it("executes an authorized saved supplier discovery objective and persists one a
   try {
     const saved = await run(a, (c) => discovery(c, { operation: "save", objective, request: crypto.randomUUID() }));
     expect(saved).toMatchObject({ objectiveId: objective.id, revision: 1, saved: true });
+    await run(a, async (c) => {
+      await expect(discovery({ ...c, role: "VIEWER" }, { operation: "save", objective, request: crypto.randomUUID() })).rejects.toThrow();
+      await expect(discovery({ ...c, role: "VIEWER" }, { operation: "run", objective, runRequest: crypto.randomUUID() })).rejects.toThrow();
+    });
     const runRequest = crypto.randomUUID();
     const first = await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }));
     expect(first.idempotent).toBe(false);
