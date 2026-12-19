@@ -466,3 +466,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03. Added strict versioned objective, task, run and result contracts with explicit source/capability allowlists, bounded resource budgets, integer-paise commercial limits and no client-controlled authority identity. Five contract tests, lint and strict type checking passed after correcting nested default handling.
 
 - 04. Added deterministic objective normalization against authorized inquiry identity, source pins, quantity/unit, delivery and commercial boundaries. Unknown source facts remain explicit. Five tests, lint and strict typecheck passed after fixing a local identifier shadowing issue found by the first test run.
+
+- 05. Added server-only discovery context resolution using the existing locked workspace and confirmed inquiry source. Actor and tenant are derived from application context; optional engine pins fail closed until a current source resolver is available. Integration suite passed 131 tests, including cross-tenant and forged identity denial; lint and strict typecheck passed.
