@@ -494,3 +494,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. Integrated the existing bounded coalition planner in read-only preview/search mode. Results are labelled nonbinding hypothetical opportunities with unresolved or conflicting evidence retained. The synthetic PostgreSQL test confirmed no plan revision was written; lint and strict typecheck passed.
 
 - 17. Added typed opportunity extraction for compatible claims, material evidence gaps, hypothetical coalitions, simulation risk and commercial review. Unconfirmed charges do not yield amounts or savings; confirmed amounts remain paise. Three tests, lint and strict typecheck passed.
+
+- 18. Added a sanitized bounded evidence graph with hashed source references, revisions, support/freshness states, contradiction and derivation edges. Raw references and claim text are excluded; absent expiry remains unknown. Three evidence tests, lint and strict typecheck passed.
