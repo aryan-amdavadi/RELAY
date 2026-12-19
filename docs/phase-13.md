@@ -29,6 +29,8 @@ Checkpoint 02 added a fail-closed isolated database check to `pnpm test:integrat
 
 Checkpoint 03 defines strict versioned objective, task, run and result contracts with explicit source/capability allowlists, bounded execution budgets, unique references, integer-paise limits, and no client-supplied buyer or tenant identity. Targeted contract tests, lint and strict type checking pass. An initial test exposed nested Zod default behavior; the final explicit defaults are covered by regression tests.
 
+Checkpoint 04 canonicalizes objectives against a server-authorized inquiry context. It rejects changed quantity/unit, relaxed deadlines or commercial ceilings, conflicting destinations, mismatched inquiry IDs, and unauthorized optional source pins; it uses an injected reference instant and labels missing facts unknown. Five normalization tests, lint and typecheck pass. An initial test caught a schema-name shadowing error, which was fixed and rerun.
+
 The complete acceptance scenario families, task definitions and safeguards are specified in the supplied Phase 13 master prompt. No separate companion JSON file was present beside the supplied prompt at baseline; scenario coverage will be implemented from its 100 named families and assertions documented with the evaluation artifacts.
 
 ## Evidence and boundaries

@@ -464,3 +464,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 02. Added a fail-closed `relay_test` preflight to the integration command without changing sequential execution, the 20-second timeout, or retry behavior. Preflight and all 130 PostgreSQL tests passed in 80.87 seconds; both checkpoint runner failure tests passed. No timeout was reproduced. See [Phase 13 operating plan](phase-13.md).
 
 - 03. Added strict versioned objective, task, run and result contracts with explicit source/capability allowlists, bounded resource budgets, integer-paise commercial limits and no client-controlled authority identity. Five contract tests, lint and strict type checking passed after correcting nested default handling.
+
+- 04. Added deterministic objective normalization against authorized inquiry identity, source pins, quantity/unit, delivery and commercial boundaries. Unknown source facts remain explicit. Five tests, lint and strict typecheck passed after fixing a local identifier shadowing issue found by the first test run.
