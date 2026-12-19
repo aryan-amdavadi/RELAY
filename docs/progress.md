@@ -484,3 +484,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Added monotonic atomic resource reservations across task, step, candidate, graph and nested simulation/alternative/negotiation budgets, including elapsed-time limits. Nine governor tests, lint and strict typecheck passed after fixing one lint warning. Cancellation/time enforcement is cooperative between synchronous tasks.
 
 - 12. Added the bounded deterministic execution loop with immediate policy revalidation, parent budget reservation, output schema validation, dependency blocking, cancellation and explicit partial termination. Five orchestrator tests, lint and strict typecheck passed.
+
+- 13. Added current-authorized inquiry and approved supplier snapshot adapters using the existing tenant transaction and bounded SQL discovery path. Projected only public supplier claim fields and omitted contact/private descriptions. The integration adapter test and three registry tests, lint and typecheck passed after replacing a generic unknown schema with the precise input contract.

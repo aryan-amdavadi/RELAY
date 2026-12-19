@@ -4,7 +4,7 @@ import { capabilityId, type CapabilityId, type Category, type Source } from "./c
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 const refs = z.array(digest).max(50);
 const common = z.strictObject({ inquiryId: z.uuid(), inquiryRevision: z.int().min(1) });
-const searchInput = common.extend({ limit: z.int().min(1).max(100).default(20) });
+export const supplierSearchInput = common.extend({ limit: z.int().min(1).max(100).default(20) });
 const refInput = common.extend({ references: refs });
 const analysisInput = common.extend({ scope: z.enum(["inquiry", "candidate", "plan", "offer"]) });
 const runInput = common.extend({ sourceId: z.uuid(), sourceRevision: z.int().min(1), caseLimit: z.int().min(1).max(12).default(1) });
@@ -66,7 +66,7 @@ export const registry = {
   "supplier.search": define(
     "supplier.search",
     "Search approved, opted-in supplier publication snapshots for the confirmed scope.",
-    searchInput,
+    supplierSearchInput,
     ["supplier.read"],
     ["authorized-suppliers", "published-capabilities"],
     { steps: 1, candidates: 20, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 },
@@ -75,9 +75,9 @@ export const registry = {
     "read-only",
   ),
   "supplier.evaluate": define("supplier.evaluate", "Evaluate already retrieved supplier candidates against confirmed requirements.", refInput, ["supplier.read"], ["authorized-suppliers"], { steps: 1, candidates: 20, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 }, ["published claim", "requirement reference"], ["supplier", "feasibility", "comprehensive"]),
-  "capability.search": define("capability.search", "Find published manufacturing claims and typed capability relationships.", searchInput, ["supplier.read"], ["published-capabilities"], { steps: 1, candidates: 20, graphNodes: 64, simulations: 0, alternatives: 0, negotiations: 0 }, ["published capability claim"], ["capability", "comprehensive"], "read-only"),
+  "capability.search": define("capability.search", "Find published manufacturing claims and typed capability relationships.", supplierSearchInput, ["supplier.read"], ["published-capabilities"], { steps: 1, candidates: 20, graphNodes: 64, simulations: 0, alternatives: 0, negotiations: 0 }, ["published capability claim"], ["capability", "comprehensive"], "read-only"),
   "capacity.evaluate": define("capacity.evaluate", "Classify declared capacity evidence without inferring availability.", refInput, ["supplier.read"], ["published-capabilities"], { steps: 1, candidates: 20, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 }, ["capacity declaration", "freshness", "scope"], ["capacity", "risk", "comprehensive"]),
-  "coalition.discover": define("coalition.discover", "Evaluate hypothetical multi-supplier allocations using authorized publication evidence.", searchInput, ["supplier.read"], ["authorized-suppliers", "published-capabilities", "fulfillment-plans"], { steps: 4, candidates: 50, graphNodes: 64, simulations: 0, alternatives: 0, negotiations: 0 }, ["allocation inputs", "published capability evidence", "unknowns"], ["coalition", "comprehensive"]),
+  "coalition.discover": define("coalition.discover", "Evaluate hypothetical multi-supplier allocations using authorized publication evidence.", supplierSearchInput, ["supplier.read"], ["authorized-suppliers", "published-capabilities", "fulfillment-plans"], { steps: 4, candidates: 50, graphNodes: 64, simulations: 0, alternatives: 0, negotiations: 0 }, ["allocation inputs", "published capability evidence", "unknowns"], ["coalition", "comprehensive"]),
   "offer.evaluate": define("offer.evaluate", "Evaluate a currently authorized offer projection against confirmed scope.", analysisInput, ["buyer.offer.read"], ["offers", "inquiry"], { steps: 1, candidates: 1, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 }, ["delivered quotation", "confirmed inquiry"], ["commercial", "feasibility", "comprehensive"]),
   "evidence.gaps": define("evidence.gaps", "Identify missing, stale or contradictory evidence for the requested decision.", analysisInput, ["buyer.inquiry.read"], ["inquiry", "authorized-suppliers", "offers", "fulfillment-plans"], { steps: 1, candidates: 100, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 }, ["evidence status", "source revision"], ["evidence-gap", "risk", "feasibility", "comprehensive"]),
   "simulation.run": define("simulation.run", "Run a finite deterministic fulfillment simulation within the parent budget.", runInput, ["buyer.simulation.read"], ["fulfillment-plans", "simulations"], { steps: 4, candidates: 0, graphNodes: 0, simulations: 1, alternatives: 0, negotiations: 0 }, ["authorized plan", "simulation result"], ["risk", "capacity", "comprehensive"]),
