@@ -472,3 +472,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 06. Added the fail-closed policy decision layer. Cancellation, authority, tenant, capability/source grants, data access, commercial boundary, approvals, evidence, freshness and budget are independently enforced; only `allowed` executes. Fourteen policy tests, lint and strict typecheck passed.
 
 - 07. Added a closed registry of twelve typed discovery capabilities with input/output contracts, permissions, source categories, effects, budget estimates and cancellation/failure semantics. Arbitrary SQL, URLs, commands and dynamic registration are rejected. Three registry tests, lint and strict typecheck passed.
+
+- 08. Added canonical task construction with stable injected-hash IDs, typed registry input validation, dependency-based readiness and immutable attempt limits. Object key ordering is normalized; unsupported input and duplicate dependencies fail. Three tests, lint and strict typecheck passed.
