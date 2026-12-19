@@ -70,7 +70,7 @@ export async function history(c: Context, authorized: AuthorizedDiscoveryContext
     const digest = fingerprint(body);
     const duplicate = runs.find((item) => item.request === token);
     if (duplicate) {
-      ensure(duplicate.id === id && duplicate.digest === digest && duplicate.body.result.objectiveId === objectiveId && duplicate.body.result.revision === parsed.revision && duplicate.body.result.runId === id && !stop(), 409);
+      ensure(duplicate.id === id && duplicate.digest === digest && duplicate.body.result.objectiveId === objectiveId && duplicate.objectiveRevision === objectiveRevision && duplicate.body.result.revision === parsed.revision && duplicate.body.result.runId === id && !stop(), 409);
       return duplicate.revision;
     }
     const prior = runs.filter((item) => item.objectiveId === objectiveId && item.objectiveRevision === objectiveRevision).map((item) => item.revision);
@@ -85,10 +85,19 @@ export async function history(c: Context, authorized: AuthorizedDiscoveryContext
     return parsed.revision;
   }
 
+  function lookupRun(request: string, objectiveId: string, objectiveRevision: number) {
+    const token = requestId.parse(request);
+    const existing = runs.find((item) => item.request === token);
+    if (!existing) return null;
+    ensure(existing.objectiveId === objectiveId && existing.objectiveRevision === objectiveRevision, 409);
+    return existing.body.result;
+  }
+
   return {
     objectives: objectives.map(({ revision, body, created }) => ({ revision, objective: body.objective, created })),
     runs: runs.map(({ id, objectiveId, objectiveRevision, revision, body, created }) => ({ id, objectiveId, objectiveRevision, revision, result: body.result, created })),
     saveObjective,
     appendRun,
+    lookupRun,
   };
 }

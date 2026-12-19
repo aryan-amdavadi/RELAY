@@ -1,0 +1,124 @@
+import "server-only";
+import { z } from "zod";
+import { objective } from "../../domain/discovery/contracts";
+import { normalizeObjective } from "../../domain/discovery/normalize";
+import { decompose } from "../../domain/discovery/decompose";
+import { planTasks } from "../../domain/discovery/planner";
+import { executeDiscovery } from "../../domain/discovery/orchestrator";
+import { evaluatePolicy } from "../../domain/discovery/policy";
+import { getCapability } from "../../domain/discovery/registry";
+import { analyzeEvidenceGaps } from "../../domain/discovery/gaps";
+import { fingerprint } from "../intelligence/dna";
+import { ensure, type Context } from "../services/access";
+import { resolve } from "./context";
+import { history } from "./history";
+import { searchAuthorizedSuppliers } from "./adapters";
+import { discoverCoalitions } from "./coalitions";
+
+export const command = z.strictObject({
+  operation: z.enum(["open", "save", "run", "view"]),
+  objective: z.unknown(),
+  request: z.uuid().optional(),
+  runRequest: z.uuid().optional(),
+});
+
+const finding = (id: string, kind: string, title: string, status: string, evidenceRefs: string[], attributes: Record<string, unknown> = {}) => ({ id, kind, title, status, evidenceRefs, attributes });
+
+/** Authorized synchronous Phase 13 workspace service; execution and persistence share the workspace transaction. */
+export async function discovery(c: Context, raw: unknown, abort: () => boolean = () => false) {
+  const request = command.parse(raw);
+  const goal = objective.parse(request.objective);
+  const authorized = await resolve(c, goal);
+  const normalized = normalizeObjective(goal, authorized.source);
+  ensure(normalized.ok, 422);
+  const plan = decompose(normalized.value, (canonical) => fingerprint(canonical));
+  const planned = planTasks(plan.tasks);
+  ensure(planned.ok, 422);
+  const store = await history(c, authorized);
+
+  if (request.operation === "open")
+    return { objective: goal, sourceStamp: authorized.sourceStamp, tasks: planned.tasks, omissions: plan.omissions, history: { objectives: store.objectives.map(({ objective: saved }) => ({ id: saved.id, revision: saved.revision, categories: saved.categories })), runs: store.runs.map(({ id, objectiveId, revision, result }) => ({ id, objectiveId, revision, state: result.state, termination: result.termination })) } };
+
+  if (request.operation === "save") {
+    ensure(request.request, 422);
+    const revision = await store.saveObjective(request.request, goal, abort);
+    return { objectiveId: goal.id, revision, sourceStamp: authorized.sourceStamp, saved: true };
+  }
+
+  const savedObjective = store.objectives.find((entry) => entry.objective.id === goal.id && entry.objective.revision === goal.revision);
+  ensure(savedObjective, 404);
+  if (request.operation === "view")
+    return { objective: savedObjective.objective, sourceStamp: authorized.sourceStamp, history: store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).map(({ result }) => result) };
+
+  ensure(request.runRequest, 422);
+  const existing = store.lookupRun(request.runRequest, goal.id, goal.revision);
+  if (existing) return { result: existing, idempotent: true, sourceStamp: authorized.sourceStamp };
+  const startedAtMs = Date.now();
+  const stop = () => abort() || Date.now() - startedAtMs >= goal.budget.maxDurationMs;
+  const executors = {
+    "supplier.search": async (task: (typeof planned.tasks)[number], _deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[], cancelled: () => boolean) => {
+      if (cancelled()) throw new Error("cancelled");
+      return searchAuthorizedSuppliers(c, goal, task.input);
+    },
+    "supplier.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier"), truncated: false }),
+    "capability.search": async (task: (typeof planned.tasks)[number], _deps: readonly unknown[], cancelled: () => boolean) => {
+      if (cancelled()) throw new Error("cancelled");
+      const found = await searchAuthorizedSuppliers(c, goal, task.input);
+      return { records: found.records.map((record) => {
+        const attrs = record.attributes as Record<string, unknown>;
+        const process = String(attrs.process ?? "Unknown published process");
+        return finding(String(record.id), "capability", "Declared process: " + process, "DECLARED_UNVERIFIED", record.evidenceRefs as string[], { process, publicationRevision: attrs.publicationRevision, complete: attrs.complete });
+      }), truncated: found.truncated };
+    },
+    "capacity.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier").map((item) => finding(item.id, "capacity", "Current available capacity is not established by the authorized snapshot.", "UNKNOWN", item.evidenceRefs, { declarationStatus: "unknown" })), truncated: false }),
+    "coalition.discover": async (task: (typeof planned.tasks)[number], _deps: readonly unknown[], cancelled: () => boolean) => {
+      if (cancelled()) throw new Error("cancelled");
+      return discoverCoalitions(c, goal, task.input);
+    },
+    "evidence.gaps": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => {
+      const checks = deps.filter((item) => item.kind === "supplier").flatMap((item) => {
+        const attrs = (item as typeof item & { attributes?: Record<string, unknown> }).attributes ?? {};
+        const rows = Array.isArray(attrs.checks) ? attrs.checks as Array<Record<string, unknown>> : [];
+        return rows.map((check) => ({ supplierRef: item.id, dimension: String(check.dimension), mandatory: check.mandatory === true, verdict: check.verdict === "PASS" || check.verdict === "FAIL" ? check.verdict : "UNKNOWN" as const, reason: String(check.reason), evidenceRef: item.evidenceRefs[0] ?? item.id }));
+      });
+      const gaps = analyzeEvidenceGaps({ objectiveId: goal.id, requiredFacts: [], candidateChecks: checks, evidence: [], retrievalTruncated: false, permittedCapabilities: goal.permittedCapabilities }, (canonical) => fingerprint(canonical));
+      return { records: gaps.map((gap) => finding(gap.id, "evidence-gap", gap.reason, gap.severity.toUpperCase(), gap.evidenceRefs.map((ref) => fingerprint(ref)), { field: gap.field, kind: gap.kind, nextCapability: gap.nextCapability, requiresApproval: gap.requiresApproval })), truncated: false };
+    },
+    "clarification.recommend": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "evidence-gap").slice(0, 20).map((item) => finding(item.id, "clarification", "Review whether a buyer-approved clarification is appropriate: " + item.title, "UNSENT_RECOMMENDATION", item.evidenceRefs, { sent: false })), truncated: false }),
+    "finding.rank": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.slice(0, 100), truncated: deps.length > 100 }),
+  };
+  const result = await executeDiscovery(goal, planned.tasks, {
+    runId: crypto.randomUUID(),
+    startedAtMs,
+    nowMs: () => Date.now(),
+    cancelled: stop,
+    authorize: (task, budget) => {
+      const capability = getCapability(task.capability);
+      const source = capability?.sources.find((candidate) => goal.permittedSources.includes(candidate));
+      return evaluatePolicy({
+        authorized: authorized.actorId === c.uid,
+        tenantScoped: authorized.tenantId === c.org,
+        capability: task.capability,
+        source,
+        permittedCapabilities: goal.permittedCapabilities,
+        prohibitedCapabilities: goal.prohibitedCapabilities,
+        permittedSources: goal.permittedSources,
+        requiredApproval: false,
+        approvalGranted: false,
+        evidenceSufficient: true,
+        budgetAvailable: budget.used.tasks < budget.limits.maxTasks,
+        cancelled: stop(),
+        sourceCurrent: !stop(),
+        commercialWithinScope: normalized.value.hard.quantity === goal.quantity && normalized.value.hard.unit.toLowerCase() === goal.unit.toLowerCase(),
+        dataAllowed: !!source && !!(executors as Record<string, unknown>)[task.capability],
+      });
+    },
+    executors,
+  });
+  const latest = store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).reduce((max, run) => Math.max(max, run.revision), 0);
+  const persisted = { ...result, revision: latest + 1 };
+  const current = await resolve(c, goal);
+  ensure(current.sourceStamp === authorized.sourceStamp && !stop(), 409);
+  await store.appendRun(request.runRequest, goal.id, goal.revision, authorized.sourceStamp, persisted, stop);
+  return { result: persisted, idempotent: false, sourceStamp: authorized.sourceStamp };
+}

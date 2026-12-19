@@ -1,0 +1,31 @@
+import { afterAll, expect, it } from "vitest";
+import { close } from "../../src/server/db";
+import { discovery } from "../../src/server/discovery/service";
+import { run, fixture } from "./helpers";
+import { setup } from "./scout-fixtures";
+
+afterAll(close);
+
+it("executes an authorized saved supplier discovery objective and persists one advisory run", async () => {
+  const { a, s, x, cleanup } = await setup();
+  const objective = {
+    id: crypto.randomUUID(), revision: 1, inquiryId: x.id, categories: ["supplier"], quantity: 150, unit: "boxes",
+    permittedSources: ["inquiry", "authorized-suppliers"], permittedCapabilities: ["supplier.search"],
+  };
+  try {
+    const saved = await run(a, (c) => discovery(c, { operation: "save", objective, request: crypto.randomUUID() }));
+    expect(saved).toMatchObject({ objectiveId: objective.id, revision: 1, saved: true });
+    const runRequest = crypto.randomUUID();
+    const first = await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }));
+    expect(first.idempotent).toBe(false);
+    expect(first.result).toBeDefined();
+    if (!first.result) throw new Error("Discovery run result missing");
+    expect(first.result).toMatchObject({ state: "completed", termination: "search-exhausted", completedTasks: 1 });
+    expect(first.result.findings.every((item) => item.kind === "supplier")).toBe(true);
+    expect(await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }))).toMatchObject({ idempotent: true, result: first.result });
+    await expect(run(s, (c) => discovery(c, { operation: "view", objective }))).rejects.toThrow();
+    await expect(run(await fixture(), (c) => discovery(c, { operation: "view", objective }))).rejects.toThrow();
+  } finally {
+    await cleanup();
+  }
+});
