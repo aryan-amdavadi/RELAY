@@ -39,6 +39,8 @@ Checkpoint 07 adds twelve stable capability definitions with explicit typed inpu
 
 Checkpoint 13 adds server-side adapters for the authorized confirmed inquiry and existing supplier discovery sources. Every call re-resolves the current confirmed brief and source revision, and uses only approved opted-in public snapshots. It projects a strict allowlist without contact or description fields. The PostgreSQL adapter test and registry tests passed.
 
+Checkpoint 16 calls the existing finite Phase 09 coalition planner in preview/search mode only. Returned allocations are explicitly hypothetical and preserve unresolved/conflict states; the adapter never saves a coalition plan. The isolated PostgreSQL fixture verified the plan history head remained zero. One coalition integration test, lint and strict typecheck pass. The planner retains its existing internal state, plan and wall-clock caps.
+
 Checkpoint 15 adds a pure bounded graph projection from approved publication claims. Supplier, capability, process, product and material nodes link only through explicit public declarations with hashed IDs and snapshot provenance. It keeps stale, conditional and unknown claims distinct and marks expansion truncation without recursive crawling. Three graph tests, lint and strict typecheck pass.
 
 Checkpoint 14 sends the bounded supplier candidate pool through the existing Phase 06 matching engine. Required failures and unknowns retain their original outcome, a candidate is compatible only when every mandatory check passes, and matching order is retained. The PostgreSQL acceptance fixture passed with all records in the defined outcome vocabulary; lint and typecheck passed. Retrieval uses a capped candidate limit and reports truncation from the upstream pool.

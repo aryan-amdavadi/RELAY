@@ -490,3 +490,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 14. Integrated supplier discovery with the existing Phase 06 deterministic candidate evaluator and ordering. Mandatory failures and unknowns remain visible; only all-mandatory-pass candidates are compatible. The PostgreSQL adapter scenario, lint and strict typecheck passed after cleanup of one unused binding.
 
 - 15. Added bounded published manufacturing graph projection for suppliers, claims, processes, products, materials and explicit upstream declarations. Snapshot provenance and freshness are preserved; stale claims never become supported declarations. Three graph tests, lint and strict typecheck passed.
+
+- 16. Integrated the existing bounded coalition planner in read-only preview/search mode. Results are labelled nonbinding hypothetical opportunities with unresolved or conflicting evidence retained. The synthetic PostgreSQL test confirmed no plan revision was written; lint and strict typecheck passed.
