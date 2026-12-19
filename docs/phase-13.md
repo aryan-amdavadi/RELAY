@@ -1,0 +1,32 @@
+# Phase 13 · Autonomous Discovery
+
+## Execution plan and baseline
+
+Phase 13 adds a bounded buyer-initiated discovery run over authorized RELAY data. Discovery is a synchronous, request-scoped, deterministic orchestration of an allowlisted set of local capabilities. It does not use external AI, network supplier research, supplier communications, background workers, or commercial execution. Recommendations remain advisory and evidence-linked. Unknown constraints prevent feasibility and all amounts remain integer paise.
+
+The independently verified starting point is `76ede37ee723e0f6e6f177d554f10df532be676c` on `main`. The unrelated untracked `Phase 10/` directory is preserved. Baseline lint, strict type checking and 337 unit tests passed. The isolated `relay_test` database check passed and the PostgreSQL integration suite passed 130 tests with no failures or skips. A sandboxed database check initially failed to create a local `tsx` IPC socket; rerunning the same test-only checks with approved local access succeeded. The Phase 12 handoff also records two transient integration timeouts in an earlier full run; isolated integration and its subsequent full gate passed. Their cause is not established and will not be concealed by retries or longer timeouts.
+
+## Checkpoint sequence
+
+Each checkpoint is validated, recorded in the ignored local `.relay/phase13-validation.jsonl` ledger, staged by explicit paths, reviewed, and committed locally before the next checkpoint.
+
+| CP | Scope |
+|---|---|
+| 01 | Baseline, plan and durable ledger |
+| 02 | Isolated database preflight and reliability |
+| 03–06 | Versioned contracts, objective normalization, authorization, policy |
+| 07–12 | Capability registry, task lifecycle, deterministic decomposition, dependency plan, budgets and bounded orchestration |
+| 13–16 | Authorized local adapters, supplier/capability/coalition discovery |
+| 17–22 | Opportunities, evidence graph/gaps, prioritization, hypotheses and replanning |
+| 23–26 | Simulation, alternatives, negotiation and cross-engine composition |
+| 27–29 | Finding classification/deduplication, multi-objective ranking, coverage and termination |
+| 30–32 | Private persistence, lifecycle integrity and authorized application services |
+| 33–35 | Buyer command center, mission control, explanations, drafts, exports and advisory handoff |
+| 36–39 | Acceptance, security/no-network, browser/accessibility and performance |
+| 40 | Documentation, full regression and commit/ledger reconciliation |
+
+The complete acceptance scenario families, task definitions and safeguards are specified in the supplied Phase 13 master prompt. No separate companion JSON file was present beside the supplied prompt at baseline; scenario coverage will be implemented from its 100 named families and assertions documented with the evaluation artifacts.
+
+## Evidence and boundaries
+
+The development validation ledger is distinct from application discovery history and contains only commands, statuses, test totals, commit hashes and sanitized limitations. It is ignored by Git and will be exported with the final report. No owner development database migration, real account fixture, external provider, supplier outreach, order, reservation, payment, push or deployment is authorized.

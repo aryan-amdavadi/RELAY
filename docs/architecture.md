@@ -105,3 +105,7 @@ The [simulation engine](simulation.md) projects scoped Phase 09 allocations and 
 ## Phase 12 · Negotiation Intelligence
 
 [Negotiation](negotiation.md) uses the current pricing projection and optional reviewed plan, simulation and Alternative Finder pins. The server validates access and stamps on both sides of deterministic evaluation. Domain modules accept a hash function and cancellation predicate. They operate on copies and produce bounded comparisons. Private history stores validated inputs, provenance and result fingerprints. Restore reconstructs results. A handoff appends a buyer advisory record only.
+
+## Phase 13 · Autonomous Discovery
+
+[Autonomous Discovery](phase-13.md) defines request-scoped goal decomposition across a typed allowlist of local RELAY capabilities. Objective policy, authority, budgets and source revisions bound every task. Deterministic domain code plans and evaluates work; the authorized service resolves tenant data and persists private revisions. Findings preserve provenance and uncertainty. Reports and handoffs are advisory and cannot dispatch Scout messages or create commercial commitments.
