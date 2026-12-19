@@ -488,3 +488,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 13. Added current-authorized inquiry and approved supplier snapshot adapters using the existing tenant transaction and bounded SQL discovery path. Projected only public supplier claim fields and omitted contact/private descriptions. The integration adapter test and three registry tests, lint and typecheck passed after replacing a generic unknown schema with the precise input contract.
 
 - 14. Integrated supplier discovery with the existing Phase 06 deterministic candidate evaluator and ordering. Mandatory failures and unknowns remain visible; only all-mandatory-pass candidates are compatible. The PostgreSQL adapter scenario, lint and strict typecheck passed after cleanup of one unused binding.
+
+- 15. Added bounded published manufacturing graph projection for suppliers, claims, processes, products, materials and explicit upstream declarations. Snapshot provenance and freshness are preserved; stale claims never become supported declarations. Three graph tests, lint and strict typecheck passed.
