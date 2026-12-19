@@ -33,14 +33,26 @@ it("persists actor-scoped objective revisions and terminal discovery runs idempo
       tasks: [], completedTasks: 0, findings: [], evidence: [],
       budgetUsed: { steps: 0, candidates: 0, graphNodes: 0, simulations: 0, alternatives: 0, negotiations: 0 },
     };
-    const savedRun = await run(a, async (c) => (await history(c, await resolve(c, objective))).appendRun(crypto.randomUUID(), objectiveId, 1, result));
+    const runRequest = crypto.randomUUID();
+    const savedRun = await run(a, async (c) => (await history(c, await resolve(c, objective))).appendRun(runRequest, objectiveId, 1, source.sourceStamp, result));
     expect(savedRun).toBe(1);
+    expect(await run(a, async (c) => (await history(c, await resolve(c, objective))).appendRun(runRequest, objectiveId, 1, source.sourceStamp, result))).toBe(1);
     const viewed = await run(a, async (c) => history(c, await resolve(c, objective)));
     expect(viewed.objectives).toHaveLength(2);
     expect(viewed.runs[0]).toMatchObject({ id: runId, objectiveId, revision: 1, result: { termination: "search-exhausted" } });
     await expect(run(s, async (c) => history(c, source))).rejects.toThrow();
     await expect(run(await fixture(), async (c) => history(c, source))).rejects.toThrow();
-    await expect(run(a, async (c) => (await history(c, source)).appendRun(crypto.randomUUID(), objectiveId, 1, { ...result, state: "running" }))).rejects.toThrow();
+    await expect(run(a, async (c) => (await history(c, source)).appendRun(crypto.randomUUID(), objectiveId, 1, "a".repeat(64), { ...result, revision: 2, runId: crypto.randomUUID() }))).rejects.toThrow();
+    await expect(run(a, async (c) => (await history(c, source)).appendRun(crypto.randomUUID(), objectiveId, 1, source.sourceStamp, { ...result, revision: 2, runId: crypto.randomUUID(), state: "running" }))).rejects.toThrow();
+    let checks = 0;
+    await expect(run(a, async (c) => (await history(c, source)).appendRun(crypto.randomUUID(), objectiveId, 1, source.sourceStamp, { ...result, revision: 2, runId: crypto.randomUUID(), state: "cancelled" }, () => ++checks > 1))).rejects.toThrow();
+    const competitors = [crypto.randomUUID(), crypto.randomUUID()].map((runId) => {
+      const competing = { ...result, revision: 2, runId };
+      return run(a, async (c) => (await history(c, await resolve(c, objective))).appendRun(crypto.randomUUID(), objectiveId, 1, source.sourceStamp, competing));
+    });
+    const outcomes = await Promise.allSettled(competitors);
+    expect(outcomes.filter((outcome) => outcome.status === "fulfilled")).toHaveLength(1);
+    expect((await run(a, async (c) => history(c, await resolve(c, objective)))).runs).toHaveLength(2);
   } finally {
     await cleanup();
   }

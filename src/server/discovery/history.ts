@@ -58,8 +58,9 @@ export async function history(c: Context, authorized: AuthorizedDiscoveryContext
     return parsed.revision;
   }
 
-  async function appendRun(request: string, objectiveId: string, objectiveRevision: number, raw: unknown, stop: () => boolean = () => false) {
+  async function appendRun(request: string, objectiveId: string, objectiveRevision: number, expectedSourceStamp: string, raw: unknown, stop: () => boolean = () => false) {
     const token = requestId.parse(request);
+    ensure(z.string().regex(/^[a-f0-9]{64}$/).parse(expectedSourceStamp) === authorized.sourceStamp, 409);
     const parsed = terminalRun(raw);
     const id = parsed.runId;
     ensure(parsed.objectiveId === objectiveId && parsed.revision > 0, 403);
