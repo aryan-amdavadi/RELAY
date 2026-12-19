@@ -25,6 +25,8 @@ it("reads only confirmed inquiry facts and approved supplier snapshots", async (
     expect(JSON.stringify(inquiry)).not.toContain("150 boxes in Ahmedabad under ₹45000");
     const suppliers = await run(a, (c) => searchAuthorizedSuppliers(c, goal, input));
     expect(suppliers.records.every((record) => record.kind === "supplier" && !("contact" in record))).toBe(true);
+    expect(suppliers.records.every((record) => ["COMPATIBLE", "NEEDS_CONFIRMATION", "CONFLICT"].includes(record.status))).toBe(true);
+    expect(suppliers.records.filter((record) => record.status === "COMPATIBLE").every((record) => record.attributes.checks.filter((check) => check.mandatory).every((check) => check.verdict === "PASS"))).toBe(true);
     await expect(run(s, (c) => readConfirmedInquiry(c, goal))).rejects.toThrow();
     await expect(run(a, (c) => searchAuthorizedSuppliers(c, goal, { ...input, inquiryRevision: 1 }))).rejects.toThrow();
   } finally {

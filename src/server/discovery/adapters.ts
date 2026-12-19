@@ -5,10 +5,11 @@ import { supplierSearchInput } from "../../domain/discovery/registry";
 import { normalizeObjective } from "../../domain/discovery/normalize";
 import { confirmed } from "../matching/sources";
 import { demand } from "../matching/map";
+import { poolFor } from "../matching/pool";
 import type { Context } from "../services/access";
 import { ensure } from "../services/access";
 import { resource } from "../services/authorization";
-import { discover } from "../services/discovery";
+import { preferences } from "../services/settings";
 
 function digest(value: unknown) {
   return createHash("sha256").update(JSON.stringify(value)).digest("hex");
@@ -45,55 +46,34 @@ async function current(c: Context, raw: unknown) {
 
 /** Read only approved, opted-in supplier projections through the existing bounded discovery query. */
 export async function searchAuthorizedSuppliers(c: Context, rawObjective: unknown, rawInput: unknown) {
-  const { goal, intent, buyer, revision } = await current(c, rawObjective);
+  const { goal, buyer, revision } = await current(c, rawObjective);
   ensure(goal.permittedSources.includes("authorized-suppliers"), 403);
   const parsed = supplierSearchInput.safeParse(rawInput);
   ensure(parsed.success && parsed.data.inquiryId === goal.inquiryId && parsed.data.inquiryRevision === revision, 409);
-  const fields = intent.fields;
-  const query = {
-    name: "",
-    process: fields.production.value,
-    category: fields.category.value,
-    material: buyer.material ?? "",
-    product: buyer.product,
-    region: buyer.destination,
-    customization: fields.customization.value,
-    quantity: buyer.quantity,
-    unit: buyer.unit,
-    support: "SUPPORTED",
-    evidence: "",
-    availability: "",
-    freshness: "CURRENT",
-    page: 1,
-  };
-  const found = await discover(c, query);
-  const records = found.results.flatMap((supplier) => {
-    const matchingClaims = supplier.claims.filter((claim) => claim.support === "SUPPORTED").slice(0, 16);
-    if (!matchingClaims.length) return [];
-    const source = digest(["approved-published-supplier", supplier.name, supplier.revision, matchingClaims]);
-    return [{
-      id: source,
-      kind: "supplier",
-      title: supplier.name,
-      status: "candidate",
-      evidenceRefs: ["published-snapshot:" + source],
-      attributes: matchingClaims.map((claim) => ({
-        process: claim.process,
-        category: claim.category,
-        products: claim.products.slice(0, 12),
-        materials: claim.materials.slice(0, 12),
-        unit: claim.unit,
-        minimum: claim.min,
-        maximum: claim.max,
-        support: claim.support,
-        execution: claim.execution,
-        observed: claim.observed,
-        expiry: claim.expiry,
-        availability: claim.availability,
+  const limit = Math.min(parsed.data.limit, goal.budget.maxCandidates, 100);
+  const zone = (await preferences(c)).zone;
+  const found = await poolFor(c, buyer, { asOf: new Date().toISOString(), timeZone: zone }, limit);
+  const records = found.all.slice(0, limit).map((candidate) => ({
+    id: candidate.ref,
+    kind: "supplier",
+    title: candidate.name,
+    status: candidate.outcome,
+    evidenceRefs: ["published-snapshot:" + candidate.ref],
+    attributes: {
+      publicationRevision: candidate.publication,
+      process: candidate.process,
+      regions: candidate.regions.slice(0, 12),
+      checks: candidate.checks.slice(0, 32).map((check) => ({
+        dimension: check.dimension,
+        mandatory: check.mandatory,
+        verdict: check.verdict,
+        reason: check.reason,
+        reference: check.reference,
       })),
-    }];
-  });
-  return { records: records.slice(0, parsed.data.limit), truncated: found.more || records.length > parsed.data.limit };
+      complete: candidate.complete,
+    },
+  }));
+  return { records, truncated: found.truncated || found.all.length > limit };
 }
 
 /** Read only buyer-confirmed structured facts; omit source prose and evidence text. */
