@@ -482,3 +482,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Added deterministic dependency-aware scheduling with cycle/dangling/self-reference rejection, stable ready batches and explicit success/failure propagation. Three planner tests, lint and strict typecheck passed.
 
 - 11. Added monotonic atomic resource reservations across task, step, candidate, graph and nested simulation/alternative/negotiation budgets, including elapsed-time limits. Nine governor tests, lint and strict typecheck passed after fixing one lint warning. Cancellation/time enforcement is cooperative between synchronous tasks.
+
+- 12. Added the bounded deterministic execution loop with immediate policy revalidation, parent budget reservation, output schema validation, dependency blocking, cancellation and explicit partial termination. Five orchestrator tests, lint and strict typecheck passed.
