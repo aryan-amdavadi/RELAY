@@ -118,3 +118,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 38. The production Chromium workflow exercises guest exclusion, confirmed requirement selection, keyboard review, scope changes, request cancellation, budget exhaustion, timeline, JSON download, reload and revision creation at desktop and mobile widths.
 
 - 38a. Gap-only work now retrieves approved checks. Structured shortfalls, comparable offers and modeled delays can justify bounded, granted follow-ups. Coverage informs completion. Technical opportunities remain separate from eligible quotation headroom. Additional unsupported constraints fail closed.
+
+- 39. Use pnpm discovery:bench for isolated service, graph and engine timings with two warm-ups and 20 measured operations. Run samples include savepoint rollback and no retained run history. Compare the original benchmark scripts separately.
