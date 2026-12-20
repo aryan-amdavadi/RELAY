@@ -1,4 +1,5 @@
 import "server-only";
+import {intelligence} from "./engines";
 import { z } from "zod";
 import { objective } from "../../domain/discovery/contracts";
 import { normalizeObjective } from "../../domain/discovery/normalize";
@@ -49,6 +50,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
 
   const savedObjective = store.objectives.find((entry) => entry.objective.id === goal.id && entry.objective.revision === goal.revision);
   ensure(savedObjective, 404);
+  ensure(savedObjective.current && fingerprint(goal)===fingerprint(savedObjective.objective),409);
   if (request.operation === "view")
     return { objective: savedObjective.objective, sourceStamp: authorized.sourceStamp, history: store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).map(({ result }) => result) };
 
@@ -61,6 +63,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   const startedAtMs = Date.now();
   const stop = () => abort() || Date.now() - startedAtMs >= goal.budget.maxDurationMs;
   const executors = {
+    ...intelligence(goal,authorized.pins,stop),
     "supplier.search": async (task: (typeof planned.tasks)[number], _deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[], cancelled: () => boolean) => {
       if (cancelled()) throw new Error("cancelled");
       return searchAuthorizedSuppliers(c, goal, task.input);
@@ -94,6 +97,11 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   };
   const result = await executeDiscovery(goal, planned.tasks, {
     hash: fingerprint,
+    costs: {
+      "simulation.run":{simulations:authorized.pins.cases.length},
+      "alternative.evaluate":{simulations:2*(2+(goal.simulationRevision?authorized.pins.cases.length:0))},
+      "negotiation.evaluate":{simulations:1}
+    },
     runId: crypto.randomUUID(),
     startedAtMs,
     nowMs: () => Date.now(),

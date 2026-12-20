@@ -102,3 +102,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 33. The private Autonomous discovery page lists visible confirmations, requires explicit plan review, supports revision creation and one synchronous run, and clears superseded client requests. Browser coverage follows at 38.
 
 - 34. Mission control displays actual dependencies, policy decisions, source links, supplier hypotheses, coverage and resource reservations. New gap evidence can add a permitted clarification review within the original run. No messages are generated.
+
+- 34a. Discovery resolves reviewed plan heads, simulation cases, private alternative settings, delivered offers and saved negotiation sessions inside the locked transaction. It reserves nested replays before execution. Each alternative or negotiation task examines at most one candidate. Stale pins deny access.

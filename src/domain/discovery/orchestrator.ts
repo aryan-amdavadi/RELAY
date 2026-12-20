@@ -12,6 +12,7 @@ export type Finding = { id: string; kind: string; title: string; status: string;
 export type Executor = (task: Task, dependencies: readonly Finding[], cancelled: () => boolean) => Promise<unknown>;
 export type ExecuteOptions = {
   hash?: Hash;
+  costs?: Partial<Record<Task["capability"],{simulations:number}>>;
   runId: string;
   startedAtMs: number;
   nowMs: () => number;
@@ -72,7 +73,7 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       policyBlocked = true;
       continue;
     }
-    const reservation = reserveTask(ledger, capability.cost, options.nowMs());
+    const reservation = reserveTask(ledger, {...capability.cost,simulations:Math.max(capability.cost.simulations,options.costs?.[item.capability]?.simulations??0)}, options.nowMs());
     if (!reservation.ok) {
       item.state = "budget-exhausted";
       item.error = "budget";

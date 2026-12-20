@@ -1,4 +1,5 @@
 import "server-only";
+import {resolvePins} from "./engines";
 import { objective } from "../../domain/discovery/contracts";
 import type { SourceContext } from "../../domain/discovery/normalize";
 import { confirmed } from "../matching/sources";
@@ -15,6 +16,7 @@ export type AuthorizedDiscoveryContext = {
   inquiryRevision: number;
   sourceStamp: string;
   source: SourceContext;
+  pins: Awaited<ReturnType<typeof resolvePins>>;
 };
 
 /** Resolve every identity and source pin from the locked server workspace. */
@@ -27,6 +29,7 @@ export async function resolve(c: Context, raw: unknown, now = new Date()): Promi
   const buyer = demand(intent);
   const ceiling = intent.fields.budget.facts[0]?.money;
   const deadline = intent.fields.deadline.facts[0]?.date ?? null;
+  const pins=await resolvePins(c,input);
   const authorized: SourceContext = {
     inquiryId: input.inquiryId,
     revision: current.revision,
@@ -35,17 +38,17 @@ export async function resolve(c: Context, raw: unknown, now = new Date()): Promi
     deliveryBy: deadline,
     destination: buyer.destination || null,
     maxTotalPaise: ceiling?.basis === "total" ? ceiling.paise : null,
-    // Additional source pins remain unavailable until a source-specific resolver validates them.
-    authorizedOfferId: null,
-    authorizedOfferRevision: null,
-    authorizedFulfillmentPlanId: null,
-    authorizedFulfillmentPlanRevision: null,
-    authorizedSimulationId: null,
-    authorizedSimulationRevision: null,
-    authorizedAlternativeId: null,
-    authorizedAlternativeRevision: null,
-    authorizedNegotiationId: null,
-    authorizedNegotiationRevision: null,
+
+    authorizedOfferId: input.offerId ?? null,
+    authorizedOfferRevision: input.offerRevision ?? null,
+    authorizedFulfillmentPlanId: input.fulfillmentPlanId ?? null,
+    authorizedFulfillmentPlanRevision: input.fulfillmentPlanRevision ?? null,
+    authorizedSimulationId: input.simulationId ?? null,
+    authorizedSimulationRevision: input.simulationRevision ?? null,
+    authorizedAlternativeId: input.alternativeId ?? null,
+    authorizedAlternativeRevision: input.alternativeRevision ?? null,
+    authorizedNegotiationId: input.negotiationId ?? null,
+    authorizedNegotiationRevision: input.negotiationRevision ?? null,
   };
   ensure(now instanceof Date && Number.isFinite(now.valueOf()), 422);
   return {
@@ -53,7 +56,7 @@ export async function resolve(c: Context, raw: unknown, now = new Date()): Promi
     actorId: c.uid,
     inquiryId: input.inquiryId,
     inquiryRevision: current.revision,
-    sourceStamp: fingerprint(["discovery-source-v1", c.org, input.inquiryId, current.version, current.revision, authorized]),
-    source: authorized,
+    sourceStamp: fingerprint(["discovery-source-v1", c.org, input.inquiryId, current.version, current.revision, authorized, pins.stamp]),
+    source: authorized, pins,
   };
 }

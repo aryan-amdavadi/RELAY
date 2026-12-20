@@ -85,10 +85,11 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
       return;
     }
     const pin =
+      capability === "offer.evaluate" ? [goal.objective.offerId,goal.objective.offerRevision] :
       capability === "simulation.run"
         ? [goal.objective.fulfillmentPlanId, goal.objective.fulfillmentPlanRevision]
         : capability === "alternative.evaluate"
-          ? [goal.objective.alternativeId, goal.objective.alternativeRevision]
+          ? [goal.objective.fulfillmentPlanId, goal.objective.fulfillmentPlanRevision]
           : capability === "negotiation.evaluate"
             ? [goal.objective.negotiationId, goal.objective.negotiationRevision]
             : null;

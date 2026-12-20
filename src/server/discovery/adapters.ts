@@ -2,6 +2,7 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { objective } from "../../domain/discovery/contracts";
 import { supplierSearchInput } from "../../domain/discovery/registry";
+import { resolve } from "./context";
 import { normalizeObjective } from "../../domain/discovery/normalize";
 import { confirmed } from "../matching/sources";
 import { demand } from "../matching/map";
@@ -20,25 +21,7 @@ async function current(c: Context, raw: unknown) {
   const resolved = await resource(c, goal.inquiryId);
   ensure(resolved.status === "CONFIRMED", 409);
   const { intent } = await confirmed(c, goal.inquiryId, resolved.revision, resolved.version, false);
-  const source = {
-    inquiryId: goal.inquiryId,
-    revision: resolved.revision,
-    quantity: demand(intent).quantity,
-    unit: demand(intent).unit,
-    deliveryBy: intent.fields.deadline.facts[0]?.date ?? null,
-    destination: demand(intent).destination || null,
-    maxTotalPaise: intent.fields.budget.facts[0]?.money?.basis === "total" ? intent.fields.budget.facts[0].money.paise : null,
-    authorizedOfferId: null,
-    authorizedOfferRevision: null,
-    authorizedFulfillmentPlanId: null,
-    authorizedFulfillmentPlanRevision: null,
-    authorizedSimulationId: null,
-    authorizedSimulationRevision: null,
-    authorizedAlternativeId: null,
-    authorizedAlternativeRevision: null,
-    authorizedNegotiationId: null,
-    authorizedNegotiationRevision: null,
-  };
+  const {source}=await resolve(c,goal);
   const normalized = normalizeObjective(goal, source);
   ensure(normalized.ok, 409);
   return { goal, intent, buyer: demand(intent), revision: resolved.revision };

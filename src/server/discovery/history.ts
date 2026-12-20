@@ -24,12 +24,12 @@ export async function history(c: Context, authorized: AuthorizedDiscoveryContext
   ]);
   const objectives = objectiveRows.rows.map((row) => {
     const body = snapshot.parse(row.body);
-    ensure(row.digest === fingerprint(body) && body.sourceStamp === authorized.sourceStamp && Number(row.revision) === body.objective.revision && row.id === body.objective.id, 409);
+    ensure(row.digest === fingerprint(body) && Number(row.revision) === body.objective.revision && row.id === body.objective.id, 409);
     return { revision: Number(row.revision), request: String(row.request), digest: String(row.digest), body, created: row.created };
   });
   const runs = runRows.rows.map((row) => {
     const body = runSnapshot.parse(row.body);
-    ensure(row.digest === fingerprint(body) && row.stamp === authorized.sourceStamp && body.sourceStamp === authorized.sourceStamp, 409);
+    ensure(row.digest === fingerprint(body) && row.stamp === body.sourceStamp, 409);
     ensure(row.objective_id === body.result.objectiveId && Number(row.objective_revision) > 0 && Number(row.revision) === body.result.revision, 409);
     ensure(row.id === body.result.runId, 409);
     return { id: String(row.id), objectiveId: String(row.objective_id), objectiveRevision: Number(row.objective_revision), revision: Number(row.revision), request: String(row.request), digest: String(row.digest), body, created: row.created };
@@ -89,13 +89,14 @@ export async function history(c: Context, authorized: AuthorizedDiscoveryContext
     const token = requestId.parse(request);
     const existing = runs.find((item) => item.request === token);
     if (!existing) return null;
+    ensure(existing.body.sourceStamp===authorized.sourceStamp,409);
     ensure(existing.objectiveId === objectiveId && existing.objectiveRevision === objectiveRevision, 409);
     return existing.body.result;
   }
 
   return {
-    objectives: objectives.map(({ revision, body, created }) => ({ revision, objective: body.objective, created })),
-    runs: runs.map(({ id, objectiveId, objectiveRevision, revision, body, created }) => ({ id, objectiveId, objectiveRevision, revision, result: body.result, created })),
+    objectives: objectives.map(({ revision, body, created }) => ({ current:body.sourceStamp===authorized.sourceStamp,revision, objective: body.objective, created })),
+    runs: runs.filter(item=>item.body.sourceStamp===authorized.sourceStamp).map(({ id, objectiveId, objectiveRevision, revision, body, created }) => ({ id, objectiveId, objectiveRevision, revision, result: body.result, created })),
     saveObjective,
     appendRun,
     lookupRun,

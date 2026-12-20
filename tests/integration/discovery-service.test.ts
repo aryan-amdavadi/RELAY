@@ -45,3 +45,19 @@ it("executes an authorized saved supplier discovery objective and persists one a
     await cleanup();
   }
 });
+
+import { reviewed } from "./reviewed";
+it("runs a pinned plan through simulation and bounded alternative evaluation",async()=>{
+  const {a,ref,cleanup}=await reviewed();
+  try{
+    const objective={id:crypto.randomUUID(),revision:1,inquiryId:ref.id,quantity:150,unit:"boxes",categories:["comprehensive"],
+      fulfillmentPlanId:ref.id,fulfillmentPlanRevision:ref.head,permittedSources:["inquiry","fulfillment-plans","alternatives","simulations"],
+      permittedCapabilities:["simulation.run","alternative.evaluate"],budget:{maxSimulations:5,maxAlternativeEvaluations:1}};
+    await run(a,c=>discovery(c,{operation:"save",objective,request:crypto.randomUUID()}));
+    const r=await run(a,c=>discovery(c,{operation:"run",objective,runRequest:crypto.randomUUID()}));
+    expect(r.result?.tasks.map(t=>t.state)).toEqual(["completed","completed"]);
+    expect(r.result?.findings.some(f=>f.kind==="simulation")).toBe(true);
+    expect(r.result?.budgetUsed.simulations).toBe(5);
+    await expect(run(a,c=>discovery(c,{operation:"view",objective:{...objective,fulfillmentPlanRevision:2}}))).rejects.toThrow();
+  }finally{await cleanup();}
+});

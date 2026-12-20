@@ -68,6 +68,16 @@ export function Center({scope,initial,writable,saved,summary}:Props){
       <details open><summary>Permitted capabilities</summary><div className="choices">
       {capabilities.map(k=><label key={k}><input type="checkbox" checked={goal.permittedCapabilities.includes(k)} onChange={e=>edit({...goal,permittedCapabilities:e.target.checked?[...goal.permittedCapabilities,k]:goal.permittedCapabilities.filter(x=>x!==k)})}/>{label(k)}</label>)}
       </div></details>
+      <details><summary>Optional source revisions</summary>
+        <p>Plan, saved simulation and alternative revisions use this requirement. Enter a delivered inquiry ID and response number for an offer, or add its saved negotiation session and revision. Enable each matching source and capability above.</p>
+        {(["fulfillmentPlan","simulation","alternative","offer","negotiation"] as const).map(k=><div className="choices" key={k}>
+          {(k==="offer"||k==="negotiation")&&<label>{k} ID<input value={goal[`${k}Id`]??""} onChange={e=>edit({...goal,[k+"Id"]:e.target.value||undefined})}/></label>}
+          <label>{label(k)} revision<input type="number" min={1} value={goal[`${k}Revision`]??""} onChange={e=>{
+            const revision=Number(e.target.value)||undefined;
+            edit({...goal,[k+"Revision"]:revision,...(k==="offer"||k==="negotiation"?{}:{[k+"Id"]:revision?goal.inquiryId:undefined})});
+          }}/></label>
+        </div>)}
+      </details>
       <details open><summary>Execution limits</summary><div className="choices">
       {(Object.keys(limits) as (keyof typeof limits)[]).map(k=><label key={k}>{label(k)}<input type="number" min={k==="maxDurationMs"?100:limits[k]===12&&k!=="maxSearchDepth"||k.endsWith("Evaluations")?0:1} max={limits[k]} value={goal.budget[k]} onChange={e=>edit({...goal,budget:{...goal.budget,[k]:Number(e.target.value)}})}/></label>)}
       </div></details>
