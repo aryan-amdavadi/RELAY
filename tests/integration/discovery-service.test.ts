@@ -61,3 +61,24 @@ it("runs a pinned plan through simulation and bounded alternative evaluation",as
     await expect(run(a,c=>discovery(c,{operation:"view",objective:{...objective,fulfillmentPlanRevision:2}}))).rejects.toThrow();
   }finally{await cleanup();}
 });
+
+it("exports only current findings and creates an unsent recipient-scoped Scout draft",async()=>{
+  const {a,x,s,cleanup}=await setup();
+  const objective={id:crypto.randomUUID(),revision:1,inquiryId:x.id,quantity:150,unit:"boxes",categories:["supplier"],
+    permittedSources:["inquiry","authorized-suppliers"],permittedCapabilities:["supplier.search","evidence.gaps","clarification.recommend"],budget:{maxCandidates:200}};
+  const call=(operation:string,data:object={})=>run(a,c=>discovery(c,{operation,objective,...data}));
+  let runId;
+  try{
+    await call("save",{request:crypto.randomUUID()});
+    const r=(await call("run",{runRequest:crypto.randomUUID()})).result!;
+    runId=r.runId;
+    expect(r.revisions).toHaveLength(1);
+    expect((await call("export",{runId})).action?.report?.findings.length).toBeGreaterThan(0);
+    await expect(run(s,c=>discovery(c,{operation:"export",objective,runId:r.runId}))).rejects.toThrow();
+    const draft=await call("draft",{runId,selected:x.ref,kind:"supplier"});
+    expect(draft.action?.draft?.status).toBe("UNSENT");
+    expect(JSON.stringify(draft.action)).not.toContain("45000");
+    expect(await run(a,async c=>(await c.db.query("select state,sent from inquiry where org=$1 and brief=$2",[c.org,x.id])).rows)).toEqual([{state:"DRAFT",sent:0}]);
+  }finally{await cleanup();}
+  await expect(call("export",{runId})).rejects.toThrow();
+});

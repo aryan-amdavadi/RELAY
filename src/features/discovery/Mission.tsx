@@ -1,7 +1,7 @@
 import type {Objective,Result} from "@/domain/discovery/contracts";
 import {inspectRun} from "@/domain/discovery/inspection";
 
-export function Mission({goal,run}:{goal:Objective;run:Result}){
+export function Mission({goal,run,act}:{goal:Objective;run:Result;act?:(operation:"draft"|"handoff",selected:string,kind:string)=>void}){
   const {coverage,rows,hypotheses}=inspectRun(goal,run);
   const b=goal.budget;
   const maximum={steps:b.maxSteps,candidates:b.maxCandidates,graphNodes:b.maxGraphNodes,simulations:b.maxSimulations,alternatives:b.maxAlternativeEvaluations,negotiations:b.maxNegotiationEvaluations};
@@ -25,6 +25,8 @@ export function Mission({goal,run}:{goal:Objective;run:Result}){
     {rows.map((f,i)=>{
       const hypothesis=f.kind==="supplier"?hypotheses.find(h=>h.hypothesisId===f.id):undefined;
       return <details key={i}><summary>{f.kind} · {f.title} · {f.status}</summary>
+        {act&&f.kind==="supplier"&&goal.permittedCapabilities.includes("clarification.recommend")&&f.attributes?.checks?.some(c=>c.mandatory&&c.verdict==="UNKNOWN")&&<button className="secondary" onClick={()=>act("draft",f.id,f.kind)}>Save unsent Scout clarification</button>}
+        {act&&["COMPATIBLE","HYPOTHETICAL_ELIGIBLE","FEASIBLE","completed"].includes(f.status)&&<button className="secondary" onClick={()=>act("handoff",f.id,f.kind)}>Prepare advisory review</button>}
         {hypothesis&&<p>Supplier feasibility · {hypothesis.status} · {hypothesis.explanation}</p>}
         {f.attributes?.process&&<p>Published process · {f.attributes.process}</p>}
         {f.attributes?.checks?.map((c,j)=><p key={j}>{c.dimension} · {c.mandatory?"Required":"Preferred"} · {c.verdict} · {c.reason}</p>)}

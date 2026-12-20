@@ -16,27 +16,46 @@ export function Center({scope,initial,writable,saved,summary}:Props){
   const [goal,setGoal]=useState(initial),[library,setLibrary]=useState(saved);
   const [plan,preview]=useState<Preview>(),[results,show]=useState<Result[]>([]);
   const [busy,setBusy]=useState(""),[notice,say]=useState("Review your permissions and limits before running discovery.");
+  const [draft,setDraft]=useState<string[]>([]),[handoff,setHandoff]=useState<{title:string;href:string}>();
   const active=useRef<AbortController|null>(null);
   useEffect(()=>()=>active.current?.abort(),[]);
   const stored=library.some(x=>x.id===goal.id&&x.revision===goal.revision);
   const latest=library.filter(x=>x.id===goal.id).reduce((n,x)=>Math.max(n,x.revision),0);
   function edit(next:Objective){
-    preview(undefined);show([]);setGoal(next);say("Review the updated scope.");
+    setDraft([]);setHandoff(undefined);preview(undefined);show([]);setGoal(next);say("Review the updated scope.");
   }
-  async function request(operation:"open"|"save"|"run"|"view",target=goal){
+  async function request(operation:"open"|"save"|"run"|"view"|"draft"|"handoff"|"export",target=goal,selection:object={},print=false){
     if(active.current)return;
     const parsed=objective.safeParse(target);
     if(!parsed.success){say("Check your limits and select at least one capability. Each source needs both an ID and revision.");return;}
     const controller=new AbortController();
     active.current=controller;
-    setBusy(operation);
+    setDraft([]);setHandoff(undefined);setBusy(operation);
     say(operation==="run"?"Running the approved tasks…":"Checking workspace permissions and source revisions…");
     try{
       const res=await fetch("/api/discovery",{method:"POST",headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({...scope,data:{operation,objective:parsed.data,request:operation==="save"?crypto.randomUUID():undefined,runRequest:operation==="run"?crypto.randomUUID():undefined}}),signal:controller.signal});
+        body:JSON.stringify({...scope,data:{operation,...selection,objective:parsed.data,request:operation==="save"?crypto.randomUUID():undefined,runRequest:operation==="run"?crypto.randomUUID():undefined}}),signal:controller.signal});
       if(!res.ok)throw Error(res.status===409?"Source or revision changed. Reload before continuing.":res.status===422?"The objective conflicts with the confirmed requirement or source permissions.":res.status<500?"Access unavailable. Check your workspace.":"Discovery unavailable. Reload to check saved revisions.");
       const response=await res.json();
       if(controller.signal.aborted)return;
+      if(operation==="draft"){setDraft(response.action.draft.questions);say("Unsent Scout draft saved. Review it in Inquiries.");}
+      if(operation==="handoff"){setHandoff(response.action.handoff);say("Advisory review ready. No commercial action taken.");}
+      if(operation==="export"){
+        const body=JSON.stringify(response,null,2);
+        if(print){
+          const popup=window.open("","_blank");
+          if(!popup)throw Error("Allow a print window for this report.");
+          popup.opener=null;
+          const pre=popup.document.createElement("pre");
+          pre.style.whiteSpace="pre-wrap";pre.style.overflowWrap="anywhere";
+          pre.textContent="RELAY · Private discovery report\n"+body;
+          popup.document.body.append(pre);popup.print();
+        }else{
+          const url=URL.createObjectURL(new Blob([body],{type:"application/json"}));
+          const a=document.createElement("a");a.href=url;a.download="discovery.json";a.click();URL.revokeObjectURL(url);
+        }
+        say("Private report prepared.");
+      }
       if(operation==="open"){preview(response);say(response.tasks.length?"Plan ready for review.":"No permitted tasks. Review omitted capabilities.");}
       if(operation==="save"){setLibrary([parsed.data,...library]);say("Private objective saved.");}
       if(operation==="run"){show([response.result,...results]);say("Run "+response.result.revision+" · "+label(response.result.termination));}
@@ -89,6 +108,8 @@ export function Center({scope,initial,writable,saved,summary}:Props){
       {busy&&<button className="secondary" onClick={()=>{active.current?.abort();active.current=null;setBusy("");show([]);preview(undefined);say("Request cancelled. Check saved history before retrying.");}}>Cancel request</button>}
     </div>
     <p role="status">{notice}</p>
+    {draft.length>0&&<section className="panel block-pad"><h3>Unsent Scout clarification</h3>{draft.map((q,i)=><p key={i}>{q}</p>)}<a href={"/inquiries?side=buyer"}>Review in Scout</a></section>}
+    {handoff&&<a href={handoff.href}>Open advisory review · {handoff.title}</a>}
     {plan&&<section className="panel block-pad"><h2>Plan review</h2>
       {plan.tasks.map((t,i)=><p key={t.id}><strong>{i+1}. {label(t.capability)}</strong> · {t.reason}</p>)}
       {plan.omissions.map(o=><p key={o.capability}>Omitted {label(o.capability)} · {label(o.reason)}</p>)}
@@ -96,7 +117,11 @@ export function Center({scope,initial,writable,saved,summary}:Props){
     {results.map(r=><section className="panel block-pad" key={r.runId}><h2>Run {r.revision} · {r.state}</h2>
       <p>{r.completedTasks} of {r.tasks.length} tasks completed · {label(r.termination??"unknown")}</p>
       {!r.findings.length&&<p>No findings. Feasibility remains unconfirmed.</p>}
-      <Mission goal={goal} run={r}/>
+      <div className="tools">
+        <button disabled={!!busy} onClick={()=>request("export",goal,{runId:r.runId})}>Download JSON</button>
+        <button disabled={!!busy} onClick={()=>request("export",goal,{runId:r.runId},true)}>Print report</button>
+      </div>
+      <Mission goal={goal} run={r} act={writable&&!busy&&results[0]===r&&latest===goal.revision&&r.state==="completed"?(operation,selected,kind)=>request(operation,goal,{runId:r.runId,selected,kind}):undefined}/>
     </section>)}
   </div>;
 }

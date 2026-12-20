@@ -520,3 +520,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 34. Mission control displays actual dependencies, policy decisions, source links, supplier hypotheses, coverage and resource reservations. New gap evidence can add a permitted clarification review within the original run. No messages are generated.
 
 - 34a. Discovery resolves reviewed plan heads, simulation cases, private alternative settings, delivered offers and saved negotiation sessions inside the locked transaction. It reserves nested replays before execution. Each alternative or negotiation task examines at most one candidate. Stale pins deny access.
+
+- 35. Exports and print views require the current creator and recheck publications, coalition stamps, saved inputs and access. Selected mandatory unknowns can create an unsent Scout draft using existing filtered templates. Eligible findings link to advisory review. The planner has no separate draft lifecycle.

@@ -1,4 +1,5 @@
 import "server-only";
+import {currentEvidence,review} from "./review";
 import {intelligence} from "./engines";
 import { z } from "zod";
 import { objective } from "../../domain/discovery/contracts";
@@ -18,7 +19,8 @@ import { searchAuthorizedSuppliers } from "./adapters";
 import { discoverCoalitions } from "./coalitions";
 
 export const command = z.strictObject({
-  operation: z.enum(["open", "save", "run", "view"]),
+  operation: z.enum(["open", "save", "run", "view","export","draft","handoff"]),
+  runId:z.uuid().optional(), selected:z.string().max(256).optional(),kind:z.string().max(64).optional(),
   objective: z.unknown(),
   request: z.uuid().optional(),
   runRequest: z.uuid().optional(),
@@ -51,14 +53,31 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   const savedObjective = store.objectives.find((entry) => entry.objective.id === goal.id && entry.objective.revision === goal.revision);
   ensure(savedObjective, 404);
   ensure(savedObjective.current && fingerprint(goal)===fingerprint(savedObjective.objective),409);
-  if (request.operation === "view")
-    return { objective: savedObjective.objective, sourceStamp: authorized.sourceStamp, history: store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).map(({ result }) => result) };
+  const previous=store.runs.filter(run=>run.objectiveId===goal.id&&run.objectiveRevision===goal.revision);
+  if(request.operation==="view"){
+    const entries=previous.slice(0,10);
+    for(const entry of entries)await currentEvidence(c,goal,entry.result);
+    return {objective:goal,sourceStamp:authorized.sourceStamp,history:entries.map(entry=>entry.result)};
+  }
+  if(request.operation!=="run"){
+    const entry=previous.find(e=>e.id===request.runId);
+    ensure(entry,404);
+    if(request.operation!=="export"){
+      requireWriter(c);
+      ensure(!store.objectives.some(o=>o.objective.id===goal.id&&o.revision>goal.revision)&&entry===previous[0],409);
+    }
+    await currentEvidence(c,goal,entry.result);
+    const action=await review(c,goal,entry.result,request.operation,request.selected,request.kind);
+    ensure(!abort(),409);
+    return {action,hard:normalized.value.hard};
+  }
 
   ensure(fingerprint(savedObjective.objective) === fingerprint(goal) && !abort(), 409);
   ensure(!store.objectives.some(entry => entry.objective.id === goal.id && entry.revision > goal.revision), 409);
   ensure(request.runRequest, 422);
   requireWriter(c);
   const existing = store.lookupRun(request.runRequest, goal.id, goal.revision);
+  if (existing) await currentEvidence(c,goal,existing);
   if (existing) return { result: existing, idempotent: true, sourceStamp: authorized.sourceStamp };
   const startedAtMs = Date.now();
   const stop = () => abort() || Date.now() - startedAtMs >= goal.budget.maxDurationMs;

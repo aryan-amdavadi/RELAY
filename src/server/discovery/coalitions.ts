@@ -32,6 +32,7 @@ export async function discoverCoalitions(c: Context, rawObjective: unknown, rawI
     status: plan.status === "eligible" ? "HYPOTHETICAL_ELIGIBLE" : plan.status === "conflict" ? "CONFLICT" : "UNRESOLVED",
     evidenceRefs: plan.assignments.map((x) => "published-allocation:" + x.publication),
     attributes: {
+      stamp: source.stamp,
       nonbinding: true,
       suppliers: plan.suppliers,
       assignments: plan.assignments.map(({ name, count, task }) => ({ name, count, task })),
