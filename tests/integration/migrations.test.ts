@@ -23,16 +23,16 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(44);
+    ).toBe(46);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(15);
+    ).toBe(18);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8, 9, 10, 11, 12, 13, 14])(
+it.each([3, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -57,7 +57,7 @@ it.each([3, 5, 8, 9, 10, 11, 12, 13, 14])(
           )
         ).rows[0].n,
       ).toBe(
-        count === 3
+        count >= 16 ? 46 : count === 15 ? 44 : count === 3
           ? 17
           : count === 5
             ? 27
@@ -86,7 +86,17 @@ insert into passport(org,profile,version,snapshot,"publicView") values('test','f
 insert into inquiry(id,org,brief,number,recipient,profile,publication,campaign,target) values('thread','buyer','brief',1,'test','fixture',1,'Old','{}');
 insert into inquiry_revision(inquiry,revision,dna,digest,disclosure) values('thread',1,'{}','old','old');
 insert into inquiry_response(inquiry,revision,number,payload,request) values('thread',1,1,'{"quote":{"base":100,"shipping":null}}','legacy');`);
+      if(count>=16){
+        await check.query(`insert into "user"(id,name,email) values ('actor','Test','buyer@example.test');
+          insert into discovery_objective(id,org,brief,number,actor,revision,request,digest,body)
+          values('goal','buyer','brief',1,'actor',1,'first','fixture','{}')`);
+      }
       await migrate(drizzle(check), { migrationsFolder: src });
+      if(count>=16){
+        await check.query(`insert into discovery_objective(id,org,brief,number,actor,revision,request,digest,body)
+          values('goal','buyer','brief',1,'actor',2,'second','fixture','{}')`);
+        expect((await check.query("select revision from discovery_objective order by revision")).rows).toEqual([{revision:1},{revision:2}]);
+      }
       if (count >= 10) {
         const sql =
           "insert into negotiation_run(org,brief,number,inquiry,response,session,revision,request,digest,stamp,body) values('buyer','brief',1,'thread',1,'session',1,'unique','hash','pin','{}')";
