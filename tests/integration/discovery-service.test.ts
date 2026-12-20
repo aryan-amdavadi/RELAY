@@ -31,7 +31,7 @@ it("executes an authorized saved supplier discovery objective and persists one a
     expect(first.idempotent).toBe(false);
     expect(first.result).toBeDefined();
     if (!first.result) throw new Error("Discovery run result missing");
-    expect(first.result).toMatchObject({ state: "completed", termination: "search-exhausted", completedTasks: 1 });
+    expect(first.result).toMatchObject({ state: "completed", termination: "insufficient-evidence", completedTasks: 1 });
     expect(first.result.evidence.length).toBeGreaterThan(0);
     expect(first.result.decisions?.[0].outcome).toBe("allowed");
     expect(inspectRun(parseObjective.parse(objective),first.result).hypotheses.length).toBeGreaterThan(0);
@@ -81,4 +81,18 @@ it("exports only current findings and creates an unsent recipient-scoped Scout d
     expect(await run(a,async c=>(await c.db.query("select state,sent from inquiry where org=$1 and brief=$2",[c.org,x.id])).rows)).toEqual([{state:"DRAFT",sent:0}]);
   }finally{await cleanup();}
   await expect(call("export",{runId})).rejects.toThrow();
+});
+
+it("retrieves supplier evidence for standalone gap discovery and withholds commercial rankings",async()=>{
+  const {a,x,cleanup}=await setup();
+  const objective={id:crypto.randomUUID(),revision:1,inquiryId:x.id,quantity:150,unit:"boxes",categories:["evidence-gap"],
+    permittedSources:["inquiry","authorized-suppliers"],permittedCapabilities:["supplier.search","evidence.gaps","finding.rank"],budget:{maxCandidates:300}};
+  try{
+    await run(a,c=>discovery(c,{operation:"save",objective,request:crypto.randomUUID()}));
+    const {result}=await run(a,c=>discovery(c,{operation:"run",objective,runRequest:crypto.randomUUID()}));
+    expect(result?.findings).toContainEqual(expect.objectContaining({kind:"ranking",status:"WITHHELD"}));
+    expect(result?.findings.some(f=>f.kind==="evidence-gap")).toBe(true);
+    expect(result?.termination).toBe("objective-satisfied");
+    await expect(run(a,c=>discovery(c,{operation:"open",objective:{...objective,certifications:["Unsupported"]}}))).rejects.toMatchObject({status:422});
+  }finally{await cleanup();}
 });

@@ -28,6 +28,9 @@ export function Mission({goal,run,act}:{goal:Objective;run:Result;act?:(operatio
         {act&&f.kind==="supplier"&&goal.permittedCapabilities.includes("clarification.recommend")&&f.attributes?.checks?.some(c=>c.mandatory&&c.verdict==="UNKNOWN")&&<button className="secondary" onClick={()=>act("draft",f.id,f.kind)}>Save unsent Scout clarification</button>}
         {act&&["COMPATIBLE","HYPOTHETICAL_ELIGIBLE","FEASIBLE","completed"].includes(f.status)&&<button className="secondary" onClick={()=>act("handoff",f.id,f.kind)}>Prepare advisory review</button>}
         {hypothesis&&<p>Supplier feasibility · {hypothesis.status} · {hypothesis.explanation}</p>}
+        {f.attributes?.unresolved?.map((value,j)=><p key={j}>Unresolved · {value}</p>)}
+        {f.attributes?.assignments?.map((a,j)=><p key={j}>{a.task} · {a.name} · {a.count} units, hypothetical</p>)}
+        {Object.entries(f.attributes?.counts??{}).map(([name,count])=><p key={name}>{name} · {count}</p>)}
         {f.attributes?.process&&<p>Published process · {f.attributes.process}</p>}
         {f.attributes?.checks?.map((c,j)=><p key={j}>{c.dimension} · {c.mandatory?"Required":"Preferred"} · {c.verdict} · {c.reason}</p>)}
         {f.evidenceRefs.map((ref,j)=><p key={j}>Source {j+1} · {ref} {f.attributes?.publicationRevision&&" · revision "+f.attributes.publicationRevision}</p>)}

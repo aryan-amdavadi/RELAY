@@ -1,4 +1,6 @@
 import "server-only";
+import {inspectRun} from "../../domain/discovery/inspection";
+import {analyzeFindings,capacityFinding} from "./analysis";
 import {currentEvidence,review} from "./review";
 import {intelligence} from "./engines";
 import { z } from "zod";
@@ -37,6 +39,11 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   const authorized = await resolve(c, goal);
   const normalized = normalizeObjective(goal, authorized.source);
   ensure(normalized.ok, 422);
+  // Do not silently drop extra constraints that the confirmed matching projection cannot prove.
+  ensure(!goal.materials.length&&!goal.manufacturing.length&&!goal.certifications.length&&!goal.requiredCapabilities.length&&
+    !goal.commercial.prohibitedChanges.length&&goal.minEvidenceFreshnessDays===365&&
+    (!goal.deliveryBy||goal.deliveryBy===authorized.source.deliveryBy)&&
+    (!goal.destination||goal.destination===authorized.source.destination)&&goal.commercial.maxTotalPaise===null,422);
   const plan = decompose(normalized.value, (canonical) => fingerprint(canonical));
   const planned = planTasks(plan.tasks);
   ensure(planned.ok, 422);
@@ -96,25 +103,25 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
       return { records: found.records.map((record) => {
         const attrs = record.attributes as Record<string, unknown>;
         const process = String(attrs.process ?? "Unknown published process");
-        return finding(String(record.id), "capability", "Declared process: " + process, "DECLARED_UNVERIFIED", record.evidenceRefs as string[], { process, publicationRevision: attrs.publicationRevision, complete: attrs.complete });
+        return finding(String(record.id), "capability", "Declared process: " + process, "DECLARED_UNVERIFIED", record.evidenceRefs as string[], { process, checks:attrs.checks, publicationRevision: attrs.publicationRevision, complete: attrs.complete });
       }), truncated: found.truncated };
     },
-    "capacity.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier").map((item) => finding(item.id, "capacity", "Current available capacity is not established by the authorized snapshot.", "UNKNOWN", item.evidenceRefs, { declarationStatus: "unknown" })), truncated: false }),
+    "capacity.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier").map(capacityFinding), truncated: false }),
     "coalition.discover": async (task: (typeof planned.tasks)[number], _deps: readonly unknown[], cancelled: () => boolean) => {
       if (cancelled()) throw new Error("cancelled");
       return discoverCoalitions(c, goal, task.input);
     },
     "evidence.gaps": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => {
-      const checks = [...new Map(deps.filter(item=>item.kind==="supplier").map(item=>[item.id,item])).values()].flatMap((item) => {
+      const checks = [...new Map(deps.filter(item=>item.kind==="supplier"||item.kind==="capability").map(item=>[item.id,item])).values()].flatMap((item) => {
         const attrs = (item as typeof item & { attributes?: Record<string, unknown> }).attributes ?? {};
         const rows = Array.isArray(attrs.checks) ? attrs.checks as Array<Record<string, unknown>> : [];
         return rows.map((check) => ({ supplierRef: item.id, dimension: String(check.dimension), mandatory: check.mandatory === true, verdict: check.verdict === "PASS" || check.verdict === "FAIL" ? check.verdict : "UNKNOWN" as const, reason: String(check.reason), evidenceRef: item.evidenceRefs[0] ?? item.id }));
       });
-      const gaps = analyzeEvidenceGaps({ objectiveId: goal.id, requiredFacts: [], candidateChecks: checks.slice(0,500), evidence: [], retrievalTruncated: checks.length>500, permittedCapabilities: goal.permittedCapabilities }, (canonical) => fingerprint(canonical));
-      return { records: gaps.map((gap) => finding(gap.id, "evidence-gap", gap.reason, gap.severity.toUpperCase(), gap.evidenceRefs.map((ref) => fingerprint(ref)), { field: gap.field, kind: gap.kind, nextCapability: gap.nextCapability, requiresApproval: gap.requiresApproval })), truncated: false };
+      const gaps = analyzeEvidenceGaps({ objectiveId: goal.id, requiredFacts:normalized.value.unknowns.map(field=>({field,mandatory:true,known:false,sourceRef:"confirmed-inquiry:"+authorized.inquiryRevision})), candidateChecks: checks.slice(0,500), evidence: [], retrievalTruncated: checks.length>500, permittedCapabilities: goal.permittedCapabilities }, (canonical) => fingerprint(canonical));
+      return { records: gaps.map((gap) => finding(gap.id, "evidence-gap", gap.field+" · "+gap.reason, gap.severity.toUpperCase(), gap.evidenceRefs.map((ref) => fingerprint(ref)), { field: gap.field, kind: gap.kind, nextCapability: gap.nextCapability, requiresApproval: gap.requiresApproval })), truncated: false };
     },
     "clarification.recommend": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "evidence-gap").slice(0, 20).map((item) => finding(item.id, "clarification", "Review whether a buyer-approved clarification is appropriate: " + item.title, "UNSENT_RECOMMENDATION", item.evidenceRefs, { sent: false })), truncated: false }),
-    "finding.rank": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.slice(0, 100), truncated: deps.length > 100 }),
+    "finding.rank": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => analyzeFindings(normalized.value,authorized.pins,deps),
   };
   const result = await executeDiscovery(goal, planned.tasks, {
     hash: fingerprint,
@@ -153,6 +160,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   const latest = store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).reduce((max, run) => Math.max(max, run.revision), 0);
   const capped=plan.omissions.some(x=>x.reason==="task-budget-exhausted");
   const persisted = { ...result, revision: latest + 1 };
+  if(result.termination==="search-exhausted")persisted.termination=inspectRun(goal,result).coverage.termination;
   if(capped&&result.state==="completed"){persisted.termination="budget-exhausted";persisted.state="partial";}
   if(!planned.tasks.length&&plan.omissions.length){persisted.termination="policy-blocked";persisted.state="failed";}
   const current = await resolve(c, goal);

@@ -8,8 +8,9 @@ import { plans } from "../coalition/plans";
 /** Use the existing finite coalition search as an advisory read; never append a reviewed plan. */
 export async function discoverCoalitions(c: Context, rawObjective: unknown, rawInput: unknown) {
   const goal = objective.parse(rawObjective);
-  ensure(goal.categories.includes("coalition") || goal.categories.includes("comprehensive"), 403);
-  ensure(goal.permittedSources.includes("authorized-suppliers") || goal.permittedSources.includes("published-capabilities"), 403);
+  ensure(goal.permittedCapabilities.includes("coalition.discover"),403);
+  ensure(goal.categories.includes("coalition") || goal.categories.includes("capacity") || goal.categories.includes("comprehensive"), 403);
+  ensure(goal.permittedSources.includes("authorized-suppliers") && goal.permittedSources.includes("coalitions") && goal.permittedSources.includes("published-capabilities"), 403);
   const input = supplierSearchInput.safeParse(rawInput);
   ensure(input.success && input.data.inquiryId === goal.inquiryId, 409);
   const limit = Math.min(input.data.limit, goal.budget.maxCandidates, 50);

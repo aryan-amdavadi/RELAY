@@ -26,7 +26,7 @@ const work: Record<Category, CapabilityId[]> = {
   alternative: ["alternative.evaluate", "evidence.gaps"],
   commercial: ["offer.evaluate", "negotiation.evaluate", "evidence.gaps"],
   risk: ["supplier.search", "capacity.evaluate", "simulation.run", "evidence.gaps"],
-  "evidence-gap": ["evidence.gaps", "clarification.recommend"],
+  "evidence-gap": ["supplier.search", "evidence.gaps", "clarification.recommend"],
   feasibility: ["supplier.search", "supplier.evaluate", "capability.search", "offer.evaluate", "evidence.gaps"],
   comprehensive: [
     "supplier.search",
@@ -67,6 +67,8 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
     ? comprehensive
     : goal.objective.categories;
   const requested = requestedWork(requestedCategories);
+  if(requestedCategories.includes("capacity")&&goal.objective.permittedCapabilities.includes("coalition.discover")&&
+      goal.objective.permittedSources.includes("coalitions")&&!requested.includes("capability.search"))requested.push("capability.search");
   const tasks: Task[] = [];
   const omissions: Omission[] = [];
   const ids = new Map<CapabilityId, string>();
@@ -164,6 +166,6 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
   const ordered = [...requested.filter(x => x !== "evidence.gaps" && x !== "clarification.recommend"),
     ...requested.filter(x => x === "evidence.gaps" || x === "clarification.recommend")];
   for (const capability of ordered) add(capability, dependency[capability] ?? []);
-  if (requested.length && goal.objective.permittedCapabilities.includes("finding.rank")) add("finding.rank", ["evidence.gaps"]);
+  if (requested.length && goal.objective.permittedCapabilities.includes("finding.rank")) add("finding.rank", [...ids.keys()]);
   return { tasks, omissions, categories: requestedCategories };
 }

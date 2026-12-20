@@ -21,7 +21,9 @@ it("returns only hypothetical bounded coalition results and does not save plans"
     budget: { maxCandidates: 10 },
   };
   try {
-    const result = await run(a, (c) => discoverCoalitions(c, goal, { inquiryId: x.id, inquiryRevision: 2, limit: 10 }));
+    await expect(run(a,c=>discoverCoalitions(c,goal,{inquiryId:x.id,inquiryRevision:2,limit:10}))).rejects.toMatchObject({status:403});
+    const allowed={...goal,permittedSources:[...goal.permittedSources,"coalitions"]};
+    const result = await run(a, (c) => discoverCoalitions(c, allowed, { inquiryId: x.id, inquiryRevision: 2, limit: 10 }));
     expect(result.records.every((record) => record.kind === "coalition" && record.attributes.nonbinding === true)).toBe(true);
     expect(result.records.every((record) => ["HYPOTHETICAL_ELIGIBLE", "UNRESOLVED", "CONFLICT"].includes(record.status))).toBe(true);
     const state = await run(a, (c) => plans(c, { operation: "preview", id: x.id, recipe: {} }));

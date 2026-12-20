@@ -8,6 +8,7 @@ import {getCapability,validateCapabilityInput,validateCapabilityOutput} from "..
 import {planTasks} from "../src/domain/discovery/planner";
 import {executeDiscovery} from "../src/domain/discovery/orchestrator";
 import {createBudgetLedger,reserveTask} from "../src/domain/discovery/budget";
+import {followUp} from "../src/domain/discovery/follow-up";
 import {adaptDiscoveryPlan} from "../src/domain/discovery/replan";
 import {analyzeEvidenceGaps} from "../src/domain/discovery/gaps";
 import {buildEvidenceGraph} from "../src/domain/discovery/evidence";
@@ -146,10 +147,16 @@ async function evaluateFamilies(){
   const hypothesis=(verdict:string)=>evaluateHypotheses({hypotheses:[{id:ref,category:"capacity",claims:[{key:"capacity",expected:"true"}]}],evidence:[{claimKey:"capacity",evidenceId:other,sourceRefDigest:ref,verdict,support:"DOCUMENT_SUPPORTED",freshness:"CURRENT"}]})[0];
   check(59,[hypothesis("supports").status,"supported"],[hypothesis("supports").supportedClaims,1]);
   check(60,[hypothesis("contradicts").status,"contradicted"],[hypothesis("contradicts").contradictedClaims,1]);
-  check(61,[capacity(b,{...o,remainingForWindow:100,capacityCurrent:true}).reason,"CAPACITY_SHORT"],[adapt("coalition.discover").status,"revised"]);
-  check(62,[gaps[0].nextCapability,"evidence.gaps"],[adapt("evidence.gaps").tasks[1].capability,"evidence.gaps"]);
-  check(63,[adapt("alternative.evaluate").tasks[1].capability,"alternative.evaluate"]);
-  check(64,[adapt("negotiation.evaluate").tasks[1].capability,"negotiation.evaluate"]);
+  const trigger=(category:"capacity"|"risk"|"feasibility"|"supplier",capability:"capacity.evaluate"|"simulation.run"|"offer.evaluate"|"evidence.gaps",kind:string,status:string,attributes:Record<string,unknown>={},denied=false)=>{
+    const goal=objective.parse({...base,categories:[category],fulfillmentPlanId:id,fulfillmentPlanRevision:1,offerId:id,offerRevision:1,negotiationId:id,negotiationRevision:1,
+      permittedSources:denied?["inquiry"]:sources,budget:{maxAlternativeEvaluations:1,maxNegotiationEvaluations:1}});
+    return followUp(goal,{...root,capability},[{id:ref,kind,title:"Run all engines",status,evidenceRefs:[ref],attributes}],
+      complete.tasks.filter(t=>t.capability==="capability.search"),hash)?.next.capability??null;
+  };
+  check(61,[trigger("capacity","capacity.evaluate","capacity","SHORTFALL"),"coalition.discover"],[trigger("capacity","capacity.evaluate","capacity","UNKNOWN"),null],[capacity(b,{...o,remainingForWindow:100,capacityCurrent:true}).reason,"CAPACITY_SHORT"],[adapt("coalition.discover").status,"revised"]);
+  check(62,[trigger("supplier","evidence.gaps","evidence-gap","BLOCKING",{field:"certificate"}),"clarification.recommend"],[gaps[0].nextCapability,"evidence.gaps"],[adapt("evidence.gaps").tasks[1].capability,"evidence.gaps"]);
+  check(63,[trigger("risk","simulation.run","simulation","CONFLICT",{bottleneck:true}),"alternative.evaluate"],[trigger("risk","simulation.run","simulation","CONFLICT",{bottleneck:true},true),null],[adapt("alternative.evaluate").tasks[1].capability,"alternative.evaluate"]);
+  check(64,[trigger("feasibility","offer.evaluate","offer","FEASIBLE",{comparable:true}),"negotiation.evaluate"],[trigger("feasibility","offer.evaluate","offer","FEASIBLE",{comparable:false}),null],[adapt("negotiation.evaluate").tasks[1].capability,"negotiation.evaluate"]);
   check(65,[adapt("negotiation.evaluate",{permittedCapabilities:[c.id]}).status,"scope-blocked"]);
   check(66,[adapt("supplier.evaluate",{maxTasks:1}).status,"task-limit"]);
   check(67,[adapt("supplier.evaluate",{currentTasks:[root,child]}).status,"no-progress"]);

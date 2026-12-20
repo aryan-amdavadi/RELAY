@@ -97,6 +97,11 @@ export function Center({scope,initial,writable,saved,summary}:Props){
           }}/></label>
         </div>)}
       </details>
+      <details><summary>Ranking preferences</summary>
+        <p>Only eligible quotes with comparable cost and delivery limits receive a headroom score. Technical checks remain mandatory.</p>
+        {(["cost","delivery"] as const).map(k=><label key={k}>{label(k)} weight<input type="number" min={0} max={100}
+          value={goal.ranking[k]} onChange={e=>edit({...goal,ranking:{...goal.ranking,[k]:Number(e.target.value)}})}/></label>)}
+      </details>
       <details open><summary>Execution limits</summary><div className="choices">
       {(Object.keys(limits) as (keyof typeof limits)[]).map(k=><label key={k}>{label(k)}<input type="number" min={k==="maxDurationMs"?100:limits[k]===12&&k!=="maxSearchDepth"||k.endsWith("Evaluations")?0:1} max={limits[k]} value={goal.budget[k]} onChange={e=>edit({...goal,budget:{...goal.budget,[k]:Number(e.target.value)}})}/></label>)}
       </div></details>
@@ -111,6 +116,7 @@ export function Center({scope,initial,writable,saved,summary}:Props){
     {draft.length>0&&<section className="panel block-pad"><h3>Unsent Scout clarification</h3>{draft.map((q,i)=><p key={i}>{q}</p>)}<a href={"/inquiries?side=buyer"}>Review in Scout</a></section>}
     {handoff&&<a href={handoff.href}>Open advisory review · {handoff.title}</a>}
     {plan&&<section className="panel block-pad"><h2>Plan review</h2>
+      <p>Within your grants and limits, new evidence may add a clarification review, split allocation check, alternative or private negotiation analysis.</p>
       {plan.tasks.map((t,i)=><p key={t.id}><strong>{i+1}. {label(t.capability)}</strong> · {t.reason}</p>)}
       {plan.omissions.map(o=><p key={o.capability}>Omitted {label(o.capability)} · {label(o.reason)}</p>)}
     </section>}

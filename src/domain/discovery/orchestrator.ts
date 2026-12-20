@@ -1,6 +1,7 @@
 import type { Objective, Result, Task } from "./contracts";
 import { adaptDiscoveryPlan } from "./replan";
-import { buildTask, type Hash } from "./tasks";
+import {followUp} from "./follow-up";
+import { type Hash } from "./tasks";
 import { engine, result } from "./contracts";
 import { budgetSnapshot, createBudgetLedger, reserveTask, type BudgetLedger } from "./budget";
 import type { PolicyDecision } from "./policy";
@@ -8,7 +9,7 @@ import { canExecute } from "./policy";
 import { planTasks } from "./planner";
 import { getCapability, validateCapabilityInput, validateCapabilityOutput } from "./registry";
 
-export type Finding = { id: string; kind: string; title: string; status: string; evidenceRefs: string[] };
+export type Finding = { attributes?: Record<string,unknown>; id: string; kind: string; title: string; status: string; evidenceRefs: string[] };
 export type Executor = (task: Task, dependencies: readonly Finding[], cancelled: () => boolean) => Promise<unknown>;
 export type ExecuteOptions = {
   hash?: Hash;
@@ -114,14 +115,9 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       item.state = "completed";
       item.outputReferences = [...new Set(bounded.map(row=>row.id).filter(id=>id.length<=120))].slice(0,100);
       const hash=options.hash;
-      if(hash && item.capability==="evidence.gaps" && bounded.length &&
-         objective.permittedCapabilities.includes("clarification.recommend") &&
-         !tasks.some(t=>t.capability==="clarification.recommend")){
-        const refs=bounded.flatMap(r=>r.evidenceRefs).slice(0,32).map(hash);
-        if(refs.length){
-          const next=buildTask({objective,capability:"clarification.recommend",dependencies:[item.id],
-            input:{inquiryId:objective.inquiryId,inquiryRevision:item.input.inquiryRevision,references:refs},
-            priority:70,reason:"Unresolved material checks justify a buyer review of clarification topics."},hash);
+      const proposal=hash&&followUp(objective,item,bounded,tasks,hash);
+      if(proposal){
+          const {next,refs}=proposal;
           const change=adaptDiscoveryPlan({objectiveId:objective.id,permittedCapabilities:objective.permittedCapabilities,
             maxTasks:objective.budget.maxTasks,revision:revisions.length,maxRevisions:Math.min(8,objective.budget.maxSearchDepth),
             currentTasks:tasks,proposedTasks:[{task:next,justificationEvidenceRefs:refs}],observedEvidenceRefs:refs,previouslyObservedEvidenceRefs:[]});
@@ -129,7 +125,6 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
             tasks.push(next);
             revisions.push({revision:change.revision,reason:next.reason,addedTaskIds:change.addedTaskIds,evidenceRefs:refs});
           }
-        }
       }
     } catch (error) {
       const cancelled = options.cancelled() || (error instanceof Error && error.message === "cancelled");

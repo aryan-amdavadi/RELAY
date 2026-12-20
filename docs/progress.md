@@ -532,3 +532,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 37b. Migration tests verify 46 public tables and 18 journal entries on clean installation, upgrade from Phase 12 and both intermediate discovery schemas, and preserve revision 1 when inserting revision 2.
 
 - 38. The production Chromium workflow exercises guest exclusion, confirmed requirement selection, keyboard review, scope changes, request cancellation, budget exhaustion, timeline, JSON download, reload and revision creation at desktop and mobile widths.
+
+- 38a. Gap-only work now retrieves approved checks. Structured shortfalls, comparable offers and modeled delays can justify bounded, granted follow-ups. Coverage informs completion. Technical opportunities remain separate from eligible quotation headroom. Additional unsupported constraints fail closed.

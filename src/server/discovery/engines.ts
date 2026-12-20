@@ -67,14 +67,15 @@ export function intelligence(g:Objective,p:Awaited<ReturnType<typeof resolvePins
     "offer.evaluate":async()=>{
       ensure(offer,409);
       const decision=assess(offer.input);
-      return {records:[record("offer","Delivered offer · "+decision.state,decision.eligible?"FEASIBLE":"REVIEW",{issues:decision.reasons,eligible:decision.eligible})],truncated:false};
+      return {records:[record("offer","Delivered offer · "+decision.state,decision.eligible?"FEASIBLE":"REVIEW",{issues:decision.reasons,costPaise:decision.eligible?decision.upper:null,eligible:decision.eligible,
+        comparable:decision.eligible&&!!commercial?.pool.entries.some(e=>e.source.inquiry!==g.offerId&&assess(e.input).eligible)})],truncated:false};
     },
     "simulation.run":async()=>{
       ensure(plan&&model,409);
       const r=discoverSimulation({expectedSource:pin,resolvedSource:{id:plan.ref.id,revision:plan.ref.head},model,scenarios:cases,
         budget:{maxSimulations:cases.length,usedSimulations:0}},stop);
       ensure(r.status==="completed",409);
-      return {records:r.results.map(x=>record("simulation","Hypothetical fulfillment · case "+(x.scenario+1),x.result.status,{plan:plan.ref.head})),truncated:false};
+      return {records:r.results.map(x=>record("simulation","Hypothetical fulfillment · case "+(x.scenario+1),x.result.status,{plan:plan.ref.head,bottleneck:"short" in x.result&&(x.result.short>0||x.result.time==="FAIL")})),truncated:false};
     },
     "alternative.evaluate":async()=>{
       ensure(plan,409);

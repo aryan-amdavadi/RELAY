@@ -5,6 +5,8 @@ import {z} from "zod";
 
 const shape=z.object({id:z.string(),kind:z.string(),title:z.string(),status:z.string(),evidenceRefs:z.array(z.string()),
   attributes:z.object({checks:z.array(z.object({dimension:z.string(),mandatory:z.boolean(),verdict:z.string(),reason:z.string()})).optional(),
+    unresolved:z.array(z.string()).optional(),counts:z.record(z.string(),z.number()).optional(),
+    assignments:z.array(z.object({name:z.string(),count:z.number(),task:z.string()})).optional(),
     process:z.string().nullish(),field:z.string().optional(),publicationRevision:z.number().optional()}).optional()});
 
 export function inspectRun(goal:Objective,run:Result){
@@ -22,12 +24,17 @@ export function inspectRun(goal:Objective,run:Result){
   const objectives=goal.categories.includes("comprehensive")?["supplier","capability","capacity","coalition","alternative","commercial","risk","evidence-gap"]:goal.categories;
   const requirements=objectives.map(id=>{
     const met=id==="supplier"?suppliers.some(s=>s.status==="COMPATIBLE"):
-      id==="risk"?done("simulation.run")&&rows.some(r=>r.kind==="simulation"):
+      id==="capability"?rows.some(r=>r.kind==="capability"&&r.attributes?.process&&
+        r.attributes.checks?.some(c=>c.dimension==="product"&&c.verdict==="PASS")&&
+        r.attributes.checks.every(c=>!c.mandatory||["capacity","delivery","region","budget"].includes(c.dimension)||c.verdict==="PASS")):
+      id==="capacity"?rows.some(r=>r.kind==="capacity"&&r.status==="DECLARED_FIT"):
+      id==="feasibility"?rows.some(r=>r.kind==="offer"&&r.status==="FEASIBLE"):
+      id==="risk"?done("simulation.run")&&rows.some(r=>r.kind==="simulation"&&r.status!=="INCOMPLETE"):
       id==="evidence-gap"?done("evidence.gaps")&&rows.some(r=>r.kind==="evidence-gap"):
       id==="coalition"?rows.some(r=>r.status==="HYPOTHETICAL_ELIGIBLE"):
       id==="alternative"?rows.some(r=>r.kind==="alternative"&&r.status==="FEASIBLE"):
       id==="commercial"?rows.some(r=>r.kind==="offer"&&r.status==="FEASIBLE"):false;
-    return {id,mandatory:true,outcome:met?"met":id==="supplier"&&done("supplier.search")&&!suppliers.some(r=>r.status==="NEEDS_CONFIRMATION")?"not-met":"unknown"};
+    return {id,mandatory:true,outcome:met?"met":id==="supplier"&&done("supplier.search")&&suppliers.every(r=>r.status==="CONFLICT")?"not-met":"unknown"};
   });
   const coverage=evaluateObjectiveCoverage({requirements,requiredCapabilities:run.tasks.map(t=>t.capability),
     tasks:run.tasks.map(({capability,state})=>({capability,state})),searchComplete:!run.truncated&&run.state==="completed"&&!!run.tasks.length,
