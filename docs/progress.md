@@ -524,3 +524,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 35. Exports and print views require the current creator and recheck publications, coalition stamps, saved inputs and access. Selected mandatory unknowns can create an unsent Scout draft using existing filtered templates. Eligible findings link to advisory review. The planner has no separate draft lifecycle.
 
 - 36. Version 1 of pnpm discovery:eval exercises the 100 numbered families with independent assertions over synthetic domain and PostgreSQL fixtures. The process denies fetch and all TCP destinations except the local test database.
+
+- 37a. A second revision failed because 0015 used objective ID alone as the primary key. Migration 0017 changes the key to (id, revision), retaining scoped foreign keys and existing data. Only relay_test is migrated.

@@ -20,6 +20,8 @@ it("persists actor-scoped objective revisions and terminal discovery runs idempo
     const saved = await run(a, async (c) => (await history(c, source)).saveObjective(request, objective));
     expect(saved).toBe(1);
     expect(await run(a, async (c) => (await history(c, await resolve(c, objective))).saveObjective(request, objective))).toBe(1);
+    const next=await run(a,async c=>(await history(c,await resolve(c,objective))).saveObjective(crypto.randomUUID(),{...objective,revision:2}));
+    expect(next).toBe(2);
     const secondObjective = { ...objective, id: crypto.randomUUID() };
     const secondRequest = crypto.randomUUID();
     const concurrent = await Promise.all([
@@ -38,7 +40,7 @@ it("persists actor-scoped objective revisions and terminal discovery runs idempo
     expect(savedRun).toBe(1);
     expect(await run(a, async (c) => (await history(c, await resolve(c, objective))).appendRun(runRequest, objectiveId, 1, source.sourceStamp, result))).toBe(1);
     const viewed = await run(a, async (c) => history(c, await resolve(c, objective)));
-    expect(viewed.objectives).toHaveLength(2);
+    expect(viewed.objectives).toHaveLength(3);
     expect(viewed.runs[0]).toMatchObject({ id: runId, objectiveId, revision: 1, result: { termination: "search-exhausted" } });
     await expect(run(s, async (c) => history(c, source))).rejects.toThrow();
     await expect(run(await fixture(), async (c) => history(c, source))).rejects.toThrow();

@@ -771,7 +771,7 @@ export const negotiationRuns = table(
 export const discoveryObjectives = table(
   "discovery_objective",
   {
-    id: id(),
+    id: str().default(sql`gen_random_uuid()::text`),
     org: tenant().notNull(),
     brief: str().notNull(),
     number: integer().notNull(),
@@ -784,6 +784,7 @@ export const discoveryObjectives = table(
   },
   (t) => [
     confirmedLink(t),
+    primaryKey({columns:[t.id,t.revision]}),
     unique().on(t.org, t.brief, t.number, t.actor, t.id, t.revision),
     unique().on(t.org, t.actor, t.request),
     index().on(t.org, t.brief, t.number, t.actor, t.created),
