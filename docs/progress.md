@@ -530,3 +530,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 37. Capability and source grants constrain optional resolvers and registry input checks. Security cases cover forged scope and retries, approvals, private negotiations, changed offers and network denial. CI includes discovery acceptance and the expanded security subset.
 
 - 37b. Migration tests verify 46 public tables and 18 journal entries on clean installation, upgrade from Phase 12 and both intermediate discovery schemas, and preserve revision 1 when inserting revision 2.
+
+- 38. The production Chromium workflow exercises guest exclusion, confirmed requirement selection, keyboard review, scope changes, request cancellation, budget exhaustion, timeline, JSON download, reload and revision creation at desktop and mobile widths.
