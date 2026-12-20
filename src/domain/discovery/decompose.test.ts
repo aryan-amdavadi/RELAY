@@ -47,6 +47,14 @@ describe("deterministic discovery goal decomposition", () => {
     expect(decompose(capabilityGoal.value, hash).tasks.map((x) => x.capability)).toEqual(["capability.search", "evidence.gaps", "finding.rank"]);
   });
 
+  it("builds a full plan with registered capacity input and bounded retrieval", () => {
+    const plan = decompose({...normalized.value, objective: {...base, categories:["comprehensive"]}}, hash);
+    expect(plan.tasks.find(t=>t.capability==="capacity.evaluate")?.input.references).toEqual([]);
+    expect(plan.tasks.find(t=>t.capability==="supplier.search")?.input.limit).toBe(20);
+    const gaps = plan.tasks.find(t=>t.capability==="evidence.gaps");
+    expect(gaps?.dependencies).toContain(plan.tasks.find(t=>t.capability==="coalition.discover")?.id);
+  });
+
   it("only proposes capabilities with source and objective grants", () => {
     const restricted = normalizeObjective({ ...base, categories: ["capability"], permittedCapabilities: ["capability.search"], permittedSources: ["inquiry"] }, source, new Date("2026-12-16T00:00:00Z"));
     if (!restricted.ok) throw new Error("Invalid restricted fixture");

@@ -111,9 +111,9 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
     const refs = dependencies.map((dependency) => ids.get(dependency)).filter((id): id is string => !!id);
     const common = { inquiryId: goal.objective.inquiryId, inquiryRevision: goal.source.revision };
     let input: unknown;
-    if (["supplier.search", "capability.search", "capacity.evaluate", "coalition.discover"].includes(capability)) {
-      input = { ...common, limit: Math.min(goal.objective.budget.maxCandidates, 100) };
-    } else if (["supplier.evaluate", "finding.rank", "clarification.recommend"].includes(capability)) {
+    if (["supplier.search", "capability.search", "coalition.discover"].includes(capability)) {
+      input = { ...common, limit: Math.min(goal.objective.budget.maxCandidates, definition.cost.candidates) };
+    } else if (["supplier.evaluate", "capacity.evaluate", "finding.rank", "clarification.recommend"].includes(capability)) {
       input = { ...common, references: [] };
     } else if (["offer.evaluate", "evidence.gaps"].includes(capability)) {
       input = { ...common, scope: capability === "offer.evaluate" ? "offer" : "inquiry" };
@@ -150,7 +150,10 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
     "clarification.recommend": ["evidence.gaps"],
     "finding.rank": ["evidence.gaps"],
   };
-  for (const capability of requested) add(capability, dependency[capability] ?? []);
+  // Collect prerequisites before analyzing their outputs, even for comprehensive goals.
+  const ordered = [...requested.filter(x => x !== "evidence.gaps" && x !== "clarification.recommend"),
+    ...requested.filter(x => x === "evidence.gaps" || x === "clarification.recommend")];
+  for (const capability of ordered) add(capability, dependency[capability] ?? []);
   if (requested.length && goal.objective.permittedCapabilities.includes("finding.rank")) add("finding.rank", ["evidence.gaps"]);
   return { tasks, omissions, categories: requestedCategories };
 }

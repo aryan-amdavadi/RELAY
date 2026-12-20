@@ -20,6 +20,8 @@ it("executes an authorized saved supplier discovery objective and persists one a
       await expect(discovery({ ...c, role: "VIEWER" }, { operation: "run", objective, runRequest: crypto.randomUUID() })).rejects.toThrow();
     });
     const runRequest = crypto.randomUUID();
+    const changed = { ...objective, budget: { maxTasks: 90 } };
+    await expect(run(a, (c) => discovery(c, { operation: "run", objective: changed, runRequest }))).rejects.toMatchObject({status:409});
     const first = await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }));
     expect(first.idempotent).toBe(false);
     expect(first.result).toBeDefined();

@@ -52,6 +52,8 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   if (request.operation === "view")
     return { objective: savedObjective.objective, sourceStamp: authorized.sourceStamp, history: store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).map(({ result }) => result) };
 
+  ensure(fingerprint(savedObjective.objective) === fingerprint(goal) && !abort(), 409);
+  ensure(!store.objectives.some(entry => entry.objective.id === goal.id && entry.revision > goal.revision), 409);
   ensure(request.runRequest, 422);
   requireWriter(c);
   const existing = store.lookupRun(request.runRequest, goal.id, goal.revision);
@@ -106,7 +108,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
         permittedCapabilities: goal.permittedCapabilities,
         prohibitedCapabilities: goal.prohibitedCapabilities,
         permittedSources: goal.permittedSources,
-        requiredApproval: false,
+        requiredApproval: goal.requiredApprovals.length > 0,
         approvalGranted: false,
         evidenceSufficient: true,
         budgetAvailable: budget.used.tasks < budget.limits.maxTasks,
