@@ -98,3 +98,5 @@ Checkpoint 32 adds the authorized buyer initiated discovery service and same-ori
 Corrective review: objective saves and discovery runs now require a writer role; read-only members may inspect the authorized plan and history only. The service integration test asserts viewer denial for both mutations before discovery execution.
 
 - 32b. Execution checks the exact saved objective and latest revision before retry lookup. Required approvals block unapproved work. Comprehensive planning uses registered capacity inputs, caps retrieval by reservation and analyzes gaps after candidate tasks.
+
+- 33. The private Autonomous discovery page lists visible confirmations, requires explicit plan review, supports revision creation and one synchronous run, and clears superseded client requests. Browser coverage follows at 38.

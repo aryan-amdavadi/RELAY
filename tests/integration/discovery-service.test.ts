@@ -19,6 +19,9 @@ it("executes an authorized saved supplier discovery objective and persists one a
       await expect(discovery({ ...c, role: "VIEWER" }, { operation: "save", objective, request: crypto.randomUUID() })).rejects.toThrow();
       await expect(discovery({ ...c, role: "VIEWER" }, { operation: "run", objective, runRequest: crypto.randomUUID() })).rejects.toThrow();
     });
+    const opened = await run(a, c=>discovery(c,{operation:"open",objective}));
+    expect(opened.objectives).toMatchObject([{id:objective.id,revision:1}]);
+    expect(opened.tasks?.map(t=>t.capability)).toEqual(["supplier.search"]);
     const runRequest = crypto.randomUUID();
     const changed = { ...objective, budget: { maxTasks: 90 } };
     await expect(run(a, (c) => discovery(c, { operation: "run", objective: changed, runRequest }))).rejects.toMatchObject({status:409});
@@ -29,6 +32,8 @@ it("executes an authorized saved supplier discovery objective and persists one a
     expect(first.result).toMatchObject({ state: "completed", termination: "search-exhausted", completedTasks: 1 });
     expect(first.result.findings.every((item) => item.kind === "supplier")).toBe(true);
     expect(await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }))).toMatchObject({ idempotent: true, result: first.result });
+    const history = await run(a,c=>discovery(c,{operation:"view",objective}));
+    expect(history.history).toEqual([first.result]);
     await expect(run(s, (c) => discovery(c, { operation: "view", objective }))).rejects.toThrow();
     await expect(run(await fixture(), (c) => discovery(c, { operation: "view", objective }))).rejects.toThrow();
   } finally {

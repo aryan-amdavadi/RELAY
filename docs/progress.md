@@ -514,3 +514,5 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - Corrective review after 32: require writer authorization for saving objectives and running discovery; added viewer-denial assertions. Validation and commit are recorded separately.
 
 - 32b. Execution checks the exact saved objective and latest revision before retry lookup. Required approvals block unapproved work. Comprehensive planning uses registered capacity inputs, caps retrieval by reservation and analyzes gaps after candidate tasks.
+
+- 33. The private Autonomous discovery page lists visible confirmations, requires explicit plan review, supports revision creation and one synchronous run, and clears superseded client requests. Browser coverage follows at 38.

@@ -1,0 +1,13 @@
+.discovery { display:grid; gap:1rem; grid-template-columns:minmax(0,1fr); overflow-wrap:anywhere }
+.discovery :is(section,fieldset,details) { min-width:0; display:grid; gap:.75rem }
+.discovery legend,.discovery summary { font-size:1rem; font-weight:650; cursor:pointer; padding:.5rem 0 }
+.discovery .choices { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:.6rem }
+.discovery label { min-width:0; padding:.25rem; text-transform:capitalize }
+.discovery input[type=checkbox] { width:1.1rem; height:1.1rem; flex:none; accent-color:var(--green) }
+.discovery input[type=number] { width:7rem; margin-left:auto }
+.discovery :is(input[type=number],select) { border:1px solid #898981; background:white; appearance:auto }
+.discovery .tools { display:flex; gap:.75rem; flex-wrap:wrap }
+.discovery button:disabled { opacity:.55; cursor:default }
+.discovery [role=status] { padding:.8rem 1rem; border-left:4px solid var(--green); background:#e4f5ed }
+.discovery a { text-decoration:underline; color:var(--green) }
+.discovery :focus-visible { outline:3px solid #a73a0b; outline-offset:3px }

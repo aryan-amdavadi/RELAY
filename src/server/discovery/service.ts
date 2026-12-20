@@ -38,7 +38,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   const store = await history(c, authorized);
 
   if (request.operation === "open")
-    return { objective: goal, sourceStamp: authorized.sourceStamp, tasks: planned.tasks, omissions: plan.omissions, history: { objectives: store.objectives.map(({ objective: saved }) => ({ id: saved.id, revision: saved.revision, categories: saved.categories })), runs: store.runs.map(({ id, objectiveId, revision, result }) => ({ id, objectiveId, revision, state: result.state, termination: result.termination })) } };
+    return { objectives: store.objectives.map(entry=>entry.objective), hard: normalized.value.hard, objective: goal, sourceStamp: authorized.sourceStamp, tasks: planned.tasks, omissions: plan.omissions, history: { objectives: store.objectives.map(({ objective: saved }) => ({ id: saved.id, revision: saved.revision, categories: saved.categories })), runs: store.runs.map(({ id, objectiveId, revision, result }) => ({ id, objectiveId, revision, state: result.state, termination: result.termination })) } };
 
   if (request.operation === "save") {
     requireWriter(c);
