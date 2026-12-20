@@ -6,7 +6,7 @@ import { budgetSnapshot, createBudgetLedger, reserveTask, type BudgetLedger } fr
 import type { PolicyDecision } from "./policy";
 import { canExecute } from "./policy";
 import { planTasks } from "./planner";
-import { getCapability, validateCapabilityOutput } from "./registry";
+import { getCapability, validateCapabilityInput, validateCapabilityOutput } from "./registry";
 
 export type Finding = { id: string; kind: string; title: string; status: string; evidenceRefs: string[] };
 export type Executor = (task: Task, dependencies: readonly Finding[], cancelled: () => boolean) => Promise<unknown>;
@@ -25,6 +25,9 @@ export class InvalidDiscoveryPlan extends Error {}
 export async function executeDiscovery(objective: Objective, rawTasks: unknown, options: ExecuteOptions): Promise<Result> {
   const plan = planTasks(rawTasks);
   if (!plan.ok) throw new InvalidDiscoveryPlan("Discovery plan is invalid");
+  if(plan.tasks.some(t=>t.objectiveId!==objective.id||t.input.inquiryId!==objective.inquiryId||
+    !validateCapabilityInput(t.capability,t.input).ok||t.attempts!==0||t.outputReferences.length>0))
+    throw new InvalidDiscoveryPlan("Task scope or input is invalid");
   let ledger = createBudgetLedger(objective, options.startedAtMs);
   const tasks = plan.tasks.map((item) => ({ ...item }));
   const decisions: NonNullable<Result["decisions"]> = [];
@@ -53,7 +56,8 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       continue;
     }
     const capability = getCapability(item.capability);
-    const gate = options.authorize(item, ledger);
+    const gate:PolicyDecision = !objective.permittedCapabilities.includes(item.capability)||objective.prohibitedCapabilities.includes(item.capability)
+      ? {outcome:"denied",reason:"capability-not-permitted"} : options.authorize(item, ledger);
     decisions.push({taskId:item.id,outcome:gate.outcome,reason:gate.reason});
     if (!canExecute(gate)) {
       item.state = gate.outcome === "budget-exhausted" ? "budget-exhausted" : "skipped-policy";
@@ -90,6 +94,9 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       const rawOutput = await options.executors[item.capability]?.(item, dependencies, options.cancelled);
       if (rawOutput === undefined) throw new Error("capability unavailable");
       if(options.cancelled()) throw new Error("cancelled");
+      if(options.nowMs()-options.startedAtMs>=objective.budget.maxDurationMs){
+        item.state="budget-exhausted";item.error="budget";terminal="budget-exhausted";break;
+      }
       const validated = validateCapabilityOutput(item.capability, rawOutput);
       if (!validated.ok) throw new Error("invalid capability output");
       const records = validated.output.records as Finding[];

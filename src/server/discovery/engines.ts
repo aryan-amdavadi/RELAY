@@ -23,6 +23,10 @@ export async function resolvePins(c:Context,g:Objective){
   ensure(!g.alternativeId||(head&&id===g.alternativeId&&permits("alternatives")),403);
   ensure(!g.offerId||permits("offers"),403);
   ensure(!g.negotiationId||(g.offerId&&permits("negotiations")),403);
+  ensure(!head||g.permittedCapabilities.some(k=>k==="simulation.run"||k==="alternative.evaluate"),403);
+  ensure(!g.offerId||g.permittedCapabilities.some(k=>k==="offer.evaluate"||k==="negotiation.evaluate"),403);
+  ensure(!g.negotiationId||g.permittedCapabilities.includes("negotiation.evaluate"),403);
+  ensure(!g.alternativeId||g.permittedCapabilities.includes("alternative.evaluate"),403);
   const plan=head?await resolvePlan(c,{id,head}):null;
   const model=plan?project(plan):null;
   let cases=[scenario.parse({})];
@@ -49,7 +53,7 @@ export async function resolvePins(c:Context,g:Objective){
   const commercial=offer&&g.negotiationId?await context(c,{brief:id,inquiry:g.offerId,revision:offer.source.revision,number:g.offerRevision}):null;
   const prior=commercial&&g.negotiationId?await history(c,commercial,g.negotiationId):null;
   if(prior)ensure(prior.latest===g.negotiationRevision&&prior.entries.at(-1)?.action==="save",409);
-  const stamp=fingerprint([plan?.stamp,cases,config,offer?.source,commercial?.stamp,prior?.latest]);
+  const stamp=fingerprint([plan?.stamp,cases,config,offer?.source,offer?assess(offer.input):null,commercial?.stamp,prior?.latest]);
   return {plan,model,cases,config,offer,commercial,prior,stamp};
 }
 

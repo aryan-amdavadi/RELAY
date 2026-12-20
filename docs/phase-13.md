@@ -110,3 +110,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 36. Version 1 of pnpm discovery:eval exercises the 100 numbered families with independent assertions over synthetic domain and PostgreSQL fixtures. The process denies fetch and all TCP destinations except the local test database.
 
 - 37a. A second revision failed because 0015 used objective ID alone as the primary key. Migration 0017 changes the key to (id, revision), retaining scoped foreign keys and existing data. Only relay_test is migrated.
+
+- 37. Capability and source grants constrain optional resolvers and registry input checks. Security cases cover forged scope and retries, approvals, private negotiations, changed offers and network denial. CI includes discovery acceptance and the expanded security subset.

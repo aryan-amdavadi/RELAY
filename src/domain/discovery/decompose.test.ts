@@ -48,9 +48,11 @@ describe("deterministic discovery goal decomposition", () => {
   });
 
   it("builds a full plan with registered capacity input and bounded retrieval", () => {
-    const plan = decompose({...normalized.value, objective: {...base, categories:["comprehensive"]}}, hash);
+    const plan = decompose({...normalized.value, objective: {...base, permittedSources:[...base.permittedSources,"coalitions"], categories:["comprehensive"]}}, hash);
     expect(plan.tasks.find(t=>t.capability==="capacity.evaluate")?.input.references).toEqual([]);
     expect(plan.tasks.find(t=>t.capability==="supplier.search")?.input.limit).toBe(20);
+    const denied = decompose({...normalized.value,objective:{...base,categories:["coalition"]}},hash);
+    expect(denied.omissions).toContainEqual({capability:"coalition.discover",reason:"source-not-permitted"});
     const gaps = plan.tasks.find(t=>t.capability==="evidence.gaps");
     expect(gaps?.dependencies).toContain(plan.tasks.find(t=>t.capability==="coalition.discover")?.id);
   });

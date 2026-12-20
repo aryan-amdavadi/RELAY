@@ -32,6 +32,8 @@ const finding = (id: string, kind: string, title: string, status: string, eviden
 export async function discovery(c: Context, raw: unknown, abort: () => boolean = () => false) {
   const request = command.parse(raw);
   const goal = objective.parse(request.objective);
+  ensure(!abort(),409);
+  if(!["open","view","export"].includes(request.operation))requireWriter(c);
   const authorized = await resolve(c, goal);
   const normalized = normalizeObjective(goal, authorized.source);
   ensure(normalized.ok, 422);
@@ -149,7 +151,10 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
     executors,
   });
   const latest = store.runs.filter((run) => run.objectiveId === goal.id && run.objectiveRevision === goal.revision).reduce((max, run) => Math.max(max, run.revision), 0);
+  const capped=plan.omissions.some(x=>x.reason==="task-budget-exhausted");
   const persisted = { ...result, revision: latest + 1 };
+  if(capped&&result.state==="completed"){persisted.termination="budget-exhausted";persisted.state="partial";}
+  if(!planned.tasks.length&&plan.omissions.length){persisted.termination="policy-blocked";persisted.state="failed";}
   const current = await resolve(c, goal);
   ensure(current.sourceStamp === authorized.sourceStamp && !stop(), 409);
   await store.appendRun(request.runRequest, goal.id, goal.revision, authorized.sourceStamp, persisted, stop);

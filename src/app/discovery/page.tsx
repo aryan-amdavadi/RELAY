@@ -28,7 +28,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{brief?:
     const buyer=demand(intent);
     const initial=objective.parse({id:crypto.randomUUID(),revision:1,inquiryId:brief,
       categories:["supplier"],quantity:buyer.quantity,unit:buyer.unit,
-      permittedSources:["inquiry","authorized-suppliers","published-capabilities"],
+      permittedSources:["inquiry","authorized-suppliers","published-capabilities","coalitions"],
       permittedCapabilities:["supplier.search","supplier.evaluate","capacity.evaluate","capability.search","coalition.discover","evidence.gaps","clarification.recommend","finding.rank"],
       budget:{maxCandidates:400,maxGraphNodes:160}});
     const opened=await discovery(c,{operation:"open",objective:initial});

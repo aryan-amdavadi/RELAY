@@ -3,7 +3,7 @@ import type { Category, CapabilityId, Task } from "./contracts";
 import { buildTask, type Hash } from "./tasks";
 import { getCapability } from "./registry";
 
-export type Omission = { capability: CapabilityId; reason: "not-permitted" | "source-not-permitted" | "missing-source-pin" | "engine-budget-zero" | "task-budget-exhausted" };
+export type Omission = { capability: CapabilityId; reason: "not-permitted" | "source-not-permitted" | "missing-source-pin" | "engine-budget-zero" | "missing-dependency" | "task-budget-exhausted" };
 export type Decomposition = { tasks: Task[]; omissions: Omission[]; categories: Category[] };
 
 const comprehensive: Category[] = [
@@ -83,6 +83,15 @@ export function decompose(goal: NormalizedObjective, hash: Hash): Decomposition 
     if (!definition.sources.some((source) => goal.objective.permittedSources.includes(source))) {
       omissions.push({ capability, reason: "source-not-permitted" });
       return;
+    }
+    const grants=goal.objective.permittedSources;
+    if ((["supplier.search","capability.search","coalition.discover"].includes(capability)&&!grants.includes("authorized-suppliers"))||
+        (capability==="coalition.discover"&&(!grants.includes("coalitions")||!grants.includes("published-capabilities")))||
+        (capability==="alternative.evaluate"&&!grants.includes("alternatives")&&!!goal.objective.fulfillmentPlanId)) {
+      omissions.push({capability,reason:"source-not-permitted"});return;
+    }
+    if(["supplier.evaluate","capacity.evaluate","clarification.recommend","coalition.discover"].includes(capability)&&dependencies.some(d=>!ids.has(d))){
+      omissions.push({capability,reason:"missing-dependency"});return;
     }
     const pin =
       capability === "offer.evaluate" ? [goal.objective.offerId,goal.objective.offerRevision] :
