@@ -100,3 +100,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 32b. Execution checks the exact saved objective and latest revision before retry lookup. Required approvals block unapproved work. Comprehensive planning uses registered capacity inputs, caps retrieval by reservation and analyzes gaps after candidate tasks.
 
 - 33. The private Autonomous discovery page lists visible confirmations, requires explicit plan review, supports revision creation and one synchronous run, and clears superseded client requests. Browser coverage follows at 38.
+
+- 34. Mission control displays actual dependencies, policy decisions, source links, supplier hypotheses, coverage and resource reservations. New gap evidence can add a permitted clarification review within the original run. No messages are generated.

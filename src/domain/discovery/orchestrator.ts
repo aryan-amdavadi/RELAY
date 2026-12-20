@@ -1,4 +1,6 @@
 import type { Objective, Result, Task } from "./contracts";
+import { adaptDiscoveryPlan } from "./replan";
+import { buildTask, type Hash } from "./tasks";
 import { engine, result } from "./contracts";
 import { budgetSnapshot, createBudgetLedger, reserveTask, type BudgetLedger } from "./budget";
 import type { PolicyDecision } from "./policy";
@@ -9,6 +11,7 @@ import { getCapability, validateCapabilityOutput } from "./registry";
 export type Finding = { id: string; kind: string; title: string; status: string; evidenceRefs: string[] };
 export type Executor = (task: Task, dependencies: readonly Finding[], cancelled: () => boolean) => Promise<unknown>;
 export type ExecuteOptions = {
+  hash?: Hash;
   runId: string;
   startedAtMs: number;
   nowMs: () => number;
@@ -22,7 +25,12 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
   const plan = planTasks(rawTasks);
   if (!plan.ok) throw new InvalidDiscoveryPlan("Discovery plan is invalid");
   let ledger = createBudgetLedger(objective, options.startedAtMs);
-  let tasks = plan.tasks.map((item) => ({ ...item }));
+  const tasks = plan.tasks.map((item) => ({ ...item }));
+  const decisions: NonNullable<Result["decisions"]> = [];
+  const revisions: NonNullable<Result["revisions"]> = [];
+  const evidence: Result["evidence"] = [];
+  const seen = new Set<string>();
+  let truncated=false;
   const findings: Finding[] = [];
   const outputs = new Map<string, Finding[]>();
   const failed = new Set<string>();
@@ -45,6 +53,7 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
     }
     const capability = getCapability(item.capability);
     const gate = options.authorize(item, ledger);
+    decisions.push({taskId:item.id,outcome:gate.outcome,reason:gate.reason});
     if (!canExecute(gate)) {
       item.state = gate.outcome === "budget-exhausted" ? "budget-exhausted" : "skipped-policy";
       item.error = gate.outcome === "budget-exhausted" ? "budget" : "policy";
@@ -79,14 +88,41 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       const dependencies = item.dependencies.flatMap((id) => outputs.get(id) ?? []);
       const rawOutput = await options.executors[item.capability]?.(item, dependencies, options.cancelled);
       if (rawOutput === undefined) throw new Error("capability unavailable");
+      if(options.cancelled()) throw new Error("cancelled");
       const validated = validateCapabilityOutput(item.capability, rawOutput);
       if (!validated.ok) throw new Error("invalid capability output");
       const records = validated.output.records as Finding[];
       const bounded = records.slice(0, Math.max(0, 500 - findings.length));
-      findings.push(...bounded);
+      truncated ||= validated.output.truncated || bounded.length < records.length;
+      for(const row of bounded){
+        const key=JSON.stringify([row.kind,row.id,row.status]);
+        if(!seen.has(key)){findings.push(row);seen.add(key);}
+        for(const ref of row.evidenceRefs) {
+          if(evidence.length>=1000){truncated=true;break;}
+          evidence.push({task:item.id,subject:row.id,kind:row.kind,ref});
+        }
+      }
       outputs.set(item.id, bounded);
       item.state = "completed";
-      item.outputReferences = [item.id];
+      item.outputReferences = [...new Set(bounded.map(row=>row.id).filter(id=>id.length<=120))].slice(0,100);
+      const hash=options.hash;
+      if(hash && item.capability==="evidence.gaps" && bounded.length &&
+         objective.permittedCapabilities.includes("clarification.recommend") &&
+         !tasks.some(t=>t.capability==="clarification.recommend")){
+        const refs=bounded.flatMap(r=>r.evidenceRefs).slice(0,32).map(hash);
+        if(refs.length){
+          const next=buildTask({objective,capability:"clarification.recommend",dependencies:[item.id],
+            input:{inquiryId:objective.inquiryId,inquiryRevision:item.input.inquiryRevision,references:refs},
+            priority:70,reason:"Unresolved material checks justify a buyer review of clarification topics."},hash);
+          const change=adaptDiscoveryPlan({objectiveId:objective.id,permittedCapabilities:objective.permittedCapabilities,
+            maxTasks:objective.budget.maxTasks,revision:revisions.length,maxRevisions:Math.min(8,objective.budget.maxSearchDepth),
+            currentTasks:tasks,proposedTasks:[{task:next,justificationEvidenceRefs:refs}],observedEvidenceRefs:refs,previouslyObservedEvidenceRefs:[]});
+          if(change.status==="revised"){
+            tasks.push(next);
+            revisions.push({revision:change.revision,reason:next.reason,addedTaskIds:change.addedTaskIds,evidenceRefs:refs});
+          }
+        }
+      }
     } catch (error) {
       const cancelled = options.cancelled() || (error instanceof Error && error.message === "cancelled");
       item.state = cancelled ? "cancelled" : "failed";
@@ -94,9 +130,7 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       failed.add(item.id);
       terminal = cancelled ? "cancelled" : "partial-failure";
     }
-    tasks = tasks.map((task) =>
-      task.id === item.id ? item : task,
-    );
+
   }
 
   if (!terminal) {
@@ -137,7 +171,7 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
     tasks,
     completedTasks,
     findings,
-    evidence: [],
+    evidence, decisions, revisions, truncated,
     budgetUsed: budgetSnapshot(ledger),
   });
 }

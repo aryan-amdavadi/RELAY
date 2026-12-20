@@ -3,6 +3,7 @@ import {useEffect,useRef,useState} from "react";
 import {categories,capabilities,sources,objective,type Objective,type Result,type Task} from "@/domain/discovery/contracts";
 import type {Omission} from "@/domain/discovery/decompose";
 import type {Scope} from "../workspaces/client";
+import { Mission } from "./Mission";
 import "./center.css";
 
 type Preview={tasks:Task[];omissions:Omission[]};
@@ -85,7 +86,7 @@ export function Center({scope,initial,writable,saved,summary}:Props){
     {results.map(r=><section className="panel block-pad" key={r.runId}><h2>Run {r.revision} · {r.state}</h2>
       <p>{r.completedTasks} of {r.tasks.length} tasks completed · {label(r.termination??"unknown")}</p>
       {!r.findings.length&&<p>No findings. Feasibility remains unconfirmed.</p>}
-      {r.findings.map((f,i)=><p key={i}>{String(f.kind)} · {String(f.title)} · {String(f.status)}</p>)}
+      <Mission goal={goal} run={r}/>
     </section>)}
   </div>;
 }

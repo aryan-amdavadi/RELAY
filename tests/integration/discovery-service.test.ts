@@ -1,4 +1,6 @@
 import { afterAll, expect, it } from "vitest";
+import { inspectRun } from "../../src/domain/discovery/inspection";
+import { objective as parseObjective } from "../../src/domain/discovery/contracts";
 import { close } from "../../src/server/db";
 import { discovery } from "../../src/server/discovery/service";
 import { run, fixture } from "./helpers";
@@ -30,6 +32,9 @@ it("executes an authorized saved supplier discovery objective and persists one a
     expect(first.result).toBeDefined();
     if (!first.result) throw new Error("Discovery run result missing");
     expect(first.result).toMatchObject({ state: "completed", termination: "search-exhausted", completedTasks: 1 });
+    expect(first.result.evidence.length).toBeGreaterThan(0);
+    expect(first.result.decisions?.[0].outcome).toBe("allowed");
+    expect(inspectRun(parseObjective.parse(objective),first.result).hypotheses.length).toBeGreaterThan(0);
     expect(first.result.findings.every((item) => item.kind === "supplier")).toBe(true);
     expect(await run(a, (c) => discovery(c, { operation: "run", objective, runRequest }))).toMatchObject({ idempotent: true, result: first.result });
     const history = await run(a,c=>discovery(c,{operation:"view",objective}));

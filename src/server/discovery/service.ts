@@ -81,18 +81,19 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
       return discoverCoalitions(c, goal, task.input);
     },
     "evidence.gaps": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => {
-      const checks = deps.filter((item) => item.kind === "supplier").flatMap((item) => {
+      const checks = [...new Map(deps.filter(item=>item.kind==="supplier").map(item=>[item.id,item])).values()].flatMap((item) => {
         const attrs = (item as typeof item & { attributes?: Record<string, unknown> }).attributes ?? {};
         const rows = Array.isArray(attrs.checks) ? attrs.checks as Array<Record<string, unknown>> : [];
         return rows.map((check) => ({ supplierRef: item.id, dimension: String(check.dimension), mandatory: check.mandatory === true, verdict: check.verdict === "PASS" || check.verdict === "FAIL" ? check.verdict : "UNKNOWN" as const, reason: String(check.reason), evidenceRef: item.evidenceRefs[0] ?? item.id }));
       });
-      const gaps = analyzeEvidenceGaps({ objectiveId: goal.id, requiredFacts: [], candidateChecks: checks, evidence: [], retrievalTruncated: false, permittedCapabilities: goal.permittedCapabilities }, (canonical) => fingerprint(canonical));
+      const gaps = analyzeEvidenceGaps({ objectiveId: goal.id, requiredFacts: [], candidateChecks: checks.slice(0,500), evidence: [], retrievalTruncated: checks.length>500, permittedCapabilities: goal.permittedCapabilities }, (canonical) => fingerprint(canonical));
       return { records: gaps.map((gap) => finding(gap.id, "evidence-gap", gap.reason, gap.severity.toUpperCase(), gap.evidenceRefs.map((ref) => fingerprint(ref)), { field: gap.field, kind: gap.kind, nextCapability: gap.nextCapability, requiresApproval: gap.requiresApproval })), truncated: false };
     },
     "clarification.recommend": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "evidence-gap").slice(0, 20).map((item) => finding(item.id, "clarification", "Review whether a buyer-approved clarification is appropriate: " + item.title, "UNSENT_RECOMMENDATION", item.evidenceRefs, { sent: false })), truncated: false }),
     "finding.rank": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.slice(0, 100), truncated: deps.length > 100 }),
   };
   const result = await executeDiscovery(goal, planned.tasks, {
+    hash: fingerprint,
     runId: crypto.randomUUID(),
     startedAtMs,
     nowMs: () => Date.now(),

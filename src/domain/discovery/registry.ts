@@ -8,7 +8,11 @@ export const supplierSearchInput = common.extend({ limit: z.int().min(1).max(100
 const refInput = common.extend({ references: refs });
 const analysisInput = common.extend({ scope: z.enum(["inquiry", "candidate", "plan", "offer"]) });
 const runInput = common.extend({ sourceId: z.uuid(), sourceRevision: z.int().min(1), caseLimit: z.int().min(1).max(12).default(1) });
-const output = z.strictObject({ records: z.array(z.record(z.string(), z.unknown())).max(500), truncated: z.boolean() });
+const output = z.strictObject({ records: z.array(z.strictObject({
+  id:z.string().min(1).max(256), kind:z.string().min(1).max(64), title:z.string().min(1).max(2048),
+  status:z.string().min(1).max(120), evidenceRefs:z.array(z.string().min(1).max(256)).max(100),
+  attributes:z.record(z.string(),z.unknown()).optional()
+})).max(500), truncated: z.boolean() });
 
 export type ResourceCost = {
   steps: number;
