@@ -7,6 +7,7 @@
     "node": ">=22.18.0"
   },
   "scripts": {
+    "discovery:eval":"RELAY_TARGET=test RELAY_AI_ENABLED=false node --conditions=react-server --import tsx scripts/discovery-eval.ts",
     "dev": "next dev",
     "test:security":"node scripts/checkpoint.mjs node_modules/.bin/vitest run intelligence matching scout pricing coalition simulation alternatives negotiation :: env RELAY_TARGET=test node_modules/.bin/vitest run --config vitest.integration.mts intelligence visibility supplier-security matching scout offers coalition simulation alternatives negotiation",
     "intelligence:bench":"RELAY_TARGET=test node --conditions=react-server --import tsx scripts/intelligence-benchmark.ts",

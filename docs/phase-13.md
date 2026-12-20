@@ -106,3 +106,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 34a. Discovery resolves reviewed plan heads, simulation cases, private alternative settings, delivered offers and saved negotiation sessions inside the locked transaction. It reserves nested replays before execution. Each alternative or negotiation task examines at most one candidate. Stale pins deny access.
 
 - 35. Exports and print views require the current creator and recheck publications, coalition stamps, saved inputs and access. Selected mandatory unknowns can create an unsent Scout draft using existing filtered templates. Eligible findings link to advisory review. The planner has no separate draft lifecycle.
+
+- 36. Version 1 of pnpm discovery:eval exercises the 100 numbered families with independent assertions over synthetic domain and PostgreSQL fixtures. The process denies fetch and all TCP destinations except the local test database.
