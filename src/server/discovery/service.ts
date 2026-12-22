@@ -31,8 +31,9 @@ export const command = z.strictObject({
 const finding = (id: string, kind: string, title: string, status: string, evidenceRefs: string[], attributes: Record<string, unknown> = {}) => ({ id, kind, title, status, evidenceRefs, attributes });
 
 /** Authorized synchronous Phase 13 workspace service; execution and persistence share the workspace transaction. */
-export async function discovery(c: Context, raw: unknown, abort: () => boolean = () => false) {
+export async function discovery(c: Context, raw: unknown, abort: () => boolean = () => false, background?:{beforeCapability:()=>Promise<void>}) {
   const request = command.parse(raw);
+  ensure(!background||request.operation==="run",409);
   const goal = objective.parse(request.objective);
   ensure(!abort(),409);
   if(!["open","view","export"].includes(request.operation))requireWriter(c);
@@ -124,6 +125,7 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
     "finding.rank": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => analyzeFindings(normalized.value,authorized.pins,deps),
   };
   const result = await executeDiscovery(goal, planned.tasks, {
+    beforeCapability:background?.beforeCapability,
     hash: fingerprint,
     costs: {
       "simulation.run":{simulations:authorized.pins.cases.length},
@@ -165,6 +167,6 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
   if(!planned.tasks.length&&plan.omissions.length){persisted.termination="policy-blocked";persisted.state="failed";}
   const current = await resolve(c, goal);
   ensure(current.sourceStamp === authorized.sourceStamp && !stop(), 409);
-  await store.appendRun(request.runRequest, goal.id, goal.revision, authorized.sourceStamp, persisted, stop);
+  if(!background)await store.appendRun(request.runRequest, goal.id, goal.revision, authorized.sourceStamp, persisted, stop);
   return { result: persisted, idempotent: false, sourceStamp: authorized.sourceStamp };
 }

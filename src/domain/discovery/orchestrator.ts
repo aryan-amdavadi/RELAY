@@ -19,6 +19,7 @@ export type ExecuteOptions = {
   nowMs: () => number;
   cancelled: () => boolean;
   authorize: (task: Task, budget: BudgetLedger) => PolicyDecision;
+  beforeCapability?: (task:Task)=>Promise<void>;
   executors: Partial<Record<Task["capability"], Executor>>;
 };
 export class InvalidDiscoveryPlan extends Error {}
@@ -86,6 +87,7 @@ export async function executeDiscovery(objective: Objective, rawTasks: unknown, 
       terminal = "budget-exhausted";
       break;
     }
+    await options.beforeCapability?.(item);
     ledger = reservation.ledger;
     item.state = "running";
     item.attempts = 1;

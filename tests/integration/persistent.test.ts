@@ -212,3 +212,16 @@ it("49-50 debits lost work, settles once, delays manual work until rollover",asy
  expect(await claim({...o,now})).toBeNull();
  expect(await claim({...o,now:start+3600000})).toBeTruthy();
 });
+
+import {attempt} from "../../src/server/persistent/worker";
+it("51 real background execution retains one bounded Phase 13 result outside synchronous history",async()=>{
+ const {id,goal}=await enrolled(),o={ids:[id],now:start};
+ const job=(await tick(o))!;
+ expect(await attempt(o)).toBe(true);
+ const [{body}]=await results(job);
+ expect(body.objectiveId).toBe(goal.id);
+ expect(body.tasks.map((x:{capability:string})=>x.capability)).toContain("supplier.search");
+ expect(body.completedTasks).toBeGreaterThan(0);
+ expect((await pool().query("select 1 from discovery_run where objective=$1",[goal.id])).rowCount).toBe(0);
+ expect(await attempt(o)).toBe(false);
+});

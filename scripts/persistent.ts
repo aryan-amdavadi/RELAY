@@ -3,6 +3,7 @@ import {setTimeout as delay} from "node:timers/promises";
 import {z} from "zod";
 import {pool,close} from "../src/server/db";
 import {tick} from "../src/server/persistent/scheduler";
+import {attempt} from "../src/server/persistent/worker";
 import {recover} from "../src/server/persistent/recovery";
 import {transaction,ops} from "../src/server/persistent/store";
 
@@ -31,7 +32,10 @@ async function main(){
  assert(["tick","worker","loop"].includes(mode));
  for(let count=0;count<300&&!draining;count++){
    if(mode!=="worker")await tick(options);
-   if(mode!=="tick"&&!draining)await recover(options);
+   if(mode!=="tick"&&!draining){
+     await recover(options);
+     if(!draining)await attempt(options);
+   }
    process.send?.("cycle");
    if(mode!=="loop")break;
    if(!draining)await delay(500);
