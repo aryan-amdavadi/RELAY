@@ -70,6 +70,13 @@ export async function mutate(c:Context,raw:unknown,testNow?:number):Promise<Rece
   const d=q.definition??existing?.definition;
   ensure(d,422);
   const expiry=Date.parse(d.schedule.expiry);
+  if(existing&&q.action==="ack"){
+    ensure(await approvedSource(c,d)===existing.stamp,409);
+    const ack=await db.query(`update watch_result r set ack=coalesce(ack,$3) from occurrence j
+     where r.job=j.id and j.intent=$1 and r.job=$2 and r.notice and j.revision=$4 and r.body is not null`,[id,q.occurrence,at,q.revision]);
+    ensure(ack.rowCount,404);
+    return write({id,revision:q.revision,generation:q.generation,state:existing.state,due:existing.due,job:q.occurrence});
+  }
   const changed=existing?transition(existing,q.action,at):{state:"draft" as const,approved:null,revision:1,generation:1};
   ensure(changed,409);
   const {revision,generation,state,approved}=changed;

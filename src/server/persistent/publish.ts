@@ -1,4 +1,5 @@
 import "server-only";
+import {differences} from "./changes";
 import {principal} from "./authority";
 import {currentEvidence} from "../discovery/review";
 import {result,type Result} from "../../domain/discovery/contracts";
@@ -17,8 +18,9 @@ export async function finish(db:DB,key:Claim,raw:Result,now?:number){
  ensure(c,409);
  await currentEvidence(c,w.definition.goal,body);
  const complete=body.state==="completed"&&!body.truncated;
- await db.query(`insert into watch_result(job,at,run,body,digest,comparable,notice)
- values($1,$2,$3,$4,$5,$6,false)`,[key.job,at,body.runId,body,fingerprint(body),complete]);
+ const {baseline,changes,notice}=await differences(c,w,body);
+ await db.query(`insert into watch_result(job,at,run,body,digest,comparable,notice,baseline,changes)
+ values($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[key.job,at,body.runId,body,fingerprint(body),complete,notice,baseline,changes]);
  const settled=await db.query("update watch_attempt set finished=$3,units=$4 where job=$1 and fence=$2 and finished is null and reserved>=$4",[key.job,key.fence,at,Math.max(1,body.budgetUsed.steps)]);
  ensure(settled.rowCount===1,409);
  const end=await clock(db,now);

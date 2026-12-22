@@ -273,3 +273,26 @@ it("47 stops new work and permanently fences old owners even after enable",async
  expect(await publish(key,resultFor(goal.id),start)).toBe(false);
  expect(await claim(o)).toBeTruthy();
 });
+
+it("61-69 preserves the complete baseline, emits distinct recurrences and scopes acknowledgment",async()=>{
+ const {goal,id,call}=await enrolled();
+ const statuses=["CONFLICT","COMPATIBLE","COMPATIBLE","CONFLICT","CONFLICT","COMPATIBLE"];
+ const jobs:string[]=[];
+ for(const [i,status] of statuses.entries()){
+   const o={ids:[id],now:start+i*day};
+   jobs.push((await tick(o))!);
+   const key=(await claim(o))!;
+   const body={...resultFor(goal.id,[{id:"synthetic",kind:"supplier",status}]),truncated:i===3};
+   expect(await publish(key,body,o.now)).toBe(true);
+   expect(await publish(key,body,o.now)).toBe(false);
+ }
+ const history=await Promise.all(jobs.map(async job=>(await results(job))[0]));
+ expect(history.map(x=>x.notice)).toEqual([false,true,false,false,true,true]);
+ expect(history[4].baseline).toBe(jobs[2]);
+ expect(history[4].changes.items[0].kind).toBe("Confirmed loss of eligibility");
+ const occurrence=jobs[5];
+ await expect(run(await fixture(),c=>mutate(c,{id,occurrence,action:"ack",request:crypto.randomUUID(),revision:1,generation:2},start+6*day))).rejects.toMatchObject({status:404});
+ expect((await results(occurrence))[0].ack).toBeNull();
+ await call("ack",{occurrence},start+6*day);
+ expect(+(await results(occurrence))[0].ack).toBe(start+6*day);
+});
