@@ -79,3 +79,21 @@ it("31-33 grants one lease, extends live ownership and refuses late renewals",as
  expect(await heartbeat(key,start+duration+5000)).toBe(false);
  expect(await rows(id)).toMatchObject([{lease:String(start+duration+5000),fence:1}]);
 });
+
+import {publish,finish} from "../../src/server/persistent/publish";
+import {engine,type Result} from "../../src/domain/discovery/contracts";
+function resultFor(objectiveId:string,findings:Result["findings"]=[]):Result{
+ return {schema:1,engine,objectiveId,runId:crypto.randomUUID(),revision:1,state:"completed",termination:"search-exhausted",
+ tasks:[],completedTasks:0,findings,evidence:[],budgetUsed:{steps:0,candidates:0,graphNodes:0,simulations:0,alternatives:0,negotiations:0}};
+}
+const results=async(job:string)=>(await pool().query("select * from watch_result where job=$1",[job])).rows;
+it("36-37 rolls back the full outcome and makes a committed replay inert",async()=>{
+ const {key,goal,id}=await running(),body=resultFor(goal.id);
+ await expect(transaction(async db=>{expect(await finish(db,key,body,start)).toBe(true);throw Error("cut");})).rejects.toThrow("cut");
+ expect(await results(key.job)).toHaveLength(0);
+ expect(await rows(id)).toMatchObject([{state:"running"}]);
+ expect(await publish(key,body,start)).toBe(true);
+ expect(await publish(key,resultFor(goal.id),start)).toBe(false);
+ expect(await results(key.job)).toMatchObject([{run:body.runId}]);
+ expect(await rows(id)).toMatchObject([{state:"completed"}]);
+});

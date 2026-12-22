@@ -553,3 +553,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 07. One indexed admission per transaction, validated by injected rollback and two racing sessions. Catch-up follows next.
 - 08. Two-hour grace, one pre-grace range marker, busy slot suppression and tenant rotation. Verified manual replay, downtime, pause and offline backlog.
 - 09. Two competing clients yielded one 60-second lease. Only a matching unexpired owner extended it.
+- 10. Validated rollback after final writes, completion and replay against one immutable run. Semantic notices follow at checkpoint 20.
