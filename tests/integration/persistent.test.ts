@@ -160,3 +160,31 @@ it("45-46 fails closed on revoked membership at claim, capability and final writ
    expect(await watch(id)).toMatchObject({state:"review"});
  }
 });
+
+import {commercial} from "./negotiation-fixture";
+import {setup} from "./scout-fixtures";
+import {discovery} from "../../src/server/discovery/service";
+it("55 rejects a replaced approved price instead of following the latest quote",async()=>{
+ const t=await commercial(true);
+ try{
+   const f=await enrolled(true,Promise.resolve({a:t.a,id:t.x.id}),{offerId:t.id,offerRevision:1,categories:["commercial"],
+     permittedSources:["inquiry","offers"],permittedCapabilities:["offer.evaluate"]});
+   const o={ids:[f.id],now:start};
+   expect(await tick(o)).toBeTruthy();
+   await t.reply(4);
+   expect(await claim(o)).toBeNull();
+   expect((await watch(f.id)).state).toBe("review");
+ }finally{await t.cleanup();}
+});
+it("57 refuses a snapshot withdrawn before publication",async()=>{
+ const t=await setup();
+ let withdrawn=false;
+ try{
+   const {key,a,goal}=await running();
+   const body=(await run(a,c=>discovery(c,{objective:goal,operation:"run",runRequest:crypto.randomUUID()}))).result!;
+   expect(body.findings.some(x=>x.id===t.x.ref)).toBe(true);
+   await t.cleanup();withdrawn=true;
+   await expect(publish(key,body,start)).rejects.toMatchObject({status:409});
+   expect(await results(key.job)).toHaveLength(0);
+ }finally{if(!withdrawn)await t.cleanup();}
+});

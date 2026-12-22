@@ -1,4 +1,6 @@
 import "server-only";
+import {principal} from "./authority";
+import {currentEvidence} from "../discovery/review";
 import {result,type Result} from "../../domain/discovery/contracts";
 import {ensure} from "../services/access";
 import {fingerprint} from "../intelligence/dna";
@@ -11,6 +13,9 @@ export async function finish(db:DB,key:Claim,raw:Result,now?:number){
  const {w,at}=live,body=result.parse(raw);
  ensure(body.objectiveId===w.definition.goal.id&&["completed","partial"].includes(body.state),409);
  ensure(Buffer.byteLength(JSON.stringify(body))<=524288,422);
+ const c=await principal(db,w);
+ ensure(c,409);
+ await currentEvidence(c,w.definition.goal,body);
  const complete=body.state==="completed"&&!body.truncated;
  await db.query(`insert into watch_result(job,at,run,body,digest,comparable,notice)
  values($1,$2,$3,$4,$5,$6,false)`,[key.job,at,body.runId,body,fingerprint(body),complete]);

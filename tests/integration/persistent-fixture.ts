@@ -5,10 +5,10 @@ import {mutate} from "../../src/server/persistent/store";
 import {objective} from "../../src/domain/discovery/contracts";
 import {definition} from "../../src/domain/persistent/contracts";
 export const start=Date.parse("2027-01-01T03:30:00Z"),day=86400000;
-export async function enrolled(active=true,source=brief()){
+export async function enrolled(active=true,source=brief(),patch:object={}){
  const {a,id:inquiryId}=await source;
  const goal=objective.parse({id:crypto.randomUUID(),revision:1,inquiryId,quantity:150,unit:"boxes",categories:["supplier"],
-   permittedSources:["inquiry","authorized-suppliers","published-capabilities"],permittedCapabilities:["supplier.search","evidence.gaps"],budget:{maxCandidates:200}});
+   permittedSources:["inquiry","authorized-suppliers","published-capabilities"],permittedCapabilities:["supplier.search","evidence.gaps"],budget:{maxCandidates:200},...patch});
  await run(a,c=>discovery(c,{operation:"save",objective:goal,request:crypto.randomUUID()}));
  const d=definition.parse({version:1,goal,policy:"refresh-publications-pin-commercial-v1",schedule:{
    version:1,start:new Date(start).toISOString(),expiry:new Date(start+10*day).toISOString(),zone:"Asia/Kolkata",cadence:{kind:"daily",time:"09:00"}}});

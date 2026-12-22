@@ -557,3 +557,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 11. Bounded recovery scans, three attempts with capped jitter and explicit single recovery into a fresh manual occurrence. Stale completion and failure refused.
 - 12. Real CLI loop received SIGTERM and restarted cleanly without duplicate enqueue. Worker performs recovery only until the guarded engine adapter lands at 16.
 - 13. Current role, membership, account disable switch and pinned saved objective checked at admission, claim and guarded writes. Denial transitions to review with no result.
+- 14. Rejected a replaced quote at claim and an unpublished supplier at publication. Refresh remains limited to authorized Phase 13 projections.
