@@ -73,7 +73,15 @@ export async function mutate(c:Context,raw:unknown,testNow?:number):Promise<Rece
   const changed=existing?transition(existing,q.action,at):{state:"draft" as const,approved:null,revision:1,generation:1};
   ensure(changed,409);
   const {revision,generation,state,approved}=changed;
+  if(existing&&q.action==="cancel"){
+    const {rows:[job]}=await db.query("select state from occurrence where intent=$1 and id=$2 and generation=$3 for update",[id,q.occurrence,generation]);
+    ensure(job,404);
+    ensure(["running","retry","queued"].includes(job.state),409);
+    await invalidate(db,id,at,"buyer");
+    return write({id,revision,generation,state,due:existing.due,job:q.occurrence});
+  }
   if(existing&&(q.action==="manual"||q.action==="retry")){
+    ensure(!(await db.query("select 1 from watch_ops where id='local' and stopped")).rowCount,409);
     if(q.action==="retry"){
       const recovered=await db.query("update occurrence set reason='recovered' where id=$1 and intent=$2 and generation=$3 and state='quarantined' and reason<>'recovered'",[q.occurrence,id,generation]);
       ensure(recovered.rowCount,409);
@@ -107,3 +115,8 @@ export async function enqueue(db:DB,w:Watch,slot:number,at:number,key?:string){
  [id,w.id,w.revision,w.generation,key?"manual":"scheduled",slot,key??String(slot),at]);
  return added.rowCount?id:null;
 }
+
+export const emergency=(stop:boolean)=>transaction(async db=>{
+ await ops(db);
+ await db.query("update watch_ops set stopped=$1,epoch=epoch+1 where id='local' and stopped<>$1",[stop]);
+});

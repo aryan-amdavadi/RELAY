@@ -5,7 +5,7 @@ import {pool,close} from "../src/server/db";
 import {tick} from "../src/server/persistent/scheduler";
 import {attempt} from "../src/server/persistent/worker";
 import {recover} from "../src/server/persistent/recovery";
-import {transaction,ops} from "../src/server/persistent/store";
+import {emergency} from "../src/server/persistent/store";
 
 let draining=false;
 const shutdown=()=>{draining=true;};
@@ -19,10 +19,7 @@ async function main(){
  const options={ids:id?[z.uuid().parse(id)]:undefined,now:instant?z.coerce.number().int().parse(instant):undefined};
  assert(!instant||id);
  if(mode==="stop"||mode==="enable"){
-   await transaction(async db=>{
-     await ops(db);
-     await db.query("update watch_ops set stopped=$1,epoch=epoch+1 where id='local' and stopped<>$1",[mode==="stop"]);
-   });
+   await emergency(mode==="stop");
    return;
  }
  if(mode==="inspect"){

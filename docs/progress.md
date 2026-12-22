@@ -561,3 +561,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 15. Tenant concurrency and hourly frequency and step ceilings cover retries and manual requests. A lost attempt retained all 64 units, a completed attempt settled to one.
 - 16. The guarded worker executes Phase 13 in autocommit reads with a fresh capability check. Only the fenced scheduled outcome is authoritative. CLI loop and single attempt connected.
 - 17. Synthetic scheduled portfolio validates one eligible quotation, weighted headroom, six nested simulation charges, one alternative and one negotiation with unchanged scope.
+- 18. Validated pause, edit, archive, cancel and emergency stop against live owners and the completed-first case. A lost cancellation returns conflict and preserves completion.

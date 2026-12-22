@@ -243,3 +243,33 @@ it("52-54 preserves hard scope and charges nested simulation, alternative and pi
    expect(saved.definition.goal.quantity).toBe(150);
  }finally{await cleanup();}
 });
+
+import {emergency} from "../../src/server/persistent/store";
+it("41-44 serializes lifecycle decisions on both sides of the publication barrier",async()=>{
+ for(const action of ["pause","edit","archive","cancel"]){
+   const {key,goal,call,d,o}=await running();
+   await call(action,action==="edit"?{definition:d}:action==="cancel"?{occurrence:key.job}:{});
+   expect(await publish(key,resultFor(goal.id),start)).toBe(false);
+   expect(await results(key.job)).toHaveLength(0);
+   if(action!=="cancel")expect(await tick({...o,now:start+day})).toBeNull();
+ }
+ const {key,goal,call,id}=await running();
+ let late:Promise<unknown>|undefined;
+ await transaction(async db=>{
+   expect(await finish(db,key,resultFor(goal.id),start)).toBe(true);
+   late=call("cancel",{occurrence:key.job});
+ });
+ await expect(late).rejects.toMatchObject({status:409});
+ expect(await rows(id)).toMatchObject([{state:"completed"}]);
+});
+it("47 stops new work and permanently fences old owners even after enable",async()=>{
+ const {key,goal}=await running(),other=await enrolled(),o={ids:[other.id],now:start};
+ await tick(o);
+ try{
+   await emergency(true);
+   expect(await claim(o)).toBeNull();
+   expect(await heartbeat(key,start)).toBe(false);
+ }finally{await emergency(false);}
+ expect(await publish(key,resultFor(goal.id),start)).toBe(false);
+ expect(await claim(o)).toBeTruthy();
+});
