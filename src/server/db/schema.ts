@@ -821,3 +821,44 @@ export const discoveryRuns = table(
     check("discovery_run_positive", sql`${t.objectiveRevision}>0 and ${t.revision} between 1 and 1000000`),
   ],
 );
+
+// Scheduled discovery keeps the durable queue and the publication fence in PostgreSQL.
+const instant = () => bigint({mode:"number"});
+export const watches=table("watch",{
+  id:id(),org:tenant().notNull(),actor:uid().notNull(),state:str().default("draft"),
+  revision:integer().notNull(),generation:integer().notNull(),approved:integer(),
+  expiry:instant().notNull(),due:instant(),lastslot:instant(),skipped:integer().notNull().default(0),
+  reason:text(),created:stamp()
+},t=>[index("watch_owner").on(t.org,t.actor,t.created),index("watch_due").on(t.state,t.due),
+ check("watch_approval",sql`state in ('draft','active','paused','review','expired','archived') and (state<>'active' or (approved is not null and approved=revision))`)]);
+const watchKey=()=>str().references(()=>watches.id,{onDelete:"cascade"});
+export const watchVersions=table("watch_revision",{
+  intent:watchKey(),revision:integer().notNull(),definition:jsonb().notNull(),stamp:str(),created:stamp()
+},t=>[primaryKey({columns:[t.intent,t.revision]})]);
+export const watchRequests=table("watch_request",{
+  org:tenant().notNull(),actor:uid().notNull(),request:str(),digest:str(),response:jsonb().notNull(),created:stamp()
+},t=>[primaryKey({columns:[t.org,t.actor,t.request]})]);
+export const occurrences=table("occurrence",{
+  id:id(),intent:watchKey(),revision:integer().notNull(),generation:integer().notNull(),
+  kind:str(),slot:instant().notNull(),identity:str(),state:str().default("queued"),ready:instant().notNull(),
+  fence:integer().notNull().default(0),lease:instant(),owner:text(),reason:text(),finished:instant(),admitted:instant().notNull()
+},t=>[
+  foreignKey({columns:[t.intent,t.revision],foreignColumns:[watchVersions.intent,watchVersions.revision]}).onDelete("cascade"),
+  unique().on(t.intent,t.identity),
+  uniqueIndex("one_open_occurrence").on(t.intent).where(sql`state in ('queued','running','retry')`),
+  index("queue_due").on(t.state,t.ready),index("queue_recovery").on(t.state,t.lease),
+  index("queue_history").on(t.intent,t.admitted)]);
+const jobKey=()=>str().references(()=>occurrences.id,{onDelete:"cascade"});
+export const attempts=table("watch_attempt",{
+  job:jobKey(),fence:integer().notNull(),owner:str(),started:instant().notNull(),beat:instant().notNull(),
+  finished:instant(),reason:text(),units:integer().notNull(),reserved:integer().notNull(),epoch:integer().notNull()
+},t=>[primaryKey({columns:[t.job,t.fence]}),index("attempt_window").on(t.started)]);
+export const outcomes=table("watch_result",{
+  job:jobKey().primaryKey(),at:instant().notNull(),run:str().unique(),body:jsonb(),digest:str(),
+  comparable:boolean().notNull(),baseline:text(),changes:jsonb(),notice:boolean().notNull(),ack:instant()
+},t=>[index("watch_retention").on(t.at)]);
+export const watchOps=table("watch_ops",{
+  id:str().primaryKey(),stopped:boolean().notNull().default(false),epoch:integer().notNull().default(1),
+  worker:instant(),scheduler:instant(),lasttenant:text(),lastclaim:text(),
+  stale:integer().notNull().default(0),duplicates:integer().notNull().default(0)
+});

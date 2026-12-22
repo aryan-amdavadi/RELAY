@@ -23,16 +23,16 @@ it("migrates an empty disposable PostgreSQL database twice", async () => {
           "select count(*)::int n from information_schema.tables where table_schema='public'",
         )
       ).rows[0].n,
-    ).toBe(46);
+    ).toBe(53);
     expect(
       (await check.query("select count(*)::int n from drizzle.__drizzle_migrations")).rows[0].n,
-    ).toBe(18);
+    ).toBe(19);
   } finally {
     await check.end();
     if (/^relay_check_[0-9a-f]{32}$/.test(name)) await pool().query("drop database " + name);
   }
 });
-it.each([3, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17])(
+it.each([3, 5, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18])(
   "upgrades %i migrations without publishing or losing an existing supplier",
   async (count) => {
     const config = connection();
@@ -92,6 +92,9 @@ insert into inquiry_response(inquiry,revision,number,payload,request) values('th
           values('goal','buyer','brief',1,'actor',1,'first','fixture','{}')`);
       }
       await migrate(drizzle(check), { migrationsFolder: src });
+      expect((await check.query("select id from watch")).rowCount).toBe(0);
+      expect((await check.query("select id from occurrence")).rowCount).toBe(0);
+      expect((await check.query("select indexname from pg_indexes where indexname in ('watch_due','queue_due','queue_recovery','one_open_occurrence')")).rowCount).toBe(4);
       if(count>=16){
         await check.query(`insert into discovery_objective(id,org,brief,number,actor,revision,request,digest,body)
           values('goal','buyer','brief',1,'actor',2,'second','fixture','{}')`);

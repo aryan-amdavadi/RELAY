@@ -111,3 +111,7 @@ The [simulation engine](simulation.md) projects scoped Phase 09 allocations and 
 The [operating guide](discovery.md) describes the private buyer workflow. The discovery endpoint resolves the confirmed requirement and optional pinned sources inside a locked workspace transaction. It checks the saved objective, evaluates policy, reserves resources and executes finite local tasks. Approved snapshot relationships, hypothetical allocations and scoped engine summaries flow into a revisioned result. Migrations 0015–0017 preserve append-only objective and run history. The UI reauthorizes exports, drafts and advisory review links separately.
 
 [Autonomous Discovery](phase-13.md) defines request-scoped goal decomposition across a typed allowlist of local RELAY capabilities. Objective policy, authority, budgets and source revisions bound every task. Deterministic domain code plans and evaluates work; the authorized service resolves tenant data and persists private revisions. Findings preserve provenance and uncertainty. Reports and handoffs are advisory and cannot dispatch Scout messages or create commercial commitments.
+
+## Phase 14 · Persistent discovery
+
+A watch references an immutable approved definition. PostgreSQL owns the schedule cursor, occurrence deduplication, fenced attempts, operation state, idempotent buyer receipts and one private publication per job. No broker, automatic enrollment or external provider is required.

@@ -127,6 +127,13 @@
       "when": 1797741546340,
       "tag": "0017_discovery_revision_key",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797944996607,
+      "tag": "0018_persistent_intent",
+      "breakpoints": true
     }
   ]
 }
