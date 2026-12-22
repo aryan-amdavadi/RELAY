@@ -554,3 +554,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 08. Two-hour grace, one pre-grace range marker, busy slot suppression and tenant rotation. Verified manual replay, downtime, pause and offline backlog.
 - 09. Two competing clients yielded one 60-second lease. Only a matching unexpired owner extended it.
 - 10. Validated rollback after final writes, completion and replay against one immutable run. Semantic notices follow at checkpoint 20.
+- 11. Bounded recovery scans, three attempts with capped jitter and explicit single recovery into a fresh manual occurrence. Stale completion and failure refused.

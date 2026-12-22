@@ -72,7 +72,11 @@ export async function mutate(c:Context,raw:unknown,testNow?:number):Promise<Rece
   const changed=existing?transition(existing,q.action,at):{state:"draft" as const,approved:null,revision:1,generation:1};
   ensure(changed,409);
   const {revision,generation,state,approved}=changed;
-  if(existing&&q.action==="manual"){
+  if(existing&&(q.action==="manual"||q.action==="retry")){
+    if(q.action==="retry"){
+      const recovered=await db.query("update occurrence set reason='recovered' where id=$1 and intent=$2 and generation=$3 and state='quarantined' and reason<>'recovered'",[q.occurrence,id,generation]);
+      ensure(recovered.rowCount,409);
+    }
     ensure(await approvedSource(c,d)===existing.stamp,409);
     const job=await enqueue(db,existing,at,at,q.request);
     ensure(job,409);

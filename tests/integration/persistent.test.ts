@@ -97,3 +97,28 @@ it("36-37 rolls back the full outcome and makes a committed replay inert",async(
  expect(await results(key.job)).toMatchObject([{run:body.runId}]);
  expect(await rows(id)).toMatchObject([{state:"completed"}]);
 });
+
+import {recover,fail} from "../../src/server/persistent/recovery";
+it("38-40 and 78 fences the abandoned worker, backs off, quarantines, then requires explicit recovery",async()=>{
+ const {key,o,id,goal,call}=await running();
+ let now=start+duration;
+ expect(await recover({...o,now})).toBe(1);
+ for(let fence=2;fence<=3;fence++){
+   const ready=+(await rows(id))[0].ready;
+   expect(ready-now).toBeGreaterThanOrEqual(1000*(fence-1));
+   expect(ready-now).toBeLessThanOrEqual(1000*(fence-1)+500);
+   expect(await claim({...o,now:ready-1})).toBeNull();
+   now=ready;
+   const replacement=await claim({...o,now});
+   expect(replacement?.fence).toBe(fence);
+   expect(await publish(key,resultFor(goal.id),now)).toBe(false);
+   expect(await fail(key,"invalid",now)).toBeNull();
+   expect(await fail(replacement!,"transient",now)).toBe(fence===3?"quarantined":"retry");
+ }
+ expect(await claim({...o,now:now+day})).toBeNull();
+ const recovered=await call("retry",{occurrence:key.job},now);
+ expect(recovered.job).not.toEqual(key.job);
+ expect(await fail((await claim({...o,now}))!,"invalid",now)).toBe("blocked");
+ await expect(call("retry",{occurrence:key.job},now)).rejects.toMatchObject({status:409});
+ expect(await rows(id)).toMatchObject([{state:"quarantined"},{state:"blocked"}]);
+});
