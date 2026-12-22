@@ -122,3 +122,20 @@ it("38-40 and 78 fences the abandoned worker, backs off, quarantines, then requi
  await expect(call("retry",{occurrence:key.job},now)).rejects.toMatchObject({status:409});
  expect(await rows(id)).toMatchObject([{state:"quarantined"},{state:"blocked"}]);
 });
+
+import {fork} from "node:child_process";
+import {once} from "node:events";
+it("77,80 drains a real local loop then restarts without repeating a due slot",async()=>{
+ const {id}=await enrolled();
+ for(let n=0;n<2;n++){
+   const child=fork("scripts/persistent.ts",["loop",id,String(start)],{
+     execArgv:["--conditions=react-server","--import","tsx"],silent:true,env:{...process.env,RELAY_AI_ENABLED:"false"}});
+   const exit=once(child,"exit");
+   try{
+     expect(await Promise.race([once(child,"message"),exit])).toEqual(["cycle",undefined]);
+     child.kill("SIGTERM");
+     expect(await exit).toEqual([0,null]);
+   }finally{if(child.exitCode===null&&!child.signalCode)child.kill("SIGKILL");await exit;}
+ }
+ expect(await rows(id)).toHaveLength(1);
+});
