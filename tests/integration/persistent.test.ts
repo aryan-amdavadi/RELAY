@@ -139,3 +139,24 @@ it("77,80 drains a real local loop then restarts without repeating a due slot",a
  }
  expect(await rows(id)).toHaveLength(1);
 });
+
+it("09-10 denies disabled owners at admission and keeps later privileges outside scope",async()=>{
+ const {a,id,d}=await enrolled();
+ expect((await pool().query("select definition from watch_revision where intent=$1",[id])).rows[0].definition.goal.permittedCapabilities).toEqual(["supplier.search","evidence.gaps"]);
+ expect(d.goal.permittedCapabilities).not.toContain("negotiation.evaluate");
+ await pool().query("insert into watch_ops(id,stopped) values($1,true)",["disabled:"+a.uid]);
+ expect(await tick({ids:[id],now:start})).toBeNull();
+ expect(await watch(id)).toMatchObject({state:"review",approved:null});
+});
+it("45-46 fails closed on revoked membership at claim, capability and final write",async()=>{
+ for(const point of ["claim","heartbeat","publish"]){
+   const {a,id,goal}=await enrolled(),o={ids:[id],now:start};
+   const job=(await tick(o))!, key=point==="claim"?null:await claim(o);
+   await pool().query("update membership set role='VIEWER' where uid=$1",[a.uid]);
+   if(!key)expect(await claim(o)).toBeNull();
+   else if(point==="heartbeat")expect(await heartbeat(key,start)).toBe(false);
+   else expect(await publish(key,resultFor(goal.id),start)).toBe(false);
+   expect(await results(job)).toHaveLength(0);
+   expect(await watch(id)).toMatchObject({state:"review"});
+ }
+});

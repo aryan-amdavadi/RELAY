@@ -1,4 +1,5 @@
 import "server-only";
+import {valid} from "./authority";
 import {authorized} from "../../domain/persistent/lifecycle";
 import {clock,transaction,locked,ops,invalidate,type Watch,type DB} from "./store";
 import type {Options} from "./scheduler";
@@ -16,6 +17,7 @@ export const claim=(o:Options={})=>transaction(async db=>{
  if(!authorized(w,at)||w.generation!==j.generation||w.revision!==j.revision){
    await invalidate(db,w.id,at,"inactive");return null;
  }
+ if(!await valid(db,w,at))return null;
  const owner=crypto.randomUUID(),fence=j.fence+1,epoch=control.epoch;
  const changed=await db.query(`update occurrence set state='running',owner=$2,fence=$3,lease=$4
    where id=$1 and state in ('queued','retry')`,[j.id,owner,fence,at+duration]);
@@ -35,6 +37,7 @@ export async function guard(db:DB,key:Claim,now?:number):Promise<{at:number;w:Wa
  if(!live.rowCount||control.epoch!==key.epoch||control.stopped||!authorized(w,at)){
    await db.query("update watch_ops set stale=stale+1 where id='local'");return null;
  }
+ if(!await valid(db,w,at))return null;
  return {at,w};
 }
 export const heartbeat=(key:Claim,now?:number)=>transaction(async db=>{

@@ -1,4 +1,5 @@
 import "server-only";
+import {valid} from "./authority";
 import {clock,locked,ops,transaction,type DB,enqueue} from "./store";
 import {authorized} from "../../domain/persistent/lifecycle";
 import {next,slots} from "../../domain/persistent/time";
@@ -17,6 +18,7 @@ export async function schedule(db:DB,o:Options={}){
    return null;
  }
  // Collapse the pre-grace range into one missed window. At most three hourly slots remain.
+ if(!await valid(db,w,at))return null;
  const floor=at-7200000;
  const eligible=slots(w.definition.schedule,Math.max(w.due,floor),4).upcoming.filter(x=>x.at<=at);
  const slot=eligible.at(-1)?.at;

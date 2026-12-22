@@ -41,6 +41,7 @@ export async function locked(db:DB,id:string,owner?:Context):Promise<Watch>{
 }
 export async function approvedSource(c:Context,d:Definition){
   requireWriter(c);
+  ensure(!(await c.db.query("select 1 from watch_ops where id=$1 and stopped for share",["disabled:"+c.uid])).rowCount);
   const ctx=await resolve(c,d.goal);
   const store=await history(c,ctx);
   const latest=store.objectives.filter(x=>x.objective.id===d.goal.id).sort((a,b)=>b.revision-a.revision)[0];

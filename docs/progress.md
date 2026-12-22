@@ -556,3 +556,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 10. Validated rollback after final writes, completion and replay against one immutable run. Semantic notices follow at checkpoint 20.
 - 11. Bounded recovery scans, three attempts with capped jitter and explicit single recovery into a fresh manual occurrence. Stale completion and failure refused.
 - 12. Real CLI loop received SIGTERM and restarted cleanly without duplicate enqueue. Worker performs recovery only until the guarded engine adapter lands at 16.
+- 13. Current role, membership, account disable switch and pinned saved objective checked at admission, claim and guarded writes. Denial transitions to review with no result.
