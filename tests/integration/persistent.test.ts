@@ -14,3 +14,19 @@ it("02-08 creates inertly, binds review, denies foreign edits and rejects key re
  expect(await call("edit",{definition:d})).toMatchObject({revision:2,generation:3,due:null,state:"draft"});
  await expect(call("pause")).rejects.toMatchObject({status:409});
 });
+
+import {tick,schedule} from "../../src/server/persistent/scheduler";
+import {transaction} from "../../src/server/persistent/store";
+import {day} from "./persistent-fixture";
+const rows=async(id:string)=>(await pool().query("select * from occurrence where intent=$1 order by admitted",[id])).rows;
+const watch=async(id:string)=>(await pool().query("select * from watch where id=$1",[id])).rows[0];
+it("21-23 rolls back admissions and serializes racing schedulers across restart",async()=>{
+ const {id}=await enrolled(),o={ids:[id],now:start};
+ await expect(transaction(async db=>{await schedule(db,o);throw Error("cut");})).rejects.toThrow("cut");
+ expect(await rows(id)).toHaveLength(0);
+ expect(+(await watch(id)).due).toBe(start);
+ expect((await Promise.all([tick(o),tick(o)])).filter(Boolean)).toHaveLength(1);
+ expect(await tick(o)).toBeNull();
+ expect(await rows(id)).toMatchObject([{slot:String(start),state:"queued"}]);
+ expect(+(await watch(id)).due).toBe(start+day);
+});

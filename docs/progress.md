@@ -550,3 +550,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 04. IANA local previews round-trip adjacent offsets, skip gaps and use the earlier fold. Intervals stay anchored to inclusive start.
 - 05. Migration 0018 adds seven tables, due and recovery indexes and database-enforced occurrence uniqueness. Existing objectives remain inactive.
 - 06. Creation and edits verify the exact current actor-owned objective. Idempotency binds the full payload and stale generations fail.
+- 07. One indexed admission per transaction, validated by injected rollback and two racing sessions. Catch-up follows next.
