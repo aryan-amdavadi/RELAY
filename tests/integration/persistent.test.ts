@@ -296,3 +296,27 @@ it("61-69 preserves the complete baseline, emits distinct recurrences and scopes
  await call("ack",{occurrence},start+6*day);
  expect(+(await results(occurrence))[0].ack).toBe(start+6*day);
 });
+
+import {read,cleanup,list} from "../../src/server/persistent/history";
+it("71,72,76 restricts history, masks withdrawn evidence and clears only old terminal bodies",async()=>{
+ const t=await setup();
+ let withdrawn=false;
+ try{
+   const {id,a,call}=await enrolled(),o={ids:[id],now:start},other=await fixture();
+   const job=(await tick(o))!;
+   expect(await attempt(o)).toBe(true);
+   const view=()=>run(a,c=>read(c,id,0,start));
+   expect(JSON.stringify(await view())).toContain(t.x.ref);
+   expect(await run(other,c=>list(c))).toEqual([]);
+   await expect(run(other,c=>read(c,id))).rejects.toMatchObject({status:404});
+   expect((await run(a,c=>read(c,id,5,start))).entries).toEqual([]);
+   await t.cleanup();withdrawn=true;
+   expect(JSON.stringify(await view())).not.toContain(t.x.ref);
+   await call("manual");
+   const live=(await claim(o))!;
+   expect(await cleanup(start+31*day,id)).toBe(1);
+   expect(await results(job)).toMatchObject([{body:null,notice:false}]);
+   expect(await heartbeat(live,start+100)).toBe(true);
+   expect(await tick(o)).toBeNull();
+ }finally{if(!withdrawn)await t.cleanup();}
+});

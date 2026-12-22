@@ -564,3 +564,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 18. Validated pause, edit, archive, cancel and emergency stop against live owners and the completed-first case. A lost cancellation returns conflict and preserves completion.
 - 19. Compared stable finding IDs and mandatory checks independently of row order and timestamps. Partial scans and absent rows cannot prove loss. Verified 100 reorderings.
 - 20. Six scheduled publications and replays verify alert suppression, recurrence, last complete baseline and owner-only acknowledgment.
+- 21. Owner-filtered history revalidates evidence and suppresses inaccessible results. Synthetic 30-day cleanup preserved lease ownership, audit keys and deduplication.
