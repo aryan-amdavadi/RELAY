@@ -546,3 +546,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 ## Phase 14 · Persistent Intent and Background Jobs
 - 01. Verified Phase 13 history and test inventory. See [execution record](phase-14.md).
 - 02. Bound schedules to typed Phase 13 objectives, explicit refresh policy and finite windows. Reject caller identity and unknown payload fields.
+- 03. Only draft activation or explicit paused resume grants authority. Archive is terminal. Every definition change requires review.
