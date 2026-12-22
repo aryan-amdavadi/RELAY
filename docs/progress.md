@@ -549,3 +549,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 03. Only draft activation or explicit paused resume grants authority. Archive is terminal. Every definition change requires review.
 - 04. IANA local previews round-trip adjacent offsets, skip gaps and use the earlier fold. Intervals stay anchored to inclusive start.
 - 05. Migration 0018 adds seven tables, due and recovery indexes and database-enforced occurrence uniqueness. Existing objectives remain inactive.
+- 06. Creation and edits verify the exact current actor-owned objective. Idempotency binds the full payload and stale generations fail.
