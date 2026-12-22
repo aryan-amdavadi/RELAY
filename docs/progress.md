@@ -551,3 +551,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 05. Migration 0018 adds seven tables, due and recovery indexes and database-enforced occurrence uniqueness. Existing objectives remain inactive.
 - 06. Creation and edits verify the exact current actor-owned objective. Idempotency binds the full payload and stale generations fail.
 - 07. One indexed admission per transaction, validated by injected rollback and two racing sessions. Catch-up follows next.
+- 08. Two-hour grace, one pre-grace range marker, busy slot suppression and tenant rotation. Verified manual replay, downtime, pause and offline backlog.

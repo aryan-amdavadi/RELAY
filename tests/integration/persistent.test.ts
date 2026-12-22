@@ -30,3 +30,35 @@ it("21-23 rolls back admissions and serializes racing schedulers across restart"
  expect(await rows(id)).toMatchObject([{slot:String(start),state:"queued"}]);
  expect(+(await watch(id)).due).toBe(start+day);
 });
+
+import {brief} from "./scout-fixtures";
+it("19-20 coalesces hourly slots, bounds downtime and advances past an empty window",async()=>{
+ const {id,call,d}=await enrolled();
+ await call("edit",{definition:{...d,schedule:{...d.schedule,cadence:{kind:"interval",minutes:60}}}});
+ await call("activate",{revision:2,generation:3});
+ await tick({ids:[id],now:start+7200000});
+ expect(await rows(id)).toMatchObject([{slot:String(start+7200000)}]);
+ expect(await watch(id)).toMatchObject({skipped:2,due:String(start+10800000)});
+ const b=await enrolled();
+ expect(await tick({ids:[b.id],now:start+8.5*day})).toBeNull();
+ expect(await watch(b.id)).toMatchObject({skipped:1,due:String(start+9*day)});
+});
+it("24-28 preserves manual identity and cursor, skips busy and paused windows",async()=>{
+ const {id,call}=await enrolled(),key={request:crypto.randomUUID()};
+ const first=await call("manual",key);
+ expect(await call("manual",key)).toEqual(first);
+ expect(+(await watch(id)).due).toBe(start);
+ await expect(call("manual")).rejects.toMatchObject({status:409});
+ expect(await tick({ids:[id],now:start})).toBeNull();
+ expect(await rows(id)).toMatchObject([{kind:"manual"}]);
+ await call("pause");
+ expect(await tick({ids:[id],now:start+day})).toBeNull();
+ expect(await call("resume",{generation:3},start+day)).toMatchObject({due:start+2*day});
+});
+it("29-30 rotates tenants before returning to the noisy tenant with workers offline",async()=>{
+ const source=brief(),many=await Promise.all(Array.from({length:5},()=>enrolled(true,source)));
+ const small=await enrolled(),o={ids:[small.id,...many.map(x=>x.id)],now:start};
+ await tick(o);await tick(o);
+ expect(await rows(small.id)).toMatchObject([{state:"queued",fence:0}]);
+ expect((await Promise.all(many.map(x=>rows(x.id)))).flat()).toHaveLength(1);
+});

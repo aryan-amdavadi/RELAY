@@ -72,6 +72,12 @@ export async function mutate(c:Context,raw:unknown,testNow?:number):Promise<Rece
   const changed=existing?transition(existing,q.action,at):{state:"draft" as const,approved:null,revision:1,generation:1};
   ensure(changed,409);
   const {revision,generation,state,approved}=changed;
+  if(existing&&q.action==="manual"){
+    ensure(await approvedSource(c,d)===existing.stamp,409);
+    const job=await enqueue(db,existing,at,at,q.request);
+    ensure(job,409);
+    return write({id,revision,generation,state,due:existing.due,job});
+  }
   ensure(generation!==existing?.generation,422);
   const active=state==="active";
   const due=active?next(d.schedule,Math.max(at+(q.action==="resume"?1:0),(existing?.lastslot??0)+1)):null;
@@ -88,4 +94,11 @@ export async function mutate(c:Context,raw:unknown,testNow?:number):Promise<Rece
   await invalidate(db,id,at,q.action);
   await db.query("update watch set revision=$2,generation=$3,approved=$4,state=$5,due=$6,expiry=$7,reason=null where id=$1",[id,revision,generation,approved,state,due,expiry]);
   return write({id,revision,generation,state,due});
+}
+export async function enqueue(db:DB,w:Watch,slot:number,at:number,key?:string){
+ const id=crypto.randomUUID();
+ const added=await db.query(`insert into occurrence(id,intent,revision,generation,kind,slot,identity,ready,admitted)
+ values($1,$2,$3,$4,$5,$6,$7,$8,$8) on conflict do nothing`,
+ [id,w.id,w.revision,w.generation,key?"manual":"scheduled",slot,key??String(slot),at]);
+ return added.rowCount?id:null;
 }
