@@ -188,3 +188,27 @@ it("57 refuses a snapshot withdrawn before publication",async()=>{
    expect(await results(key.job)).toHaveLength(0);
  }finally{if(!withdrawn)await t.cleanup();}
 });
+
+it("48 two workers compete for the last tenant permit",async()=>{
+ const source=brief(),all=await Promise.all([enrolled(true,source),enrolled(true,source),enrolled(true,source)]);
+ const o={now:start,ids:all.map(x=>x.id)};
+ for(const f of all)await f.call("manual");
+ expect(await claim(o)).toBeTruthy();
+ expect((await Promise.all([claim(o),claim(o)])).filter(Boolean)).toHaveLength(1);
+ expect((await Promise.all(o.ids.map(rows))).flat().filter(x=>x.reason==="quota")).toHaveLength(1);
+});
+it("49-50 debits lost work, settles once, delays manual work until rollover",async()=>{
+ const {o,key,id,goal,call}=await running();
+ await recover({...o,now:start+duration});
+ const now=start+duration+2000;
+ const replacement=(await claim({...o,now}))!;
+ expect(await publish(replacement,resultFor(goal.id),now)).toBe(true);
+ expect((await pool().query("select units from watch_attempt where job=$1 order by fence",[key.job])).rows).toEqual([{units:64},{units:1}]);
+ for(let i=0;i<4;i++){
+   await call("manual",{},now);
+   await fail((await claim({...o,now}))!,"invalid",now);
+ }
+ await call("manual",{},now);
+ expect(await claim({...o,now})).toBeNull();
+ expect(await claim({...o,now:start+3600000})).toBeTruthy();
+});

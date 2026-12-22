@@ -1,4 +1,5 @@
 import "server-only";
+import {reserve} from "./quota";
 import {valid} from "./authority";
 import {authorized} from "../../domain/persistent/lifecycle";
 import {clock,transaction,locked,ops,invalidate,type Watch,type DB} from "./store";
@@ -18,11 +19,13 @@ export const claim=(o:Options={})=>transaction(async db=>{
    await invalidate(db,w.id,at,"inactive");return null;
  }
  if(!await valid(db,w,at))return null;
+ const cost=await reserve(db,w,j.id,at);
+ if(cost===null)return null;
  const owner=crypto.randomUUID(),fence=j.fence+1,epoch=control.epoch;
- const changed=await db.query(`update occurrence set state='running',owner=$2,fence=$3,lease=$4
+ const changed=await db.query(`update occurrence set state='running',reason=null,owner=$2,fence=$3,lease=$4
    where id=$1 and state in ('queued','retry')`,[j.id,owner,fence,at+duration]);
  if(!changed.rowCount)return null;
- await db.query("insert into watch_attempt(job,owner,fence,started,beat,epoch,units,reserved) values($1,$2,$3,$4,$4,$5,0,0)",[j.id,owner,fence,at,epoch]);
+ await db.query("insert into watch_attempt(job,owner,fence,started,beat,epoch,units,reserved) values($1,$2,$3,$4,$4,$5,$6,$6)",[j.id,owner,fence,at,epoch,cost]);
  await db.query("update watch_ops set lastclaim=$1 where id='local'",[w.org]);
  return {job:j.id as string,intent:w.id,owner,fence,epoch};
 });
