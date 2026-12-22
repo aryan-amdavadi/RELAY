@@ -562,3 +562,4 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 - 16. The guarded worker executes Phase 13 in autocommit reads with a fresh capability check. Only the fenced scheduled outcome is authoritative. CLI loop and single attempt connected.
 - 17. Synthetic scheduled portfolio validates one eligible quotation, weighted headroom, six nested simulation charges, one alternative and one negotiation with unchanged scope.
 - 18. Validated pause, edit, archive, cancel and emergency stop against live owners and the completed-first case. A lost cancellation returns conflict and preserves completion.
+- 19. Compared stable finding IDs and mandatory checks independently of row order and timestamps. Partial scans and absent rows cannot prove loss. Verified 100 reorderings.
