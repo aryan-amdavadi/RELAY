@@ -62,3 +62,20 @@ it("29-30 rotates tenants before returning to the noisy tenant with workers offl
  expect(await rows(small.id)).toMatchObject([{state:"queued",fence:0}]);
  expect((await Promise.all(many.map(x=>rows(x.id)))).flat()).toHaveLength(1);
 });
+
+import {claim,heartbeat,duration} from "../../src/server/persistent/lease";
+async function running(){
+ const f=await enrolled(),o={ids:[f.id],now:start};
+ const job=await tick(o);
+ const claims=(await Promise.all([claim(o),claim(o)])).filter(x=>x!==null);
+ expect(claims).toMatchObject([{job,fence:1}]);
+ return {...f,o,key:claims[0]};
+}
+it("31-33 grants one lease, extends live ownership and refuses late renewals",async()=>{
+ const {key,id,o}=await running();
+ expect(await heartbeat({...key,owner:crypto.randomUUID()},start)).toBe(false);
+ expect(await heartbeat(key,start+5000)).toBe(true);
+ expect(await claim({...o,now:start+duration})).toBeNull();
+ expect(await heartbeat(key,start+duration+5000)).toBe(false);
+ expect(await rows(id)).toMatchObject([{lease:String(start+duration+5000),fence:1}]);
+});
