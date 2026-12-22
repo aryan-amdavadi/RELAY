@@ -225,3 +225,21 @@ it("51 real background execution retains one bounded Phase 13 result outside syn
  expect((await pool().query("select 1 from discovery_run where objective=$1",[goal.id])).rowCount).toBe(0);
  expect(await attempt(o)).toBe(false);
 });
+
+import {portfolio} from "./persistent-commercial";
+it("52-54 preserves hard scope and charges nested simulation, alternative and pinned negotiation",async()=>{
+ const {id,goal,cleanup}=await portfolio();
+ try{
+   const o={ids:[id],now:start},job=(await tick(o))!;
+   expect(await attempt(o)).toBe(true);
+   const body:Result=(await results(job))[0].body;
+   expect(body.budgetUsed).toMatchObject({simulations:6,alternatives:1,negotiations:1});
+   expect(body.tasks.every(x=>x.state==="completed")).toBe(true);
+   expect(body.findings.filter(f=>f.kind==="offer")).toMatchObject([{status:"FEASIBLE"}]);
+   expect(body.findings.filter(f=>f.kind==="ranking")[0].title).toMatch(/Single eligible quote.*weighted 30 to 30/);
+   expect(JSON.stringify(body)).not.toMatch(/4444123|25271/);
+   const {rows:[saved]}=await pool().query("select definition from watch_revision where intent=$1",[id]);
+   expect(saved.definition.goal).toEqual(goal);
+   expect(saved.definition.goal.quantity).toBe(150);
+ }finally{await cleanup();}
+});
