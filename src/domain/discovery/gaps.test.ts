@@ -46,3 +46,14 @@ describe("material evidence gap intelligence", () => {
     expect(gaps.every((gap) => gap.nextCapability === null && !gap.requiresApproval)).toBe(true);
   });
 });
+
+it("prioritizes shared blockers without asking about an already excluded candidate",()=>{
+  const more=[...input.candidateChecks,
+    {...input.candidateChecks[0],dimension:"artwork"},
+    {...input.candidateChecks[2],dimension:"finish",verdict:"UNKNOWN"},
+    {...input.candidateChecks[2],verdict:"FAIL"}];
+  const rows=analyzeEvidenceGaps({...input,candidateChecks:more},hash);
+  expect(rows[1]).toMatchObject({field:"capacity",affectedCandidates:["a".repeat(64),"b".repeat(64)]});
+  expect(rows.findIndex(r=>r.field==="artwork")).toBeGreaterThan(1);
+  expect(rows.some(r=>r.field==="finish")).toBe(false);
+});

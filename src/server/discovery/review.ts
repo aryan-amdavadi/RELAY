@@ -45,7 +45,7 @@ export async function review(c:Context,g:Objective,r:Result,operation:string,sel
   const row=rows.find(f=>f.id===selected&&f.kind===kind);
   ensure(row,404);
   if(operation==="draft"){
-    ensure(row.kind==="supplier"&&row.attributes?.checks?.some(k=>k.mandatory&&k.verdict==="UNKNOWN")&&g.permittedCapabilities.includes("clarification.recommend"),403);
+    ensure(row.kind==="supplier"&&row.status!=="CONFLICT"&&row.attributes?.checks?.some(k=>k.mandatory&&k.verdict==="UNKNOWN")&&g.permittedCapabilities.includes("clarification.recommend"),403);
     const base={id:g.inquiryId,revision:brief.revision,version:brief.version,limit:50 as const};
     const {state,run}=await matching(c,{...base,action:"start"});
     const draft=await create(c,{campaign:"Discovery "+r.runId,target:{...base,state,run,ref:row.id},

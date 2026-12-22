@@ -59,7 +59,8 @@ export function analyzeFindings(goal:NormalizedObjective,pins:Awaited<ReturnType
           deliveryDays:delivery,evidenceScore:0,riskScore:0}]});
       title="Single eligible quote · headroom "+score.weightedScore+"/100 · cost "+score.scores?.cost+
         " and delivery "+score.scores?.delivery+" weighted "+weights.cost+" to "+weights.delivery+
-        ". Evidence gates eligibility. Comparative risk is unscored.";
+        ". With cost alone the score is "+score.scores?.cost+"/100. With delivery alone it is "+score.scores?.delivery+
+        "/100. Evidence gates eligibility. Comparative risk is unscored.";
     }
     records.push({id:fingerprint(["rank",offer.id]),kind:"ranking",title,status:usable?"SCORED":"WITHHELD",evidenceRefs:offer.evidenceRefs});
   }else records.push({id:fingerprint(["rank",goal.objective.id]),kind:"ranking",title:"No evaluated offer. Technical findings alone cannot support a commercial ranking.",status:"WITHHELD",evidenceRefs:[]});

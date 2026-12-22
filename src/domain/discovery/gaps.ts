@@ -18,6 +18,7 @@ export type Gap = {
   severity: "blocking" | "material" | "advisory";
   reason: string;
   evidenceRefs: string[];
+  affectedCandidates?: string[];
   nextCapability: z.infer<typeof capabilityId> | null;
   requiresApproval: boolean;
 };
@@ -38,9 +39,10 @@ export function analyzeEvidenceGaps(raw: unknown, hash: Hash): Gap[] {
       requiresApproval: false,
     });
   }
+  const excluded = new Set(input.candidateChecks.filter(check=>check.mandatory&&check.verdict==="FAIL").map(check=>check.supplierRef));
   const grouped = new Map<string, typeof input.candidateChecks>();
   for (const check of input.candidateChecks) {
-    if (!check.mandatory || check.verdict !== "UNKNOWN") continue;
+    if (!check.mandatory || check.verdict !== "UNKNOWN" || excluded.has(check.supplierRef)) continue;
     const prior = grouped.get(check.dimension) ?? [];
     prior.push(check);
     grouped.set(check.dimension, prior);
@@ -51,6 +53,7 @@ export function analyzeEvidenceGaps(raw: unknown, hash: Hash): Gap[] {
       kind: "unknown",
       severity: "material",
       reason: checks[0].reason,
+      affectedCandidates:[...new Set(checks.map(c=>c.supplierRef))].sort().slice(0,100),
       evidenceRefs: [...new Set(checks.map((check) => check.evidenceRef))].slice(0, 32),
       nextCapability: permits("clarification.recommend") ? "clarification.recommend" : null,
       requiresApproval: permits("clarification.recommend"),
@@ -86,6 +89,7 @@ export function analyzeEvidenceGaps(raw: unknown, hash: Hash): Gap[] {
     unique.set(key, { ...gap, id });
   }
   return [...unique.values()].sort((a, b) =>
-    ({ blocking: 0, material: 1, advisory: 2 }[a.severity] - { blocking: 0, material: 1, advisory: 2 }[b.severity]) || a.field.localeCompare(b.field) || a.id.localeCompare(b.id),
+    ({ blocking: 0, material: 1, advisory: 2 }[a.severity] - { blocking: 0, material: 1, advisory: 2 }[b.severity]) ||
+    (b.affectedCandidates?.length??0)-(a.affectedCandidates?.length??0) || a.field.localeCompare(b.field) || a.id.localeCompare(b.id),
   );
 }

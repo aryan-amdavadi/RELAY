@@ -29,3 +29,14 @@ describe("discovery hypothesis evaluation", () => {
     expect(() => evaluateHypotheses({ hypotheses: [{ ...hypothesis, claims: [hypothesis.claims[0], hypothesis.claims[0]] }], evidence: [] })).toThrow();
   });
 });
+
+it("separates a failed mandatory check from disagreement about the same fact",()=>{
+  const multiple={...hypothesis,claims:[...hypothesis.claims,{key:"delivery",expected:"true"}]};
+  const evaluation=evaluateHypotheses({hypotheses:[multiple],evidence:[evidence(),
+    evidence({claimKey:"delivery",verdict:"contradicts",support:"SELF_DECLARED"})]})[0];
+  expect(evaluation.status).toBe("contradicted");
+  expect(evaluation.explanation).not.toContain("independently verified");
+  const negative={...hypothesis,claims:[{...hypothesis.claims[0],expected:"false"}]};
+  expect(evaluateHypotheses({hypotheses:[negative],evidence:[evidence()]})[0].status).toBe("contradicted");
+  expect(evaluateHypotheses({hypotheses:[negative],evidence:[evidence({verdict:"contradicts"})]})[0].status).toBe("supported");
+});

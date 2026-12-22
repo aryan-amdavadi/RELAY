@@ -154,7 +154,7 @@ async function evaluateFamilies(){
       complete.tasks.filter(t=>t.capability==="capability.search"),hash)?.next.capability??null;
   };
   check(61,[trigger("capacity","capacity.evaluate","capacity","SHORTFALL"),"coalition.discover"],[trigger("capacity","capacity.evaluate","capacity","UNKNOWN"),null],[capacity(b,{...o,remainingForWindow:100,capacityCurrent:true}).reason,"CAPACITY_SHORT"],[adapt("coalition.discover").status,"revised"]);
-  check(62,[trigger("supplier","evidence.gaps","evidence-gap","BLOCKING",{field:"certificate"}),"clarification.recommend"],[gaps[0].nextCapability,"evidence.gaps"],[adapt("evidence.gaps").tasks[1].capability,"evidence.gaps"]);
+  check(62,[trigger("supplier","evidence.gaps","evidence-gap","BLOCKING",{field:"certificate",nextCapability:"clarification.recommend"}),"clarification.recommend"],[gaps[0].nextCapability,"evidence.gaps"],[adapt("evidence.gaps").tasks[1].capability,"evidence.gaps"]);
   check(63,[trigger("risk","simulation.run","simulation","CONFLICT",{bottleneck:true}),"alternative.evaluate"],[trigger("risk","simulation.run","simulation","CONFLICT",{bottleneck:true},true),null],[adapt("alternative.evaluate").tasks[1].capability,"alternative.evaluate"]);
   check(64,[trigger("feasibility","offer.evaluate","offer","FEASIBLE",{comparable:true}),"negotiation.evaluate"],[trigger("feasibility","offer.evaluate","offer","FEASIBLE",{comparable:false}),null],[adapt("negotiation.evaluate").tasks[1].capability,"negotiation.evaluate"]);
   check(65,[adapt("negotiation.evaluate",{permittedCapabilities:[c.id]}).status,"scope-blocked"]);

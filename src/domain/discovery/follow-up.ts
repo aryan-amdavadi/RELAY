@@ -31,7 +31,8 @@ export function followUp(goal:Objective, item:Task, rows:Finding[], tasks:Task[]
       goal.negotiationId&&permits("offers")&&permits("negotiations")&&goal.budget.maxNegotiationEvaluations)
     return propose("negotiation.evaluate",{sourceId:goal.negotiationId,sourceRevision:goal.negotiationRevision,caseLimit:1},
       "Comparable delivered offers justify a private commercial review.");
-  if(item.capability==="evidence.gaps"&&rows.some(r=>r.kind==="evidence-gap"))
+  if(item.capability==="evidence.gaps"&&rows.some(r=>r.kind==="evidence-gap"&&r.attributes?.nextCapability==="clarification.recommend"))
     return propose("clarification.recommend",{references:refs},
-      "Unresolved material checks justify a buyer review of clarification topics.");
+      "Prioritize "+rows.filter(r=>r.attributes?.nextCapability==="clarification.recommend").length+
+      " unresolved supplier checks by affected matches. Review only, no dispatch.");
 }

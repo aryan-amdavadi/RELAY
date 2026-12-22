@@ -48,26 +48,24 @@ export function evaluateHypotheses(raw: unknown): HypothesisEvaluation[] {
     let unresolvedClaims = 0;
     let hasProvisionalSupport = false;
     let hasInsufficient = false;
+    let sameClaimConflict = false;
     const evidenceIds = new Set<string>();
     for (const claim of hypothesis.claims) {
       const relevant = input.evidence.filter((item) => item.claimKey === claim.key);
       const current = relevant.filter((item) => item.freshness === "CURRENT" && item.support !== "DISPUTED" && item.support !== "UNKNOWN" && item.verdict !== "unknown");
-      const supporting = current.filter((item) => item.verdict === "supports");
-      const opposing = current.filter((item) => item.verdict === "contradicts");
+      const supporting = current.filter((item) => item.verdict === (claim.expected === "true" ? "supports" : "contradicts"));
+      const opposing = current.filter((item) => item.verdict === (claim.expected === "true" ? "contradicts" : "supports"));
       const strongSupport = supporting.filter((item) => item.support === "DOCUMENT_SUPPORTED" || item.support === "INDEPENDENTLY_VERIFIED");
       const strongOpposition = opposing.filter((item) => item.support === "DOCUMENT_SUPPORTED" || item.support === "INDEPENDENTLY_VERIFIED");
       for (const item of relevant) evidenceIds.add(item.evidenceId);
-      if (strongSupport.length > 0 && strongOpposition.length > 0) {
+      if (supporting.length && opposing.length) {
+        sameClaimConflict = true;
         supportedClaims += 1;
         contradictedClaims += 1;
       } else if (strongOpposition.length > 0) {
         contradictedClaims += 1;
       } else if (strongSupport.length > 0) {
         supportedClaims += 1;
-      } else if (supporting.length > 0 && opposing.length > 0) {
-        supportedClaims += 1;
-        contradictedClaims += 1;
-        hasProvisionalSupport = true;
       } else if (supporting.length > 0) {
         supportedClaims += 1;
         hasProvisionalSupport = true;
@@ -80,7 +78,7 @@ export function evaluateHypotheses(raw: unknown): HypothesisEvaluation[] {
       }
     }
 
-    const status: HypothesisEvaluation["status"] = supportedClaims > 0 && contradictedClaims > 0
+    const status: HypothesisEvaluation["status"] = sameClaimConflict
       ? "conflicting"
       : contradictedClaims > 0
         ? "contradicted"
@@ -92,7 +90,7 @@ export function evaluateHypotheses(raw: unknown): HypothesisEvaluation[] {
       : status === "provisional"
         ? "Current evidence supports the claims, but at least one claim relies only on self-declared or historical evidence."
         : status === "contradicted"
-          ? "Current document-supported or independently verified evidence contradicts at least one required claim."
+          ? "At least one required claim is contradicted by current evidence. Review the source and its support level."
           : status === "conflicting"
             ? "Current evidence supports and contradicts required claims; resolve the conflict before treating this hypothesis as established."
             : status === "insufficient-evidence"

@@ -22,10 +22,12 @@ test("buyer reviews, cancels, runs, exports and restores one private discovery",
   await page.locator("#draft").fill("150 boxes in Ahmedabad under ₹45000 within 12 days");
   await button("Analyze requirement").click();
   await expect(page.getByText("Review your requirement")).toBeVisible();
+  await expect(page.getByLabel("Active workspace")).toBeEnabled();
   await button("Show all fields").press("Enter");
   await expect(button("Show relevant fields")).toBeVisible();
   const form=page.locator("form").filter({hasText:"Is printing required?"});
   await form.locator("select").selectOption("Optional");
+  await expect(form.getByRole("button",{name:"Apply"})).toBeEnabled();
   await form.getByRole("button",{name:"Apply"}).click();
   await expect(page.getByText("Revision history · 2")).toBeVisible();
   await button("Review complete brief").click();

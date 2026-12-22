@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rankOpportunities } from "./rank";
+import { rankOpportunities, rankingSensitivity } from "./rank";
 
 const candidate = (n: string, change: Record<string, unknown> = {}) => ({
   id: n.repeat(64), status: "feasible", mandatoryEvidenceComplete: true,
@@ -24,4 +24,14 @@ describe("multi-objective opportunity ranking", () => {
     expect(() => rankOpportunities({ ...base, candidates: [candidate("a"), candidate("a")] })).toThrow();
     expect(() => rankOpportunities({ ...base, weights: { cost: 0, delivery: 0, evidence: 0, risk: 0 }, candidates: [] })).toThrow();
   });
+});
+
+it("shows a weight-driven reversal while keeping conditional quotes out of every ranking",()=>{
+  const comparison=rankingSensitivity({...base,candidates:[
+    candidate("a",{deliveryDays:2}),candidate("b",{costPaise:2000,deliveryDays:8}),
+    candidate("c",{status:"conditional",costPaise:1,deliveryDays:1})
+  ]});
+  expect(comparison.costFirst).toEqual(["b".repeat(64),"a".repeat(64)]);
+  expect(comparison.deliveryFirst).toEqual(["a".repeat(64),"b".repeat(64)]);
+  expect(comparison.selected).toEqual(["a".repeat(64),"b".repeat(64)]);
 });

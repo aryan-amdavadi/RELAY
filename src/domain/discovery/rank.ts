@@ -78,3 +78,14 @@ function dominates(a: NonNullable<OpportunityRanking["scores"]>, b: NonNullable<
   const keys = ["cost", "delivery", "evidence", "risk"] as const;
   return keys.every((key) => a[key] >= b[key]) && keys.some((key) => a[key] > b[key]);
 }
+
+/** Compare preference extremes without changing eligibility or source facts. */
+export function rankingSensitivity(raw:unknown){
+  const input=inputSchema.parse(raw);
+  const order=(weights:typeof input.weights)=>rankOpportunities({...input,weights}).filter(c=>c.eligible).map(c=>c.id);
+  return {
+    selected:order(input.weights),
+    costFirst:order({cost:100,delivery:0,risk:0,evidence:0}),
+    deliveryFirst:order({cost:0,delivery:100,risk:0,evidence:0})
+  };
+}
