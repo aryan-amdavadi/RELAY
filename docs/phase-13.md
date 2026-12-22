@@ -122,3 +122,4 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 39. Use pnpm discovery:bench for isolated service, graph and engine timings with two warm-ups and 20 measured operations. Run samples include savepoint rollback and no retained run history. Compare the original benchmark scripts separately.
 
 - 39a. The buyer can trace supplier and manufacturing evidence, inspect quotation headroom, and review advisory links and unsent Scout questions. Cross-engine composition compares shared quantity, unit and plan pins. Regression cases exercise concurrent replay, cancellation and structured export contents.
+- 40. See the [operating guide](discovery.md) for discovery controls, private history, source grants, directed evidence, nested limits, cancellation and handoff. Local validation, measured workloads and Git reconciliation are recorded separately from application history in the ignored Phase 13 ledger and report.
