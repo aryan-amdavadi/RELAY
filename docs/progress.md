@@ -542,3 +542,6 @@ Hosted CI, Docker runtime, Firefox, physical devices and assistive technologies 
 
 - 40a. Separate same-claim contradictions from failed mandatory checks. Suppress clarification for excluded suppliers, prioritize shared material gaps and expose category outcomes, hypothesis evidence and ranking sensitivity. The extended gate includes Chromium, WebKit and Firefox projects.
 - Final verification passed 434 unit, 144 PostgreSQL and 45 browser cases. The 417 security checks overlap. Discovery passed 100 scenarios and 159 comparisons with zero external attempts. The first combined matrix hit signup throttling. The split matrix passed all 11 optional cases and exposed a mobile editor readiness failure. Both Chromium projects passed all 34 cases after waiting for enabled workspace controls. No auth limits or timeouts changed.
+
+## Phase 14 · Persistent Intent and Background Jobs
+- 01. Verified Phase 13 history and test inventory. See [execution record](phase-14.md).
