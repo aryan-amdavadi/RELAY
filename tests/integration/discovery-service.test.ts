@@ -96,3 +96,20 @@ it("retrieves supplier evidence for standalone gap discovery and withholds comme
     await expect(run(a,c=>discovery(c,{operation:"open",objective:{...objective,certifications:["Unsupported"]}}))).rejects.toMatchObject({status:422});
   }finally{await cleanup();}
 });
+
+it("serializes duplicate authorized executions and rolls back cancellation",async()=>{
+  const {a,x,cleanup}=await setup();
+  const objective={id:crypto.randomUUID(),revision:1,inquiryId:x.id,quantity:150,unit:"boxes",categories:["supplier"],
+    permittedSources:["inquiry","authorized-suppliers"],permittedCapabilities:["supplier.search"]};
+  try{
+    await run(a,c=>discovery(c,{operation:"save",objective,request:crypto.randomUUID()}));
+    const runRequest=crypto.randomUUID();
+    const start=()=>run(a,c=>discovery(c,{operation:"run",objective,runRequest}));
+    const pair=await Promise.all([start(),start()]);
+    expect(pair.map(r=>r.idempotent).sort()).toEqual([false,true]);
+    expect(pair[0].result).toEqual(pair[1].result);
+    let ticks=0;
+    await expect(run(a,c=>discovery(c,{operation:"run",objective,runRequest:crypto.randomUUID()},()=>++ticks>5))).rejects.toMatchObject({status:409});
+    expect((await run(a,c=>discovery(c,{operation:"view",objective}))).history).toHaveLength(1);
+  }finally{await cleanup();}
+});

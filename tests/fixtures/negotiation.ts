@@ -1,4 +1,5 @@
 import { pool, close } from "../../src/server/db";
+import {setup} from "../integration/scout-fixtures";
 import { commercial } from "../integration/negotiation-fixture";
 import { once } from "node:events";
 import assert from "node:assert/strict";
@@ -12,11 +13,14 @@ async function main() {
   );
   assert.equal(rows.length, 1);
   const t = await commercial(true, rows[0]);
+  let target;
   try {
+    if(process.argv[3]==="discovery")target=await setup();
     process.stdin.resume();
-    console.log(JSON.stringify(t.ref));
+    console.log(JSON.stringify(target?{...t.ref,recipient:target.x.ref}:t.ref));
     await once(process.stdin, "end");
   } finally {
+    await target?.cleanup();
     await t.cleanup();
   }
 }

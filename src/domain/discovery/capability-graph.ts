@@ -65,7 +65,7 @@ export function buildCapabilityGraph(raw: unknown, hash: Digest, limits: { maxNo
     const claim = publishedClaim.parse(rawClaim);
     const evidenceRef = "published-snapshot:" + claim.supplierRef + ":" + claim.publicationRevision;
     const supplier = addNode("supplier", claim.supplierName, evidenceRef, "published");
-    const fresh = claim.observed <= asOf && (claim.expiry === null || claim.expiry > asOf);
+    const fresh = Date.parse(claim.observed) <= Date.parse(asOf) && (claim.expiry === null || Date.parse(claim.expiry) > Date.parse(asOf));
     const effective = fresh && claim.support === "SUPPORTED" && !claim.conditions && claim.execution === "IN_HOUSE";
     const status = !fresh ? "stale-evidence" : effective ? "supported-declaration" : "conditional-declaration";
     const capability = addNode("capability", claim.claimName, evidenceRef, status);

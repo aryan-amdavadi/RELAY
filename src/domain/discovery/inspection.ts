@@ -5,6 +5,7 @@ import {z} from "zod";
 
 const shape=z.object({id:z.string(),kind:z.string(),title:z.string(),status:z.string(),evidenceRefs:z.array(z.string()),
   attributes:z.object({checks:z.array(z.object({dimension:z.string(),mandatory:z.boolean(),verdict:z.string(),reason:z.string()})).optional(),
+    relations:z.array(z.object({from:z.string(),to:z.string(),relation:z.string(),ref:z.string()})).optional(),
     unresolved:z.array(z.string()).optional(),counts:z.record(z.string(),z.number()).optional(),
     assignments:z.array(z.object({name:z.string(),count:z.number(),task:z.string()})).optional(),
     process:z.string().nullish(),field:z.string().optional(),publicationRevision:z.number().optional()}).optional()});

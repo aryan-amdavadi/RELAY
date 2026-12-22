@@ -31,6 +31,7 @@ export async function poolFor(
   t: Clock,
   limit: number,
   between?: () => Promise<void>,
+  inspectPublications?: (items: Awaited<ReturnType<typeof hydrate>>) => void,
 ) {
   const term = [
     b.product,
@@ -44,6 +45,7 @@ export async function poolFor(
   await between?.();
   const publications = await hydrate(c, ids, t);
   ensure(publications.length === ids.length, 409);
+  inspectPublications?.(publications);
   const all = sorted(publications.map((p) => candidate(p, b, t)));
   return { all, truncated, ids };
 }

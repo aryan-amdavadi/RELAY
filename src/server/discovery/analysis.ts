@@ -1,4 +1,5 @@
 import "server-only";
+import {sharedAssumptions} from "./relationships";
 import type {Finding} from "../../domain/discovery/orchestrator";
 import type {NormalizedObjective} from "../../domain/discovery/normalize";
 import {discoverOpportunities} from "../../domain/discovery/opportunities";
@@ -36,6 +37,8 @@ export function analyzeFindings(goal:NormalizedObjective,pins:Awaited<ReturnType
     candidates,coalitions,simulations,commercialIssues:[]},fingerprint);
   const records:Finding[]=opportunities.map(o=>({id:o.id,kind:o.kind,title:o.title,status:o.status,
     evidenceRefs:o.evidenceRefs,attributes:{unresolved:o.unresolved}}));
+  const combined=sharedAssumptions(goal.objective,rows);
+  if(combined)records.push(combined);
   const offer=rows.find(r=>r.kind==="offer");
   if(offer&&pins.offer){
     const {arrivalWindow,now}=pins.offer.input;

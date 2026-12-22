@@ -99,11 +99,11 @@ export async function discovery(c: Context, raw: unknown, abort: () => boolean =
     "supplier.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier"), truncated: false }),
     "capability.search": async (task: (typeof planned.tasks)[number], _deps: readonly unknown[], cancelled: () => boolean) => {
       if (cancelled()) throw new Error("cancelled");
-      const found = await searchAuthorizedSuppliers(c, goal, task.input);
+      const found = await searchAuthorizedSuppliers(c, goal, task.input,true);
       return { records: found.records.map((record) => {
         const attrs = record.attributes as Record<string, unknown>;
         const process = String(attrs.process ?? "Unknown published process");
-        return finding(String(record.id), "capability", "Declared process: " + process, "DECLARED_UNVERIFIED", record.evidenceRefs as string[], { process, checks:attrs.checks, publicationRevision: attrs.publicationRevision, complete: attrs.complete });
+        return finding(String(record.id), "capability", "Declared process: " + process, "DECLARED_UNVERIFIED", record.evidenceRefs as string[], { process, relations:attrs.relations, checks:attrs.checks, publicationRevision: attrs.publicationRevision, complete: attrs.complete });
       }), truncated: found.truncated };
     },
     "capacity.evaluate": async (_task: (typeof planned.tasks)[number], deps: readonly { id: string; kind: string; title: string; status: string; evidenceRefs: string[] }[]) => ({ records: deps.filter((item) => item.kind === "supplier").map(capacityFinding), truncated: false }),

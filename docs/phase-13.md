@@ -120,3 +120,5 @@ Corrective review: objective saves and discovery runs now require a writer role;
 - 38a. Gap-only work now retrieves approved checks. Structured shortfalls, comparable offers and modeled delays can justify bounded, granted follow-ups. Coverage informs completion. Technical opportunities remain separate from eligible quotation headroom. Additional unsupported constraints fail closed.
 
 - 39. Use pnpm discovery:bench for isolated service, graph and engine timings with two warm-ups and 20 measured operations. Run samples include savepoint rollback and no retained run history. Compare the original benchmark scripts separately.
+
+- 39a. The buyer can trace supplier and manufacturing evidence, inspect quotation headroom, and review advisory links and unsent Scout questions. Cross-engine composition compares shared quantity, unit and plan pins. Regression cases exercise concurrent replay, cancellation and structured export contents.

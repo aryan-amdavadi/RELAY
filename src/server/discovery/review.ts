@@ -19,7 +19,11 @@ export async function currentEvidence(c:Context,g:Objective,r:Result){
       const current=index.get(String(row.id));
       ensure(current,409);
       if(row.kind==="supplier")ensure(fingerprint(row)===fingerprint(current),409);
-      if(row.kind==="capability")ensure((row.attributes as {publicationRevision:number}).publicationRevision===current.attributes.publicationRevision,409);
+      if(row.kind==="capability"){
+        const attrs=row.attributes as {publicationRevision:number;checks?:unknown};
+        ensure(attrs.publicationRevision===current.attributes.publicationRevision&&
+          (!attrs.checks||fingerprint(attrs.checks)===fingerprint(current.attributes.checks)),409);
+      }
     }
   }
   const coalitions=r.findings.filter(f=>f.kind==="coalition");

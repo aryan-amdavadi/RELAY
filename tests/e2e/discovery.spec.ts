@@ -1,3 +1,6 @@
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+import {readFile} from "node:fs/promises";
 import {test,expect} from "@playwright/test";
 
 test("buyer reviews, cancels, runs, exports and restores one private discovery",async({page})=>{
@@ -32,10 +35,16 @@ test("buyer reviews, cancels, runs, exports and restores one private discovery",
   await page.locator('a[href^="/discovery?brief="]').first().press("Enter");
   const desk=page.locator(".discovery"),status=desk.getByRole("status");
   await expect(button("Save objective")).toBeDisabled();
+  await expect(button("Review plan")).toBeEnabled();
   await button("Review plan").press("Enter");
   await expect(desk.getByRole("heading",{name:"Plan review"})).toBeVisible();
-  await desk.getByRole("spinbutton",{name:"Tasks",exact:true}).fill("1");
+  const tasks=desk.getByRole("spinbutton",{name:"Tasks",exact:true});
+  await tasks.fill("101");
+  await button("Review plan").click();
+  await expect(status).toContainText("Check your limits");
+  await tasks.fill("1");
   await expect(button("Save objective")).toBeDisabled();
+  await expect(button("Review plan")).toBeEnabled();
   await button("Review plan").press("Enter");
   await expect(desk.getByText(/task budget exhausted/).first()).toBeVisible();
   await button("Save objective").click();
@@ -53,6 +62,8 @@ test("buyer reviews, cancels, runs, exports and restores one private discovery",
   await desk.getByText("Task timeline and dependencies").press("Enter");
   await expect(desk.getByText(/all-checks-passed/)).toBeVisible();
   await expect(desk.getByRole("progressbar",{name:"Objective coverage"})).toBeVisible();
+  await desk.getByText("Opportunity comparison").press("Enter");
+  await expect(desk.getByText(/No confirmed feasible offer/)).toBeVisible();
   const download=page.waitForEvent("download");
   await button("Download JSON").click();
   expect((await download).suggestedFilename()).toBe("discovery.json");
@@ -66,4 +77,68 @@ test("buyer reviews, cancels, runs, exports and restores one private discovery",
   await expect(status).toHaveText("Private objective saved.");
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   expect(external).toEqual([]);
+});
+
+test("inspects evidence, exports a comparison and prepares separate private actions",async({page})=>{
+  const email=crypto.randomUUID()+"@example.test";
+  await page.goto("/sign-up");
+  await page.getByLabel("Display name").fill("Synthetic buyer");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(crypto.randomUUID());
+  await page.getByRole("button",{name:"Create account"}).click();
+  await expect(page.locator("#draft")).toBeVisible();
+  const child=spawn(process.execPath,["--conditions=react-server","--import","tsx","tests/fixtures/negotiation.ts",email,"discovery"],{
+    env:{...process.env,RELAY_TARGET:"test",RELAY_AI_ENABLED:"false"},stdio:["pipe","pipe","ignore"]});
+  const done=once(child,"exit");
+  try{
+    const offer=await Promise.race([once(child.stdout,"data").then(([v])=>JSON.parse(String(v))),
+      done.then(()=>{throw Error("Synthetic setup unavailable");})]);
+    await page.goto("/discovery?brief="+offer.brief);
+    const desk=page.locator(".discovery"),status=desk.getByRole("status");
+    const press=async(name:string)=>{
+      const control=desk.getByRole("button",{name,exact:true});
+      await expect(control).toBeEnabled();
+      await control.press("Enter");
+    };
+    await press("Review plan");
+    await expect(status).toHaveText("Plan ready for review.");
+    await desk.getByLabel("Objective category").selectOption("comprehensive");
+    await desk.getByRole("checkbox",{name:"offers",exact:true}).check();
+    await desk.getByRole("checkbox",{name:"offer evaluate",exact:true}).check();
+    await desk.getByText("Optional source revisions").press("Enter");
+    await desk.getByLabel("offer ID",{exact:true}).fill(offer.inquiry);
+    await desk.getByLabel("offer revision",{exact:true}).fill(String(offer.number));
+    await press("Review plan");
+    await press("Save objective");
+    await expect(status).toHaveText("Private objective saved.");
+    await press("Authorize one run");
+    await expect(status).toContainText("Run 1");
+    await desk.getByText(/Evidence graph ·/).press("Enter");
+    await expect(desk.getByText(/→ supplier.search →/).first()).toBeVisible();
+    await desk.getByText("Opportunity comparison").press("Enter");
+    await expect(desk.getByText(/ranking · Single eligible quote/).first()).toBeVisible();
+    await desk.locator("summary").filter({hasText:/^evidence-gap ·/}).first().press("Enter");
+    const file=page.waitForEvent("download");
+    await press("Download JSON");
+    const doc=JSON.parse(await readFile(await (await file).path(),"utf8"));
+    expect(doc.action.report.engine).toBe("discovery-1");
+    expect(doc.action.report.hypotheses.length).toBeGreaterThan(0);
+    expect(doc.hard.quantity).toBe(150);
+    expect(JSON.stringify(doc)).not.toMatch(/BATNA|reservationPrice|@example.test/);
+    const quote=desk.locator("details").filter({has:page.locator("summary").filter({hasText:/^offer ·/})});
+    await quote.locator("summary").press("Enter");
+    await quote.getByRole("button",{name:"Prepare advisory review"}).click();
+    await expect(status).toContainText("No commercial action taken");
+    const recipient=doc.action.report.findings.find((r:{id:string;kind:string})=>r.kind==="supplier"&&r.id===offer.recipient);
+    expect(recipient).toBeDefined();
+    const supplier=desk.locator("details").filter({hasText:recipient.id}).filter({has:page.locator("summary").filter({hasText:"supplier · "+recipient.title+" ·"})});
+    await supplier.locator("summary").press("Enter");
+    await supplier.getByRole("button",{name:"Save unsent Scout clarification"}).click();
+    await expect(status).toContainText("Unsent Scout draft saved");
+    await expect(desk.getByText("Unsent Scout clarification",{exact:true})).toBeVisible();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  }finally{
+    child.stdin.end();
+    expect((await done)[0]).toBe(0);
+  }
 });

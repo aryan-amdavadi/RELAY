@@ -4,6 +4,8 @@ import {inspectRun} from "@/domain/discovery/inspection";
 export function Mission({goal,run,act}:{goal:Objective;run:Result;act?:(operation:"draft"|"handoff",selected:string,kind:string)=>void}){
   const {coverage,rows,hypotheses}=inspectRun(goal,run);
   const b=goal.budget;
+  const connections=rows.flatMap(r=>r.attributes?.relations??[]);
+  const comparisons=rows.filter(r=>["offer","ranking","alternative","negotiation","supplier-evidence-gap","hypothetical-coalition","coalition-evidence-gap"].includes(r.kind));
   const maximum={steps:b.maxSteps,candidates:b.maxCandidates,graphNodes:b.maxGraphNodes,simulations:b.maxSimulations,alternatives:b.maxAlternativeEvaluations,negotiations:b.maxNegotiationEvaluations};
   return <>
     <h3>Objective coverage · {coverage.percentage}%</h3>
@@ -21,6 +23,16 @@ export function Mission({goal,run,act}:{goal:Objective;run:Result;act?:(operatio
         return <div key={key}>{key} · {value} / {cap} {cap>0&&<progress aria-label={key} value={value} max={cap}/>}</div>;
       })}
     </details>
+    <details><summary>Evidence graph · {run.evidence.length} references</summary>
+      <p>Each path starts at an authorized source and ends at the finding it informed.</p>
+      <ul>{connections.map((edge,i)=><li key={i}>{edge.from} → {edge.relation} → {edge.to}</li>)}</ul>
+      <ol>{run.evidence.map((e,i)=><li key={i}>{String(e.ref)} → {run.tasks.find(t=>t.id===e.task)?.capability} → {rows.find(r=>r.id===e.subject&&r.kind===e.kind)?.title}</li>)}</ol>
+    </details>
+    <details><summary>Opportunity comparison</summary>
+      {!rows.some(r=>r.kind==="offer"&&r.status==="FEASIBLE")&&<p>No confirmed feasible offer. Commercial ranking is unavailable.</p>}
+      <ul>{comparisons.map((r,i)=><li key={i}>{r.kind} · {r.title} · {r.status}</li>)}</ul>
+    </details>
+    {run.truncated&&<p>Search results were limited. Other options may exist.</p>}
     <h3>Findings and evidence · {rows.length}</h3>
     {rows.map((f,i)=>{
       const hypothesis=f.kind==="supplier"?hypotheses.find(h=>h.hypothesisId===f.id):undefined;

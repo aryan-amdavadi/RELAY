@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useRef,useState,useSyncExternalStore} from "react";
 import {categories,capabilities,sources,objective,type Objective,type Result,type Task} from "@/domain/discovery/contracts";
 import type {Omission} from "@/domain/discovery/decompose";
 import type {Scope} from "../workspaces/client";
@@ -12,7 +12,9 @@ const limits = {maxTasks:100,maxSteps:256,maxCandidates:500,maxGraphNodes:256,ma
   maxSimulations:12,maxAlternativeEvaluations:32,maxNegotiationEvaluations:32};
 const label=(key:string)=>key.replace(/^max/,"").replace(/([A-Z])/g," $1").replaceAll(/[.-]/g," ").trim();
 
+const subscribe=()=>()=>{};
 export function Center({scope,initial,writable,saved,summary}:Props){
+  const interactive=useSyncExternalStore(subscribe,()=>true,()=>false);
   const [goal,setGoal]=useState(initial),[library,setLibrary]=useState(saved);
   const [plan,preview]=useState<Preview>(),[results,show]=useState<Result[]>([]);
   const [busy,setBusy]=useState(""),[notice,say]=useState("Review your permissions and limits before running discovery.");
@@ -107,7 +109,7 @@ export function Center({scope,initial,writable,saved,summary}:Props){
       </div></details>
     </fieldset>
     <div className="tools">
-      <button className="secondary" disabled={!!busy} onClick={()=>request("open")}>Review plan</button>
+      <button className="secondary" disabled={!interactive||!!busy} onClick={()=>request("open")}>Review plan</button>
       {writable&&!stored&&<button className="solid" disabled={!!busy||!plan?.tasks.length} onClick={()=>request("save")}>Save objective</button>}
       {writable&&stored&&<button className="solid" disabled={!!busy||!plan?.tasks.length||latest!==goal.revision} onClick={()=>request("run")}>Authorize one run</button>}
       {busy&&<button className="secondary" onClick={()=>{active.current?.abort();active.current=null;setBusy("");show([]);preview(undefined);say("Request cancelled. Check saved history before retrying.");}}>Cancel request</button>}
